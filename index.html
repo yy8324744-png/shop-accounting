@@ -159,7 +159,8 @@ nav.tabs button.on{background:var(--teal-soft);color:var(--teal-dark)}
         <label class="muted" style="display:block;margin-top:10px">
           <input type="checkbox" id="bleAutoPrint" checked> 結帳後自動列印收據
         </label>
-        <div class="muted" style="margin-top:6px">用 Android Chrome 開啟本頁，點「連接印表機」選你的迷你印表機（例如 Fun Print 相容機）。iPhone Safari 不支援網頁藍牙。</div>
+        <div class="muted" style="margin-top:6px">用 Android Chrome 開啟本頁（不要用 App 內建瀏覽器），印表機開機靠近手機、先關掉 Fun Print App，再點「連接印表機」選你的迷你印表機。iPhone Safari 不支援網頁藍牙。</div>
+        <div class="muted" id="bleDiag" style="margin-top:6px;word-break:break-all"></div>
       </div>
       <div class="filters">
         <input id="posSearch" placeholder="搜尋品名／條碼編號" class="grow">
@@ -891,9 +892,12 @@ $('saveAdjustBtn').onclick=function(){
 // 收據先畫成 384 點寬圖片再以 ESC/POS 點陣指令送出，中文不會亂碼。
 var BlePrinter = (function(){
   var device=null, characteristic=null;
-  var KNOWN_SERVICES=[0x18F0,0xFF00,0xFFE0,0xFFF0,0x1800,0x1801,
-    '6e400001-b5a3-f393-e0a9-e50e24dcca9e'];
-  var PREFERRED_CHARS=['00002af1','0000ff02','0000ffe1','0000fff1','6e400002'];
+  var KNOWN_SERVICES=[0x18F0,0xFF00,0xFFE0,0xFFF0,0xAE30,0xAE00,0xFEE7,0xFF80,0x1800,0x1801,0x180A,
+    '6e400001-b5a3-f393-e0a9-e50e24dcca9e',
+    '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+    'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+    '0000ff00-0000-1000-8000-00805f9b34fb'];
+  var PREFERRED_CHARS=['00002af1','0000ff02','0000ffe1','0000fff1','0000ae01','0000ae02','6e400002','49535343-1e4d-4bd9-ba61-23c647249616'];
 
   function supported(){ return !!(navigator.bluetooth && navigator.bluetooth.requestDevice); }
   function connected(){ return !!(device && device.gatt && device.gatt.connected && characteristic); }
@@ -913,7 +917,10 @@ var BlePrinter = (function(){
         });
       }).catch(function(){});
     })).then(function(){
-      if(!candidates.length) throw new Error('找不到可寫入的藍牙通道，這台可能不是 BLE 印表機');
+      var diag=document.getElementById('bleDiag');
+      if(diag) diag.textContent='診斷：找到 '+services.length+' 個服務、'+candidates.length+' 個可寫入通道'
+        +(candidates.length?'（'+candidates.map(function(c){return c.uuid.slice(0,8);}).join('、')+'）':'');
+      if(!candidates.length) throw new Error('連上了但找不到可寫入通道，這台可能不是 BLE 印表機，或通道不在支援清單');
       candidates.sort(function(a,b){
         function rank(c){
           for(var i=0;i<PREFERRED_CHARS.length;i++) if(c.uuid.indexOf(PREFERRED_CHARS[i])===0) return i;
@@ -946,8 +953,11 @@ var BlePrinter = (function(){
       refreshBtn();
       return device;
     }).catch(function(e){
-      characteristic=null; refreshBtn();
-      if(e && e.name==='NotFoundError') throw new Error('已取消選擇裝置');
+      characteristic=null;
+      var diag=document.getElementById('bleDiag');
+      if(diag && e) diag.textContent='連接失敗：'+(e.name||'')+' '+(e.message||e);
+      refreshBtn();
+      if(e && e.name==='NotFoundError') throw new Error('清單裡沒選到裝置（若找不到印表機，確認印表機開機、靠近手機、已關 Fun Print App）');
       throw e;
     });
   }
