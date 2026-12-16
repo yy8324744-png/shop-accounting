@@ -14,17 +14,32 @@ var PRODUCT_SHEET = 'POS商品';
 var SALE_SHEET = 'POS銷售';
 var PUNCH_SHEET = '打卡';
 var SCHEDULE_SHEET = '排班';
+var MEMBER_SHEET = '會員';
+var PARK_SHEET = '掛單';
+var PAYROLL_SHEET = '薪資設定';
+var LEAVE_SHEET = '特休設定';
+var LEAVE_RECORD_SHEET = '請假紀錄';
+var NOTICE_SHEET = '公告';
 
 var HEADERS = {
   '員工': ['id', 'account', 'name', 'title', 'role', 'status', 'pwHash', 'salt', 'createdAt'],
   '申報': ['id', 'staffId', 'staffName', 'date', 'type', 'item', 'category', 'amount',
            'note', 'status', 'returnReason', 'reviewer', 'createdAt', 'updatedAt'],
-  'POS商品': ['id', 'name', 'price', 'category', 'sort', 'active', 'createdAt'],
+  'POS商品': ['id', 'name', 'price', 'category', 'sort', 'active', 'createdAt',
+              'isCombo', 'comboContents', 'swapOptions'],
   'POS銷售': ['id', 'date', 'mode', 'tableNo', 'items', 'subtotal', 'discount',
               'total', 'payMethod', 'cashReceived', 'change', 'note', 'status',
-              'reportId', 'staffId', 'staffName', 'createdAt'],
+              'reportId', 'staffId', 'staffName', 'createdAt',
+              'memberId', 'memberName', 'pointsUsed', 'pointsEarned'],
   '打卡': ['id', 'staffId', 'staffName', 'date', 'type', 'time', 'createdAt'],
-  '排班': ['id', 'staffId', 'staffName', 'date', 'start', 'end', 'rest', 'note', 'createdAt']
+  '排班': ['id', 'staffId', 'staffName', 'date', 'start', 'end', 'rest', 'note', 'createdAt'],
+  '會員': ['id', 'name', 'phone', 'points', 'createdAt'],
+  '掛單': ['id', 'date', 'mode', 'tableNo', 'items', 'discount', 'note',
+           'staffId', 'staffName', 'createdAt'],
+  '薪資設定': ['id', 'staffId', 'staffName', 'type', 'amount', 'fromMonth', 'createdAt'],
+  '特休設定': ['id', 'staffId', 'staffName', 'days', 'hireDate', 'note', 'updatedAt'],
+  '請假紀錄': ['id', 'staffId', 'staffName', 'date', 'days', 'type', 'note', 'createdAt'],
+  '公告': ['id', 'title', 'content', 'staffId', 'staffName', 'createdAt']
 };
 var REPORT_TYPES = ['income', 'expense', 'lend', 'returned', 'borrow', 'repay'];
 
@@ -126,6 +141,52 @@ function doPost(e) {
       case 'deleteSchedule':
         requireAdmin_(me);
         deleteRow_(SCHEDULE_SHEET, body.id);
+        return json_({ ok: true });
+      case 'members':
+        return json_({ ok: true, members: readRows_(MEMBER_SHEET) });
+      case 'saveMember':
+        return json_({ ok: true, member: saveMember_(body.data || {}) });
+      case 'deleteMember':
+        requireAdmin_(me);
+        deleteRow_(MEMBER_SHEET, body.id);
+        return json_({ ok: true });
+      case 'parkOrder':
+        return json_({ ok: true, parked: parkOrder_(me, body.data || {}) });
+      case 'parkedOrders':
+        return json_({ ok: true, parked: readRows_(PARK_SHEET).reverse() });
+      case 'deleteParked':
+        deleteRow_(PARK_SHEET, body.id);
+        return json_({ ok: true });
+      case 'payrollSettings':
+        requireAdmin_(me);
+        return json_({ ok: true, settings: readRows_(PAYROLL_SHEET) });
+      case 'savePayrollSetting':
+        requireAdmin_(me);
+        return json_({ ok: true, setting: savePayrollSetting_(body.data || {}) });
+      case 'payrollCalc':
+        requireAdmin_(me);
+        return json_({ ok: true, payroll: payrollCalc_(body.month) });
+      case 'leaveData':
+        return json_({ ok: true, settings: readRows_(LEAVE_SHEET),
+                       records: readRows_(LEAVE_RECORD_SHEET).reverse() });
+      case 'saveLeaveSetting':
+        requireAdmin_(me);
+        return json_({ ok: true, setting: saveLeaveSetting_(body.data || {}) });
+      case 'saveLeave':
+        requireAdmin_(me);
+        return json_({ ok: true, record: saveLeave_(body.data || {}) });
+      case 'deleteLeave':
+        requireAdmin_(me);
+        deleteRow_(LEAVE_RECORD_SHEET, body.id);
+        return json_({ ok: true });
+      case 'notices':
+        return json_({ ok: true, notices: readRows_(NOTICE_SHEET).reverse() });
+      case 'saveNotice':
+        requireAdmin_(me);
+        return json_({ ok: true, notice: saveNotice_(me, body.data || {}) });
+      case 'deleteNotice':
+        requireAdmin_(me);
+        deleteRow_(NOTICE_SHEET, body.id);
         return json_({ ok: true });
       case 'changePassword':
         changePassword_(me, body);
@@ -306,7 +367,8 @@ function ss_() {
 
 function ensureSheets_() {
   var ss = ss_();
-  [STAFF_SHEET, REPORT_SHEET, CFG_SHEET, PRODUCT_SHEET, SALE_SHEET, PUNCH_SHEET, SCHEDULE_SHEET].forEach(function (name) {
+  [STAFF_SHEET, REPORT_SHEET, CFG_SHEET, PRODUCT_SHEET, SALE_SHEET, PUNCH_SHEET, SCHEDULE_SHEET,
+   MEMBER_SHEET, PARK_SHEET, PAYROLL_SHEET, LEAVE_SHEET, LEAVE_RECORD_SHEET, NOTICE_SHEET].forEach(function (name) {
     var sh = ss.getSheetByName(name);
     if (!sh) sh = ss.insertSheet(name);
     if (HEADERS[name] && sh.getLastRow() === 0) {
@@ -405,7 +467,12 @@ function saveProduct_(d) {
     id: d.id || Utilities.getUuid(), name: name.slice(0, 60), price: price,
     category: String(d.category || '一般').slice(0, 30),
     sort: Number(d.sort) || 0, active: d.active === false ? 0 : 1,
-    createdAt: now_()
+    createdAt: now_(),
+    isCombo: d.isCombo ? 1 : 0,
+    comboContents: String(d.comboContents || '').slice(0, 500),
+    swapOptions: JSON.stringify((d.swapOptions || []).filter(function (o) {
+      return o && o.name; }).map(function (o) {
+      return { name: String(o.name).slice(0, 40), price: Number(o.price) || 0 }; }))
   };
   if (d.id) updateRow_(PRODUCT_SHEET, d.id, row); else addRow_(PRODUCT_SHEET, row);
   return row;
@@ -417,7 +484,19 @@ function posCheckout_(me, d) {
   var subtotal = items.reduce(function (s, i) {
     return s + (Number(i.price) || 0) * (Number(i.qty) || 0); }, 0);
   var discount = Math.min(Number(d.discount) || 0, subtotal);
+  // 會員點數：每 5 點折 1 元（照原站）；每消費 10 元累 1 點
+  var member = null, pointsUsed = 0, pointsCredit = 0;
+  if (d.memberId) {
+    member = readRows_(MEMBER_SHEET).filter(function (x) { return x.id === d.memberId; })[0];
+    if (!member) throw new Error('找不到會員');
+    pointsUsed = Math.max(0, Math.min(Number(d.pointsUsed) || 0,
+      Number(member.points) || 0));
+    pointsCredit = Math.min(Math.floor(pointsUsed / 5), subtotal - discount);
+    pointsUsed = pointsCredit * 5;
+  }
+  discount += pointsCredit;
   var total = subtotal - discount;
+  var pointsEarned = member ? Math.floor(total / 10) : 0;
   var date = /^\d{4}-\d{2}-\d{2}$/.test(d.date || '') ? d.date
     : Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
   var cash = Number(d.cashReceived) || 0;
@@ -440,9 +519,16 @@ function posCheckout_(me, d) {
     payMethod: d.payMethod || '現金', cashReceived: cash,
     change: Math.max(0, cash - total), note: String(d.note || ''),
     status: 'booked', reportId: report.id, staffId: me.id,
-    staffName: me.name, createdAt: now_()
+    staffName: me.name, createdAt: now_(),
+    memberId: member ? member.id : '', memberName: member ? member.name : '',
+    pointsUsed: pointsUsed, pointsEarned: pointsEarned
   };
   addRow_(SALE_SHEET, sale);
+  if (member) {
+    member.points = (Number(member.points) || 0) - pointsUsed + pointsEarned;
+    updateRow_(MEMBER_SHEET, member.id, member);
+    sale.memberPoints = member.points;
+  }
   return sale;
 }
 
@@ -455,6 +541,15 @@ function voidOrder_(me, id, reason) {
   updateRow_(SALE_SHEET, id, sale);
   // 同步刪除會計收入
   try { deleteRow_(REPORT_SHEET, sale.reportId); } catch (e) {}
+  // 退回會員點數（折抵退回、累點扣回）
+  if (sale.memberId) {
+    var member = readRows_(MEMBER_SHEET).filter(function (x) { return x.id === sale.memberId; })[0];
+    if (member) {
+      member.points = Math.max(0, (Number(member.points) || 0)
+        + (Number(sale.pointsUsed) || 0) - (Number(sale.pointsEarned) || 0));
+      updateRow_(MEMBER_SHEET, member.id, member);
+    }
+  }
   return sale;
 }
 
@@ -485,5 +580,181 @@ function saveSchedule_(d) {
     rest: String(d.rest || ''), note: String(d.note || ''), createdAt: now_()
   };
   if (d.id) updateRow_(SCHEDULE_SHEET, d.id, row); else addRow_(SCHEDULE_SHEET, row);
+  return row;
+}
+
+
+// ---------- 會員點數 / 掛單 / 薪資 / 特休 / 公告 ----------
+function saveMember_(d) {
+  var name = String(d.name || '').trim();
+  var phone = String(d.phone || '').trim();
+  if (!name && !phone) throw new Error('請填會員姓名或電話');
+  if (d.id) {
+    var old = readRows_(MEMBER_SHEET).filter(function (x) { return x.id === d.id; })[0];
+    if (!old) throw new Error('找不到會員');
+    old.name = name || old.name; old.phone = phone || old.phone;
+    if (d.points !== undefined) old.points = Math.max(0, Number(d.points) || 0);
+    updateRow_(MEMBER_SHEET, d.id, old);
+    return old;
+  }
+  var dup = readRows_(MEMBER_SHEET).filter(function (x) {
+    return phone && String(x.phone) === phone; })[0];
+  if (dup) throw new Error('這個電話已有會員：' + dup.name);
+  var row = { id: Utilities.getUuid(), name: name.slice(0, 40), phone: phone.slice(0, 20),
+              points: Math.max(0, Number(d.points) || 0), createdAt: now_() };
+  addRow_(MEMBER_SHEET, row);
+  return row;
+}
+
+function parkOrder_(me, d) {
+  var items = d.items || [];
+  if (!items.length) throw new Error('尚未選餐點，不能掛單');
+  var row = { id: Utilities.getUuid(),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(d.date || '') ? d.date
+      : Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd'),
+    mode: d.mode || 'takeout', tableNo: String(d.tableNo || ''),
+    items: JSON.stringify(items), discount: Number(d.discount) || 0,
+    note: String(d.note || ''), staffId: me.id, staffName: me.name,
+    createdAt: now_() };
+  addRow_(PARK_SHEET, row);
+  return row;
+}
+
+function savePayrollSetting_(d) {
+  if (!d.staffId) throw new Error('請選員工');
+  var amount = Number(d.amount) || 0;
+  if (amount <= 0) throw new Error('請填薪資金額');
+  var type = d.type === 'hourly' ? 'hourly' : 'monthly';
+  var fromMonth = /^\d{4}-\d{2}$/.test(d.fromMonth || '') ? d.fromMonth : '';
+  var old = readRows_(PAYROLL_SHEET).filter(function (x) {
+    return x.staffId === d.staffId && String(x.fromMonth) === fromMonth; })[0];
+  var row = { id: old ? old.id : Utilities.getUuid(), staffId: d.staffId,
+    staffName: String(d.staffName || ''), type: type, amount: amount,
+    fromMonth: fromMonth, createdAt: now_() };
+  if (old) updateRow_(PAYROLL_SHEET, old.id, row); else addRow_(PAYROLL_SHEET, row);
+  return row;
+}
+
+function minutesOf_(t) {
+  var m = /^(\d{1,2}):(\d{2})/.exec(String(t || ''));
+  return m ? Number(m[1]) * 60 + Number(m[2]) : 0;
+}
+function restMinutes_(rest) {
+  var s = String(rest || '');
+  var m = /(\d+(?:\.\d+)?)\s*(小時|時|h)/i.exec(s);
+  if (m) return Number(m[1]) * 60;
+  m = /(\d+)\s*(分鐘|分)/.exec(s);
+  if (m) return Number(m[1]);
+  return Number(s) || 0;
+}
+
+// 薪資試算：依排班工時，每日 8 小時、每週 40 小時（週一至週日）
+// 平日加班前 2 小時 1.34 倍、第 3 小時起 1.67 倍（照原站倍率）
+// 月薪制：月薪內含正常工時，加班另加（時薪基礎＝月薪÷240）；時薪制：正常 1 倍＋加班倍率
+function payrollCalc_(month) {
+  if (!/^\d{4}-\d{2}$/.test(month || ''))
+    month = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM');
+  var settings = readRows_(PAYROLL_SHEET).filter(function (x) {
+    return !x.fromMonth || String(x.fromMonth) <= month; });
+  var schedules = readRows_(SCHEDULE_SHEET).filter(function (x) {
+    return String(x.date).indexOf(month) === 0; });
+  var punches = readRows_(PUNCH_SHEET).filter(function (x) {
+    return String(x.date).indexOf(month) === 0; });
+  var staffIds = {};
+  schedules.forEach(function (x) { staffIds[x.staffId] = x.staffName; });
+  settings.forEach(function (x) { staffIds[x.staffId] = x.staffName; });
+  return Object.keys(staffIds).map(function (staffId) {
+    var setting = settings.filter(function (x) { return x.staffId === staffId; })
+      .sort(function (a, b) { return String(a.fromMonth) < String(b.fromMonth) ? -1 : 1; }).pop();
+    var byDate = {};
+    schedules.filter(function (x) { return x.staffId === staffId; }).forEach(function (x) {
+      var mins = minutesOf_(x.end) - minutesOf_(x.start);
+      if (mins < 0) mins += 24 * 60;
+      mins = Math.max(0, mins - restMinutes_(x.rest));
+      byDate[x.date] = (byDate[x.date] || 0) + mins / 60;
+    });
+    var normal = 0, ot1 = 0, ot2 = 0, totalHours = 0;
+    var weekNormal = {};
+    Object.keys(byDate).sort().forEach(function (date) {
+      var h = byDate[date];
+      totalHours += h;
+      var dailyNormal = Math.min(h, 8), dailyOt = Math.max(0, h - 8);
+      var d = new Date(date + 'T00:00:00');
+      var dow = (d.getDay() + 6) % 7; // 週一=0
+      var monday = new Date(d.getTime() - dow * 86400000);
+      var wk = monday.toISOString().slice(0, 10);
+      var room = Math.max(0, 40 - (weekNormal[wk] || 0));
+      var countedNormal = Math.min(dailyNormal, room);
+      var weeklyOt = dailyNormal - countedNormal;
+      weekNormal[wk] = (weekNormal[wk] || 0) + countedNormal;
+      normal += countedNormal;
+      var ot = dailyOt + weeklyOt;
+      ot1 += Math.min(ot, 2); ot2 += Math.max(0, ot - 2);
+    });
+    // 打卡工時（配對上下班）
+    var punchHours = 0, open = {};
+    punches.filter(function (x) { return x.staffId === staffId; })
+      .sort(function (a, b) { return (a.date + a.time) < (b.date + b.time) ? -1 : 1; })
+      .forEach(function (x) {
+        if (x.type === 'in') open[x.date] = minutesOf_(x.time);
+        else if (open[x.date] !== undefined) {
+          punchHours += Math.max(0, minutesOf_(x.time) - open[x.date]) / 60;
+          delete open[x.date];
+        }
+      });
+    var pay = null, hourlyBase = 0;
+    if (setting) {
+      if (setting.type === 'hourly') {
+        hourlyBase = Number(setting.amount) || 0;
+        pay = Math.round(normal * hourlyBase + ot1 * hourlyBase * 1.34
+          + ot2 * hourlyBase * 1.67);
+      } else {
+        hourlyBase = (Number(setting.amount) || 0) / 240;
+        pay = Math.round((Number(setting.amount) || 0)
+          + ot1 * hourlyBase * 1.34 + ot2 * hourlyBase * 1.67);
+      }
+    }
+    return { staffId: staffId, staffName: staffIds[staffId], month: month,
+      type: setting ? setting.type : '', amount: setting ? Number(setting.amount) : 0,
+      totalHours: Math.round(totalHours * 100) / 100,
+      normalHours: Math.round(normal * 100) / 100,
+      ot1Hours: Math.round(ot1 * 100) / 100,
+      ot2Hours: Math.round(ot2 * 100) / 100,
+      punchHours: Math.round(punchHours * 100) / 100,
+      hourlyBase: Math.round(hourlyBase * 100) / 100, pay: pay };
+  });
+}
+
+function saveLeaveSetting_(d) {
+  if (!d.staffId) throw new Error('請選員工');
+  var old = readRows_(LEAVE_SHEET).filter(function (x) {
+    return x.staffId === d.staffId; })[0];
+  var row = { id: old ? old.id : Utilities.getUuid(), staffId: d.staffId,
+    staffName: String(d.staffName || ''), days: Math.max(0, Number(d.days) || 0),
+    hireDate: String(d.hireDate || ''), note: String(d.note || ''),
+    updatedAt: now_() };
+  if (old) updateRow_(LEAVE_SHEET, old.id, row); else addRow_(LEAVE_SHEET, row);
+  return row;
+}
+
+function saveLeave_(d) {
+  if (!d.staffId || !/^\d{4}-\d{2}-\d{2}$/.test(d.date || ''))
+    throw new Error('請選員工與請假日期');
+  var row = { id: Utilities.getUuid(), staffId: d.staffId,
+    staffName: String(d.staffName || ''), date: d.date,
+    days: Math.max(0, Number(d.days) || 0), type: String(d.type || '特休'),
+    note: String(d.note || ''), createdAt: now_() };
+  addRow_(LEAVE_RECORD_SHEET, row);
+  return row;
+}
+
+function saveNotice_(me, d) {
+  var title = String(d.title || '').trim();
+  var content = String(d.content || '').trim();
+  if (!title || !content) throw new Error('請填公告主旨與內容');
+  var row = { id: Utilities.getUuid(), title: title.slice(0, 100),
+    content: content.slice(0, 2000), staffId: me.id, staffName: me.name,
+    createdAt: now_() };
+  addRow_(NOTICE_SHEET, row);
   return row;
 }

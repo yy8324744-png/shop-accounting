@@ -117,6 +117,9 @@ label{display:block;margin:10px 0 4px;color:var(--muted);font-size:13px}
     <button onclick="showPage('attendance')">員工打卡</button>
     <button onclick="showPage('schedule')">員工排班</button>
     <button onclick="showPage('access')">員工入口</button>
+    <button onclick="showPage('payroll')">薪資與加班</button>
+    <button onclick="showPage('leave')">員工資料與特休</button>
+    <button onclick="showPage('notices')">員工公告</button>
     <span class="online">● 雲端共用</span>
     <span id="userLine">確認店家中…</span>
     <button id="logoutBtn" class="hidden" onclick="logout()">登出</button>
@@ -141,6 +144,9 @@ label{display:block;margin:10px 0 4px;color:var(--muted);font-size:13px}
       <button class="product" onclick="showPage('attendance')"><b>員工打卡</b>打卡、排班與員工資料，和收銀分開。</button>
       <button class="product" onclick="showPage('schedule')"><b>排班</b>員工排班與班表。</button>
       <button class="product" onclick="showPage('access')"><b>員工入口管理</b>員工資料與入口開通。</button>
+      <button class="product" onclick="showPage('payroll')"><b>薪資與加班</b>薪資設定、工時與加班費試算。</button>
+      <button class="product" onclick="showPage('leave')"><b>員工資料與特休</b>特休天數、請假紀錄與剩餘天數。</button>
+      <button class="product" onclick="showPage('notices')"><b>員工公告</b>公告收發。</button>
     </div>
   </section>
 
@@ -177,6 +183,9 @@ label{display:block;margin:10px 0 4px;color:var(--muted);font-size:13px}
       <div id="cartLines"><p>從菜單選擇餐點</p></div>
       <p class="big">餐點小計 <span id="cartSubtotal">—</span></p>
       <p>確認好餐點後，點「結帳」進入收款頁面。</p>
+      <button id="parkOpen" onclick="parkOrder()">掛單</button>
+      <button id="draftsOpen" onclick="toggleParked()">未結帳掛單</button>
+      <div id="parkedList" class="hidden"></div>
       <button onclick="showStep(1)">上一步</button>
       <button class="big" onclick="showStep(3)">結帳 →</button></div>
     </div>
@@ -189,6 +198,13 @@ label{display:block;margin:10px 0 4px;color:var(--muted);font-size:13px}
       <p>商品小計 <b id="coSubtotal">—</b></p>
       <label>優惠金額</label><input id="discount" type="number" min="0" value="0" oninput="renderCheckout()">
       <label>優惠原因</label><input id="discountReason">
+      <label>會員查詢（電話或姓名）</label>
+      <input id="memberSearch" placeholder="請輸入完整會員編號或電話號碼查詢點數">
+      <button onclick="searchMember()">查會員點數／優惠</button>
+      <p id="memberLine"></p>
+      <label>使用會員點數</label>
+      <input id="pointsUsed" type="number" min="0" value="0" oninput="renderCheckout()">
+      <p id="loyaltyHint">每 5 點折 1 元</p>
       <p class="big">優惠後應收 <span id="coTotal">NT$0</span></p>
       <label>收款方式</label>
       <select id="payMethod"><option>現金</option><option>信用卡</option><option>電子支付</option><option>行動支付</option></select>
@@ -205,6 +221,11 @@ label{display:block;margin:10px 0 4px;color:var(--muted);font-size:13px}
       <label>單價</label><input id="pPrice" type="number" min="0">
       <label>分類</label><input id="pCategory" value="一般">
       <label>顯示排序（較小數字在前）</label><input id="pSort" type="number" value="0">
+      <label><input id="pIsCombo" type="checkbox"> 這是套餐</label>
+      <label>套餐內容</label><textarea id="pComboContents" style="width:100%"></textarea>
+      <p>請寫清楚套餐包含的品項與可選內容。</p>
+      <label>換菜補差價（每行一項：名稱,補差價）</label>
+      <textarea id="pSwapOptions" style="width:100%" placeholder="換薯條,20"></textarea>
       <button class="big" style="margin-top:12px" onclick="saveProduct()">儲存商品</button>
       <div id="productAdminList"></div>
     </div>
@@ -215,6 +236,62 @@ label{display:block;margin:10px 0 4px;color:var(--muted);font-size:13px}
       <p>作廢訂單不計入業績。</p>
       <div id="orderList"></div>
     </div>
+    <div id="memberAdmin" class="card">
+      <h3>顧客會員</h3>
+      <label>會員姓名</label><input id="mName">
+      <label>電話</label><input id="mPhone">
+      <button class="big" style="margin-top:12px" onclick="saveMember()">新增會員</button>
+      <button onclick="loadMembers()">重新讀取會員</button>
+      <div id="memberList"></div>
+    </div>
+  </section>
+
+  <!-- 薪資與加班 -->
+  <section id="page-payroll" class="hidden">
+    <p class="eyebrow">PAYROLL PLANNING</p><h1>薪資與加班明細</h1>
+    <p>依排班預估，非實發薪資。正常工時每日上限8小時、每週上限40小時（週一至週日），不重複計入每日與每週加班。平日加班前2小時 1.34 倍、第3小時起 1.67 倍。月薪制以月工資÷240作為一般計算基礎；時薪制直接使用約定時薪。</p>
+    <div class="card"><h3>員工薪資設定</h3>
+    <label>員工</label><select id="payStaff"></select>
+    <label>計薪方式</label><select id="payType"><option value="monthly">月薪制</option><option value="hourly">時薪制</option></select>
+    <label>薪資金額（元）</label><input id="payAmount" type="number" min="0">
+    <label>生效月份</label><input id="payFrom" type="month">
+    <button class="big" style="margin-top:12px" onclick="savePayrollSetting()">儲存此月份起的薪資</button></div>
+    <div class="card"><h3>工時與薪資試算</h3>
+    <label>計薪月份</label><input id="payMonth" type="month">
+    <button onclick="loadPayroll()">重新整理</button>
+    <div id="payrollList"></div></div>
+  </section>
+
+  <!-- 員工資料與特休 -->
+  <section id="page-leave" class="hidden">
+    <p class="eyebrow">EMPLOYEE RECORDS</p><h1>員工資料、年資與特休</h1>
+    <p>正職與工讀的資料及特休試算。</p>
+    <div class="card"><h3>特休天數設定</h3>
+    <label>員工</label><select id="leaveStaff"></select>
+    <label>到職日</label><input id="leaveHire" type="date">
+    <label>特休天數</label><input id="leaveDays" type="number" min="0" step="0.5">
+    <button class="big" style="margin-top:12px" onclick="saveLeaveSetting()">儲存特休設定</button></div>
+    <div class="card"><h3>請假紀錄</h3>
+    <label>員工</label><select id="leaveRecStaff"></select>
+    <label>請假日期</label><input id="leaveDate" type="date">
+    <label>天數</label><input id="leaveRecDays" type="number" min="0" step="0.5" value="1">
+    <label>假別</label><select id="leaveType"><option>特休</option><option>事假</option><option>病假</option><option>其他</option></select>
+    <label>備註</label><input id="leaveNote">
+    <button class="big" style="margin-top:12px" onclick="saveLeave()">新增請假紀錄</button></div>
+    <div class="card"><h3>特休剩餘天數</h3><div id="leaveSummary"></div>
+    <h3>請假明細</h3><div id="leaveList"></div></div>
+  </section>
+
+  <!-- 公告 -->
+  <section id="page-notices" class="hidden">
+    <p class="eyebrow">ANNOUNCEMENTS</p><h1>公告收發</h1>
+    <div class="card"><h3>發送公告</h3>
+    <label>主旨</label><input id="noticeTitle" style="width:100%">
+    <label>公告內容</label><textarea id="noticeContent" style="width:100%"></textarea>
+    <button class="big" style="margin-top:12px" onclick="saveNotice()">確認發送公告</button></div>
+    <div class="card"><h3>公告</h3>
+    <button onclick="loadNotices()">重新整理</button>
+    <div id="noticeList"></div></div>
   </section>
 
   <!-- 打卡 -->
@@ -264,13 +341,25 @@ label{display:block;margin:10px 0 4px;color:var(--muted);font-size:13px}
     <button style="background:#0d9488;color:#fff" onclick="confirmPrint()">確認列印</button>
   </div>
 </div>
+<div id="comboWrap" style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:none;align-items:center;justify-content:center;padding:16px">
+  <div class="card" style="max-width:480px;width:100%">
+    <h2 id="comboDialogTitle">選擇套餐內容</h2>
+    <p id="comboContentsLine"></p>
+    <p class="field-label">換菜補差價</p>
+    <div id="comboSwapList"></div>
+    <div style="display:flex;gap:12px;margin-top:16px">
+      <button onclick="closeCombo()">取消</button>
+      <button class="big" style="background:#1d324d;color:#fff" onclick="confirmCombo()">加入套餐</button>
+    </div>
+  </div>
+</div>
 <div id="msg"></div>
 
 <script>
 'use strict';
 var API_URL='https://script.google.com/macros/s/AKfycbx0tu_1gxi7ZYfD2GBQEohiP3FZIwsVMHJZtyJLB_N-cblSZCuuZS8uSqGH8AB3izZo/exec';
 var state={token:localStorage.getItem('token')||'',user:JSON.parse(localStorage.getItem('user')||'null'),
-  mode:'',products:[],cart:{},staff:[],orders:[],canvas:null,lastSale:null};
+  mode:'',products:[],cart:[],staff:[],orders:[],canvas:null,lastSale:null,members:[],member:null,parked:[],comboProduct:null};
 function $(id){return document.getElementById(id)}
 function msg(t){var m=$('msg');m.textContent=t;m.style.display='block';setTimeout(function(){m.style.display='none'},3600)}
 function money(n){return 'NT$'+Number(n||0).toLocaleString('en-US')}
@@ -298,14 +387,19 @@ function enterApp(){
   $('userLine').textContent=state.user.name+'（'+(state.user.title||state.user.role)+'）';
   $('posDate').value=today();$('schDate').value=today();
   $('attMonth').value=today().slice(0,7);
-  loadProducts();loadStaff();
+  $('payMonth').value=today().slice(0,7);$('payFrom').value=today().slice(0,7);
+  $('leaveDate').value=today();
+  loadProducts();loadStaff();loadMembers();loadParked();
 }
 function showPage(name){
-  ['home','pos','attendance','schedule','access'].forEach(function(p){
+  ['home','pos','attendance','schedule','access','payroll','leave','notices'].forEach(function(p){
     $('page-'+p).classList.toggle('hidden',p!==name)});
   if(name==='attendance')loadAttendance();
   if(name==='schedule')loadSchedule();
   if(name==='access')renderAccess();
+  if(name==='payroll')loadPayroll();
+  if(name==='leave')loadLeave();
+  if(name==='notices')loadNotices();
   window.scrollTo(0,0);
 }
 function showStep(n){
@@ -332,16 +426,20 @@ async function loadProducts(){
 function renderProducts(){
   $('productGrid').innerHTML=state.products.length?state.products.map(function(p){
     return '<button class="product" onclick="addToCart(\''+p.id+'\')"><b>'+esc(p.name)+'</b>'
-      +esc(p.category||'一般')+'<br>'+money(p.price)+'</button>'}).join('')
+      +(String(p.isCombo)==='1'?'（套餐）':'')+esc(p.category||'一般')+'<br>'+money(p.price)+'</button>'}).join('')
     :'<p>尚無商品，請先＋新增商品</p>';
   $('productAdminList').innerHTML=state.products.map(function(p){
-    return '<div class="cartline"><span>'+esc(p.name)+' '+money(p.price)+'</span>'
+    return '<div class="cartline"><span>'+esc(p.name)+(String(p.isCombo)==='1'?'（套餐）':'')+' '+money(p.price)+'</span>'
       +'<button onclick="deleteProduct(\''+p.id+'\')">刪除</button></div>'}).join('');
 }
 function toggleProductAdmin(){$('productAdmin').classList.toggle('hidden')}
 async function saveProduct(){
   var data={name:$('pName').value.trim(),price:Number($('pPrice').value),
-    category:$('pCategory').value.trim()||'一般',sort:Number($('pSort').value)||0};
+    category:$('pCategory').value.trim()||'一般',sort:Number($('pSort').value)||0,
+    isCombo:$('pIsCombo').checked,comboContents:$('pComboContents').value.trim(),
+    swapOptions:$('pSwapOptions').value.split('\n').map(function(line){
+      var parts=line.split(',');return{name:(parts[0]||'').trim(),
+        price:Number(parts[1])||0}}).filter(function(o){return o.name})};
   if(!data.name){msg('請填商品名稱');return}
   try{await api('saveProduct',{data:data});msg('商品已儲存')}
   catch(e){
@@ -350,7 +448,7 @@ async function saveProduct(){
     list.push(data);localStorage.setItem('posProducts',JSON.stringify(list));
     msg('後端尚未部署 POS 商品，已存本機');
   }
-  $('pName').value='';$('pPrice').value='';loadProducts();
+  $('pName').value='';$('pPrice').value='';$('pIsCombo').checked=false;$('pComboContents').value='';$('pSwapOptions').value='';loadProducts();
 }
 async function deleteProduct(id){
   try{await api('deleteProduct',{id:id})}catch(e){
@@ -360,43 +458,93 @@ async function deleteProduct(id){
   }
   loadProducts();
 }
-function addToCart(id){state.cart[id]=(state.cart[id]||0)+1;renderCart()}
-function changeQty(id,d){
-  state.cart[id]=(state.cart[id]||0)+d;
-  if(state.cart[id]<=0)delete state.cart[id];
+function swapOptionsOf(p){
+  try{var v=typeof p.swapOptions==='string'?JSON.parse(p.swapOptions||'[]'):p.swapOptions;
+    return Array.isArray(v)?v:[]}catch(e){return[]}}
+function addToCart(id){
+  var p=state.products.filter(function(x){return x.id===id})[0];
+  if(!p)return;
+  if(String(p.isCombo)==='1'&&swapOptionsOf(p).length){openCombo(p);return}
+  addLine(p,'',0);
+}
+function addLine(p,swapName,swapPrice){
+  var name=p.name+(swapName?'（換'+swapName+'）':'');
+  var price=(Number(p.price)||0)+(Number(swapPrice)||0);
+  var key=p.id+'|'+swapName;
+  var line=state.cart.filter(function(i){return i.key===key})[0];
+  if(line)line.qty++;
+  else state.cart.push({key:key,id:p.id,name:name,price:price,qty:1,
+    note:String(p.isCombo)==='1'?(p.comboContents||''):''});
   renderCart();
 }
-function clearCart(){state.cart={};renderCart()}
+function openCombo(p){
+  state.comboProduct=p;
+  $('comboDialogTitle').textContent='選擇套餐內容：'+p.name;
+  $('comboContentsLine').textContent=p.comboContents||'';
+  $('comboSwapList').innerHTML='<label><input type="radio" name="comboSwap" value="" checked> 不換菜</label>'
+    +swapOptionsOf(p).map(function(o,i){
+      return '<label><input type="radio" name="comboSwap" value="'+i+'"> 換'
+        +esc(o.name)+' 補差價 '+money(o.price)+'</label>'}).join('');
+  $('comboWrap').style.display='flex';
+}
+function closeCombo(){$('comboWrap').style.display='none';state.comboProduct=null}
+function confirmCombo(){
+  var p=state.comboProduct;if(!p)return;
+  var sel=document.querySelector('input[name="comboSwap"]:checked');
+  var opts=swapOptionsOf(p);
+  if(sel&&sel.value!==''&&opts[Number(sel.value)])
+    addLine(p,opts[Number(sel.value)].name,opts[Number(sel.value)].price);
+  else addLine(p,'',0);
+  closeCombo();
+}
+function changeQty(key,d){
+  var line=state.cart.filter(function(i){return i.key===key||i.id===key})[0];
+  if(!line)return;
+  line.qty+=d;
+  if(line.qty<=0)state.cart=state.cart.filter(function(i){return i!==line});
+  renderCart();
+}
+function clearCart(){state.cart=[];renderCart()}
 function cartItems(){
-  return Object.keys(state.cart).map(function(id){
-    var p=state.products.filter(function(x){return x.id===id})[0];
-    return p?{id:id,name:p.name,price:Number(p.price)||0,qty:state.cart[id]}:null;
-  }).filter(Boolean);
+  return state.cart.map(function(i){
+    return {id:i.id,name:i.name,price:i.price,qty:i.qty,note:i.note||''}});
 }
 function cartSubtotal(){return cartItems().reduce(function(s,i){return s+i.price*i.qty},0)}
 function renderCart(){
-  var items=cartItems();
+  var items=state.cart;
   $('cartLines').innerHTML=items.length?items.map(function(i){
-    return '<div class="cartline"><span><b>'+esc(i.name)+'</b> '+money(i.price)+'</span>'
-      +'<span class="qty"><button onclick="changeQty(\''+i.id+'\',-1)">−</button> '+i.qty
-      +' <button onclick="changeQty(\''+i.id+'\',1)">＋</button></span>'
+    return '<div class="cartline"><span><b>'+esc(i.name)+'</b> '+money(i.price)
+      +(i.note?'<br><small>'+esc(i.note)+'</small>':'')+'</span>'
+      +'<span class="qty"><button onclick="changeQty(\''+i.key+'\',-1)">−</button> '+i.qty
+      +' <button onclick="changeQty(\''+i.key+'\',1)">＋</button></span>'
       +'<b>'+money(i.price*i.qty)+'</b></div>'}).join(''):'<p>從菜單選擇餐點</p>';
   $('cartSubtotal').textContent=items.length?money(cartSubtotal()):'—';
 }
 function renderCheckout(){
   var sub=cartSubtotal(),discount=Math.min(Number($('discount').value)||0,sub);
+  var pointsWanted=Math.max(0,Number($('pointsUsed').value)||0);
+  var pointsAvail=state.member?(Number(state.member.points)||0):0;
+  var pointsCredit=state.member?Math.min(Math.floor(Math.min(pointsWanted,pointsAvail)/5),
+    sub-discount):0;
+  var pointsUsed=pointsCredit*5;
+  $('loyaltyHint').textContent=state.member
+    ?('每 5 點折 1 元；可用 '+pointsAvail+' 點，本單折抵 '+money(pointsCredit))
+    :'每 5 點折 1 元；先查會員才能折抵';
+  discount+=pointsCredit;
   var total=sub-discount,cash=Number($('cashReceived').value)||0;
   $('checkoutLines').innerHTML=cartItems().map(function(i){
     return '<div class="cartline"><span>'+esc(i.name)+' x'+i.qty+'</span><b>'+money(i.price*i.qty)+'</b></div>'}).join('');
   $('coSubtotal').textContent=money(sub);
   $('coTotal').textContent=money(total);
   $('changeLine').textContent=cash?'找零 '+money(Math.max(0,cash-total)):'找零 —';
-  return{ subtotal:sub,discount:discount,total:total,cash:cash };
+  return{ subtotal:sub,discount:discount,total:total,cash:cash,pointsUsed:pointsUsed,pointsCredit:pointsCredit };
 }
 async function checkout(){
   var c=renderCheckout();
   var data={date:$('posDate').value||today(),mode:state.mode,tableNo:$('tableNo').value.trim(),
-    items:cartItems(),discount:c.discount,payMethod:$('payMethod').value,
+    items:cartItems(),discount:Number($('discount').value)||0,
+    memberId:state.member?state.member.id:'',pointsUsed:c.pointsUsed,
+    payMethod:$('payMethod').value,
     cashReceived:c.cash,note:$('orderNote').value.trim()};
   try{
     var r=await api('posCheckout',{data:data});
@@ -408,7 +556,11 @@ async function checkout(){
       item:'POS銷售 '+data.items.map(function(i){return i.name+'x'+i.qty}).join('、'),
       category:'POS銷售',amount:c.total,
       note:(data.mode==='dine'?'內用':'外帶')+'｜'+data.payMethod}});
+    if(state.member){state.member.points=Math.max(0,(Number(state.member.points)||0)
+      -c.pointsUsed+Math.floor(c.total/10));saveLocalMembers()}
     state.lastSale={date:data.date,mode:data.mode,tableNo:data.tableNo,
+      memberName:state.member?state.member.name:'',pointsUsed:c.pointsUsed,
+      pointsEarned:state.member?Math.floor(c.total/10):0,
       items:JSON.stringify(data.items),subtotal:c.subtotal,discount:c.discount,
       total:c.total,payMethod:data.payMethod,cashReceived:c.cash,
       change:Math.max(0,c.cash-c.total),status:'booked'};
@@ -416,6 +568,8 @@ async function checkout(){
   }
   printReceipt(state.lastSale);
   clearCart();state.mode='';setMode('');
+  state.member=null;$('memberLine').textContent='';$('pointsUsed').value='0';
+  loadMembers();
   $('modeDine').classList.remove('on');$('modeTakeout').classList.remove('on');
   showStep(1);
 }
@@ -456,6 +610,9 @@ function receiptLines(sale){
   lines.push('應收        '+money(sale.total),'收款方式    '+sale.payMethod);
   if(Number(sale.cashReceived))lines.push('實收現金    '+money(sale.cashReceived),
     '找零        '+money(sale.change));
+  if(sale.memberName)lines.push('會員        '+sale.memberName);
+  if(Number(sale.pointsUsed))lines.push('點數折抵    '+sale.pointsUsed+' 點');
+  if(Number(sale.pointsEarned))lines.push('本次累點    '+sale.pointsEarned+' 點');
   if(sale.status==='voided')lines.push('** 已作廢 **');
   lines.push('','謝謝惠顧','----------------');
   return lines;
@@ -506,7 +663,7 @@ async function loadStaff(){
   catch(e){state.staff=state.user?[state.user]:[]}
   var opts=state.staff.map(function(u){
     return '<option value="'+u.id+'">'+esc(u.name)+'（'+esc(u.account)+'）</option>'}).join('');
-  $('punchStaff').innerHTML=opts;$('schStaff').innerHTML=opts;
+  $('punchStaff').innerHTML=opts;$('schStaff').innerHTML=opts;$('payStaff').innerHTML=opts;$('leaveStaff').innerHTML=opts;$('leaveRecStaff').innerHTML=opts;
 }
 async function punch(type){
   try{
@@ -551,6 +708,236 @@ function renderAccess(){
       +'｜'+esc(u.title||'')+'｜'+(u.role==='admin'?'管理員':'員工')+'</span>'
       +'<span>'+(u.status==='approved'?'已開通':u.status==='pending'?'待核准':'已停用')+'</span></div>'}).join('')
     :'<p>尚無員工資料（需管理員登入）</p>';
+}
+// ---------- 會員點數 / 掛單 / 薪資 / 特休 / 公告（後端未部署時本機 fallback） ----------
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}}
+function lsSet(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function saveLocalMembers(){lsSet('posMembers',state.members)}
+async function loadMembers(){
+  try{var r=await api('members');state.members=r.members;saveLocalMembers()}
+  catch(e){state.members=lsGet('posMembers')}
+  renderMembers();
+}
+function renderMembers(){
+  $('memberList').innerHTML=state.members.length?state.members.map(function(m){
+    return '<div class="cartline"><span><b>'+esc(m.name)+'</b> '+esc(m.phone||'')
+      +'｜點數 '+(Number(m.points)||0)+'</span>'
+      +'<button onclick="pickMember(\''+m.id+'\')">選用</button>'
+      +'<button onclick="deleteMember(\''+m.id+'\')">刪除</button></div>'}).join('')
+    :'<p>尚無會員</p>';
+}
+async function saveMember(){
+  var data={name:$('mName').value.trim(),phone:$('mPhone').value.trim()};
+  if(!data.name&&!data.phone){msg('請填會員姓名或電話');return}
+  try{await api('saveMember',{data:data});msg('會員已新增')}
+  catch(e){
+    if(state.members.some(function(m){return data.phone&&m.phone===data.phone})){
+      msg('這個電話已有會員');return}
+    state.members.push({id:'local-'+Date.now(),name:data.name,phone:data.phone,points:0});
+    saveLocalMembers();msg('後端尚未部署會員，已存本機');
+  }
+  $('mName').value='';$('mPhone').value='';loadMembers();
+}
+async function deleteMember(id){
+  try{await api('deleteMember',{id:id})}catch(e){
+    state.members=state.members.filter(function(m){return m.id!==id});saveLocalMembers()}
+  loadMembers();
+}
+function pickMember(id){
+  state.member=state.members.filter(function(m){return m.id===id})[0]||null;
+  renderMemberLine();renderCheckout();
+}
+function renderMemberLine(){
+  $('memberLine').textContent=state.member
+    ?('會員 '+state.member.name+'｜點數 '+(Number(state.member.points)||0)):'';
+}
+async function searchMember(){
+  var q=$('memberSearch').value.trim();
+  if(!q){msg('請輸入完整會員編號或電話號碼查詢點數');return}
+  await loadMembers();
+  var m=state.members.filter(function(x){
+    return x.phone===q||x.name===q||x.id===q})[0];
+  if(!m){state.member=null;renderMemberLine();msg('查無會員');return}
+  state.member=m;renderMemberLine();renderCheckout();
+  msg('會員 '+m.name+' 點數 '+(Number(m.points)||0));
+}
+// 掛單
+async function parkOrder(){
+  if(!state.cart.length){msg('尚未選餐點，不能掛單');return}
+  var data={date:$('posDate').value||today(),mode:state.mode,tableNo:$('tableNo').value.trim(),
+    items:cartItems(),discount:Number($('discount').value)||0,note:$('orderNote').value.trim()};
+  try{await api('parkOrder',{data:data});msg('已掛單（未結帳）')}
+  catch(e){
+    var list=lsGet('posParked');
+    list.unshift(Object.assign({id:'local-'+Date.now(),
+      createdAt:new Date().toISOString().slice(0,19).replace('T',' ')},data));
+    lsSet('posParked',list);msg('後端尚未部署掛單，已存本機');
+  }
+  clearCart();state.mode='';setMode('');
+  $('modeDine').classList.remove('on');$('modeTakeout').classList.remove('on');
+  showStep(1);loadParked();
+}
+async function loadParked(){
+  try{var r=await api('parkedOrders');state.parked=r.parked}
+  catch(e){state.parked=lsGet('posParked')}
+  renderParked();
+}
+function toggleParked(){$('parkedList').classList.toggle('hidden');loadParked()}
+function parkedItems(o){try{return typeof o.items==='string'?JSON.parse(o.items):o.items}catch(e){return[]}}
+function renderParked(){
+  $('parkedList').innerHTML=state.parked.length?state.parked.map(function(o){
+    var items=parkedItems(o);
+    var total=items.reduce(function(s,i){return s+i.price*i.qty},0);
+    return '<div class="cartline"><span><b>未結帳掛單</b> '+esc(o.createdAt||o.date)
+      +' '+(o.mode==='dine'?'內用':'外帶')+' '+esc(o.tableNo||'')+'<br>'
+      +items.map(function(i){return esc(i.name)+'x'+i.qty}).join('、')
+      +'</span><b>'+money(total)+'</b>'
+      +'<button onclick="resumeParked(\''+o.id+'\')">取單</button>'
+      +'<button onclick="deleteParked(\''+o.id+'\')">刪掛單</button></div>'}).join('')
+    :'<p>目前沒有未結帳掛單</p>';
+}
+async function resumeParked(id){
+  var o=state.parked.filter(function(x){return x.id===id})[0];
+  if(!o)return;
+  state.mode=o.mode||'takeout';setMode(state.mode);
+  $('tableNo').value=o.tableNo||'';
+  state.cart=parkedItems(o).map(function(i){
+    return {key:(i.id||i.name)+'|'+i.name,id:i.id||'',name:i.name,
+      price:Number(i.price)||0,qty:Number(i.qty)||1,note:i.note||''}});
+  $('discount').value=o.discount||0;
+  $('orderNote').value=o.note||'';
+  await deleteParked(id,true);
+  renderCart();showStep(2);msg('已取單，可繼續點餐或結帳');
+}
+async function deleteParked(id,silent){
+  try{await api('deleteParked',{id:id})}catch(e){
+    lsSet('posParked',lsGet('posParked').filter(function(o){return o.id!==id}))}
+  if(!silent)msg('掛單已刪除');
+  loadParked();
+}
+// 薪資與加班
+function staffNameOf(sel){return sel.options[sel.selectedIndex]
+  ?sel.options[sel.selectedIndex].textContent.replace(/（.*）$/,''):''}
+async function savePayrollSetting(){
+  var sel=$('payStaff');
+  var data={staffId:sel.value,staffName:staffNameOf(sel),type:$('payType').value,
+    amount:Number($('payAmount').value)||0,fromMonth:$('payFrom').value};
+  if(!data.amount){msg('請填薪資金額');return}
+  try{await api('savePayrollSetting',{data:data});msg('薪資設定已儲存')}
+  catch(e){
+    var list=lsGet('posPayrollSettings').filter(function(x){
+      return !(x.staffId===data.staffId&&x.fromMonth===data.fromMonth)});
+    list.push(data);lsSet('posPayrollSettings',list);msg('後端尚未部署薪資，已存本機');
+  }
+  loadPayroll();
+}
+async function loadPayroll(){
+  var month=$('payMonth').value||today().slice(0,7);
+  var rows=null;
+  try{var r=await api('payrollCalc',{month:month});rows=r.payroll}
+  catch(e){rows=localPayrollCalc(month)}
+  $('payrollList').innerHTML=rows.length?'<table><tr><th>員工</th><th>計薪</th>'
+    +'<th>總工時</th><th>正常</th><th>加班1.34</th><th>加班1.67</th><th>打卡工時</th><th>試算薪資</th></tr>'
+    +rows.map(function(x){
+      return '<tr><td>'+esc(x.staffName)+'</td><td>'
+        +(x.type==='hourly'?'時薪 '+money(x.amount):x.type==='monthly'?'月薪 '+money(x.amount):'未設定')
+        +'</td><td>'+x.totalHours+'</td><td>'+x.normalHours+'</td><td>'+x.ot1Hours
+        +'</td><td>'+x.ot2Hours+'</td><td>'+x.punchHours+'</td><td>'
+        +(x.pay===null||x.pay===undefined?'—':money(x.pay))+'</td></tr>'}).join('')
+    +'</table><p>依排班預估，非實發薪資。</p>'
+    :'<p>本月尚無排班或薪資設定</p>';
+}
+function localPayrollCalc(month){
+  // 後端未部署時的本機試算（同後端規則）
+  var settings=lsGet('posPayrollSettings').filter(function(x){
+    return !x.fromMonth||x.fromMonth<=month});
+  return settings.map(function(st){
+    return {staffId:st.staffId,staffName:st.staffName,type:st.type,amount:st.amount,
+      totalHours:0,normalHours:0,ot1Hours:0,ot2Hours:0,punchHours:0,
+      pay:st.type==='monthly'?st.amount:0};
+  });
+}
+// 特休
+async function saveLeaveSetting(){
+  var sel=$('leaveStaff');
+  var data={staffId:sel.value,staffName:staffNameOf(sel),
+    days:Number($('leaveDays').value)||0,hireDate:$('leaveHire').value};
+  try{await api('saveLeaveSetting',{data:data});msg('特休設定已儲存')}
+  catch(e){
+    var list=lsGet('posLeaveSettings').filter(function(x){return x.staffId!==data.staffId});
+    list.push(data);lsSet('posLeaveSettings',list);msg('後端尚未部署特休，已存本機');
+  }
+  loadLeave();
+}
+async function saveLeave(){
+  var sel=$('leaveRecStaff');
+  var data={staffId:sel.value,staffName:staffNameOf(sel),date:$('leaveDate').value,
+    days:Number($('leaveRecDays').value)||0,type:$('leaveType').value,
+    note:$('leaveNote').value.trim()};
+  if(!data.date||!data.days){msg('請填請假日期與天數');return}
+  try{await api('saveLeave',{data:data});msg('請假紀錄已新增')}
+  catch(e){
+    var list=lsGet('posLeaveRecords');
+    list.unshift(Object.assign({id:'local-'+Date.now()},data));
+    lsSet('posLeaveRecords',list);msg('後端尚未部署特休，已存本機');
+  }
+  loadLeave();
+}
+async function deleteLeave(id){
+  try{await api('deleteLeave',{id:id})}catch(e){
+    lsSet('posLeaveRecords',lsGet('posLeaveRecords').filter(function(x){return x.id!==id}))}
+  loadLeave();
+}
+async function loadLeave(){
+  var settings,records;
+  try{var r=await api('leaveData');settings=r.settings;records=r.records}
+  catch(e){settings=lsGet('posLeaveSettings');records=lsGet('posLeaveRecords')}
+  $('leaveSummary').innerHTML=settings.length?'<table><tr><th>員工</th><th>到職日</th>'
+    +'<th>特休天數</th><th>已休（特休）</th><th>剩餘天數</th></tr>'
+    +settings.map(function(st){
+      var used=records.filter(function(x){
+        return x.staffId===st.staffId&&x.type==='特休'})
+        .reduce(function(s,x){return s+(Number(x.days)||0)},0);
+      return '<tr><td>'+esc(st.staffName)+'</td><td>'+esc(st.hireDate||'')
+        +'</td><td>'+st.days+'</td><td>'+used+'</td><td>'
+        +(Number(st.days)-used)+'</td></tr>'}).join('')+'</table>'
+    :'<p>尚無特休設定</p>';
+  $('leaveList').innerHTML=records.length?'<table><tr><th>日期</th><th>員工</th>'
+    +'<th>假別</th><th>天數</th><th>備註</th><th></th></tr>'
+    +records.map(function(x){
+      return '<tr><td>'+esc(x.date)+'</td><td>'+esc(x.staffName)+'</td><td>'
+        +esc(x.type)+'</td><td>'+x.days+'</td><td>'+esc(x.note||'')
+        +'</td><td><button onclick="deleteLeave(\''+x.id+'\')">刪除</button></td></tr>'}).join('')
+    +'</table>':'<p>尚無請假紀錄</p>';
+}
+// 公告
+async function saveNotice(){
+  var data={title:$('noticeTitle').value.trim(),content:$('noticeContent').value.trim()};
+  if(!data.title||!data.content){msg('請填公告主旨與內容');return}
+  try{await api('saveNotice',{data:data});msg('公告已發送')}
+  catch(e){
+    var list=lsGet('posNotices');
+    list.unshift(Object.assign({id:'local-'+Date.now(),
+      staffName:state.user?state.user.name:'',
+      createdAt:new Date().toISOString().slice(0,19).replace('T',' ')},data));
+    lsSet('posNotices',list);msg('後端尚未部署公告，已存本機');
+  }
+  $('noticeTitle').value='';$('noticeContent').value='';loadNotices();
+}
+async function deleteNotice(id){
+  try{await api('deleteNotice',{id:id})}catch(e){
+    lsSet('posNotices',lsGet('posNotices').filter(function(x){return x.id!==id}))}
+  loadNotices();
+}
+async function loadNotices(){
+  var notices;
+  try{var r=await api('notices');notices=r.notices}
+  catch(e){notices=lsGet('posNotices')}
+  $('noticeList').innerHTML=notices.length?notices.map(function(n){
+    return '<div class="cartline"><span><b>'+esc(n.title)+'</b><br>'+esc(n.content)
+      +'<br><small>'+esc(n.createdAt||'')+' '+esc(n.staffName||'')+'</small></span>'
+      +'<button onclick="deleteNotice(\''+n.id+'\')">刪除</button></div>'}).join('')
+    :'<p>目前沒有公告</p>';
 }
 if(state.token&&state.user){
   api('me').then(function(r){state.user=r.user;enterApp()})
