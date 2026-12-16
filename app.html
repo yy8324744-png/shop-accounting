@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>星拓會計系統</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Noto Sans TC",sans-serif;background:#eef1f5;color:#16233a;font-size:16px}
+header{background:#1d3557;color:#fff;padding:16px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:20px}header .sub{opacity:.85;font-size:13px;margin-top:2px}
+main{padding:14px 14px 110px;max-width:640px;margin:auto}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+label{display:block;font-size:13px;color:#5b6b82;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;background:#fff}
+button{border:0;border-radius:10px;padding:13px 18px;font-size:16px;font-weight:700;cursor:pointer}
+.btn{background:#1d3557;color:#fff;width:100%;margin-top:14px}
+.btn2{background:#e2e8f0;color:#16233a}
+.btnTeal{background:#0d9488;color:#fff}
+.btnRed{background:#dc2626;color:#fff}
+.row{display:flex;gap:10px}.row>*{flex:1}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #dde3ea;display:flex;z-index:6}
+nav button{flex:1;background:none;border-radius:0;padding:12px 2px 16px;font-size:14px;color:#5b6b82}
+nav button.on{color:#1d3557;border-top:3px solid #1d3557}
+.item{border-bottom:1px solid #eef1f5;padding:12px 0}.item:last-child{border-bottom:0}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.pending{background:#fef3c7;color:#92400e}.booked{background:#dcfce7;color:#166534}.returned{background:#fee2e2;color:#991b1b}
+.approved{background:#dcfce7;color:#166534}.revoked{background:#e5e7eb;color:#374151}
+.muted{color:#64748b;font-size:13px}.amt{font-weight:800;float:right}
+#msg{position:fixed;left:14px;right:14px;bottom:84px;background:#16233a;color:#fff;padding:13px 16px;border-radius:12px;display:none;z-index:50}
+.receipt{background:#fff;width:min(92vw,360px);margin:auto;padding:20px 18px;font-family:ui-monospace,monospace;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.receipt h2{text-align:center;margin:4px 0}.receipt .c{text-align:center}
+.receipt .line{display:flex;justify-content:space-between;padding:3px 0}
+hr{border:0;border-top:1px dashed #94a3b8}
+#previewWrap{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:none;flex-direction:column;align-items:center;padding:16px}
+#previewScroll{overflow-y:auto;max-height:70vh;border-radius:8px}
+#previewScroll img{background:#fff;width:min(92vw,384px);height:auto;display:block}
+.hidden{display:none!important}
+</style></head><body>
+<header><h1 id="ledgerTitle">星拓會計系統</h1><div class="sub" id="userLine">尚未登入</div></header>
+<main>
+  <!-- 後端設定 -->
+  <section id="setupView" class="card hidden">
+    <h2>連接資料庫</h2>
+    <p class="muted">貼上 Apps Script 網頁應用程式網址（結尾 /exec）。只需設定一次。</p>
+    <label>後端網址</label><input id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec">
+    <button class="btn" onclick="saveApi()">儲存並開始</button>
+  </section>
+
+  <!-- 登入/註冊 -->
+  <section id="authView" class="card hidden">
+    <h2 id="authTitle">登入</h2>
+    <div id="nameField" class="hidden"><label>姓名</label><input id="authName" autocomplete="name"></div>
+    <label>帳號</label><input id="authAccount" autocomplete="username" autocapitalize="none">
+    <label>密碼</label><input id="authPassword" type="password" autocomplete="current-password">
+    <button class="btn" id="authBtn" onclick="doAuth()">登入</button>
+    <button class="btn2" style="width:100%;margin-top:10px" onclick="toggleAuth()" id="authToggle">還沒有帳號？註冊</button>
+    <p class="muted">第一個註冊的帳號自動成為管理員；之後註冊需管理員核准。</p>
+  </section>
+
+  <!-- 報帳 -->
+  <section id="tab-report" class="hidden">
+    <div class="card"><h2>員工報帳</h2>
+      <label>類型</label>
+      <select id="rType">
+        <option value="income">收入</option><option value="expense">支出</option>
+        <option value="lend">借出</option><option value="returned">收回借款</option>
+        <option value="borrow">借入</option><option value="repay">償還借款</option>
+      </select>
+      <label>日期</label><input id="rDate" type="date">
+      <label>品項</label><input id="rItem" placeholder="例：文具、餐費、貨款">
+      <label>分類</label><input id="rCategory" placeholder="例：營運、進貨、其他">
+      <label>金額（NT$）</label><input id="rAmount" type="number" inputmode="numeric" min="1">
+      <label>備註</label><textarea id="rNote" rows="2"></textarea>
+      <button class="btn" onclick="submitReport()">送出申報</button>
+    </div>
+  </section>
+
+  <!-- 我的申報 -->
+  <section id="tab-mine" class="hidden"><div class="card"><h2>我的申報</h2><div id="myList"></div></div></section>
+
+  <!-- 審核 -->
+  <section id="tab-review" class="hidden">
+    <div class="card"><h2>待審核申報</h2><div id="pendingList"></div></div>
+    <div class="card"><h2>員工核准</h2><div id="staffList"></div></div>
+  </section>
+
+  <!-- 日報表 -->
+  <section id="tab-daily" class="hidden">
+    <div class="card"><h2>日報表・熱感紙預覽</h2>
+      <label>日期</label><input id="dDate" type="date" onchange="loadDaily()">
+      <p class="muted">57 mm 連續紙。確認內容後點下方列印。</p>
+    </div>
+    <div class="receipt" id="receiptBox">載入中…</div>
+    <button class="btn btnTeal" onclick="printDaily()">🖨 列印日報表</button>
+    <p class="muted" id="printerLine" style="text-align:center">印表機：未連接（點右下角按鈕連接）</p>
+  </section>
+
+  <!-- 設定 -->
+  <section id="tab-settings" class="hidden">
+    <div class="card"><h2>設定</h2>
+      <div id="adminSettings" class="hidden">
+        <label>帳本名稱</label><input id="sLedger">
+        <label>期初現金（NT$）</label><input id="sOpening" type="number" inputmode="numeric">
+        <button class="btn" onclick="saveLedger()">儲存帳本設定</button>
+      </div>
+      <label>舊密碼</label><input id="sOldPw" type="password">
+      <label>新密碼</label><input id="sNewPw" type="password">
+      <button class="btn2" style="width:100%;margin-top:12px" onclick="changePw()">更改密碼</button>
+      <label>後端網址</label><input id="sApi">
+      <button class="btn2" style="width:100%;margin-top:12px" onclick="saveApiFromSettings()">更新後端網址</button>
+      <button class="btnRed" style="width:100%;margin-top:12px" onclick="logout()">登出</button>
+    </div>
+  </section>
+</main>
+
+<nav id="tabbar" class="hidden">
+  <button data-tab="report" onclick="showTab('report')">報帳</button>
+  <button data-tab="mine" onclick="showTab('mine')">我的申報</button>
+  <button data-tab="review" id="reviewTabBtn" onclick="showTab('review')">審核</button>
+  <button data-tab="daily" onclick="showTab('daily')">日報表</button>
+  <button data-tab="settings" onclick="showTab('settings')">設定</button>
+</nav>
+
+<div id="previewWrap">
+  <div style="color:#fff;font-size:18px;font-weight:700;margin:8px 0 12px">列印預覽</div>
+  <div id="previewScroll"><img id="previewImg" alt="列印預覽"></div>
+  <div class="row" style="margin-top:16px;width:min(92vw,384px)">
+    <button class="btn2" onclick="closePreview()">取消</button>
+    <button class="btnTeal" onclick="confirmPrint()">確認列印</button>
+  </div>
+</div>
+<div id="msg"></div>
+
+<script>
+'use strict';
+var TYPE={income:'收入',expense:'支出',lend:'借出',returned:'收回借款',borrow:'借入',repay:'償還借款'};
+var STATUS={pending:'待審',booked:'已入帳',returned:'退回',approved:'已開通',revoked:'已停用'};
+var state={api:localStorage.getItem('apiUrl')||'https://script.google.com/macros/s/AKfycbx0tu_1gxi7ZYfD2GBQEohiP3FZIwsVMHJZtyJLB_N-cblSZCuuZS8uSqGH8AB3izZo/exec',token:localStorage.getItem('token')||'',
+  user:JSON.parse(localStorage.getItem('user')||'null'),daily:null,registering:false,canvas:null};
+
+function $(id){return document.getElementById(id)}
+function msg(t){var m=$('msg');m.textContent=t;m.style.display='block';setTimeout(function(){m.style.display='none'},3600)}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function money(n){return 'NT$'+Number(n||0).toLocaleString('en-US')}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+async function api(action,data){
+  if(!state.api) throw new Error('尚未設定後端網址');
+  var body=Object.assign({action:action,token:state.token},data||{});
+  var res=await fetch(state.api,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},
+    body:JSON.stringify(body)});
+  var json=await res.json();
+  if(!json.ok) throw new Error(json.error||'操作失敗');
+  return json;
+}
+
+function saveApi(){
+  var u=$('apiUrl').value.trim();
+  if(!/^https:\/\/script\.google\.com\//.test(u)){msg('網址格式不對，需為 Apps Script /exec 網址');return}
+  state.api=u;localStorage.setItem('apiUrl',u);init();
+}
+function saveApiFromSettings(){$('apiUrl').value=$('sApi').value;saveApi()}
+
+function toggleAuth(){
+  state.registering=!state.registering;
+  $('authTitle').textContent=state.registering?'註冊':'登入';
+  $('authBtn').textContent=state.registering?'註冊':'登入';
+  $('authToggle').textContent=state.registering?'已有帳號？登入':'還沒有帳號？註冊';
+  $('nameField').classList.toggle('hidden',!state.registering);
+}
+async function doAuth(){
+  try{
+    var payload={account:$('authAccount').value.trim(),password:$('authPassword').value,
+      name:$('authName').value.trim()};
+    var r=await api(state.registering?'register':'login',payload);
+    if(r.message) msg(r.message);
+    if(r.token){state.token=r.token;state.user=r.user;
+      localStorage.setItem('token',r.token);localStorage.setItem('user',JSON.stringify(r.user));
+      if(r.ledgerName)$('ledgerTitle').textContent=r.ledgerName;
+      enterApp();
+    }else if(state.registering){state.registering=false;toggleAuthBack()}
+  }catch(e){msg(e.message)}
+}
+function toggleAuthBack(){state.registering=true;toggleAuth()}
+function logout(){state.token='';state.user=null;localStorage.removeItem('token');localStorage.removeItem('user');init()}
+
+function enterApp(){
+  $('setupView').classList.add('hidden');$('authView').classList.add('hidden');
+  $('tabbar').classList.remove('hidden');
+  $('userLine').textContent=state.user.name+'（'+(state.user.title||'')+'）';
+  $('reviewTabBtn').style.display=state.user.role==='admin'?'':'none';
+  $('adminSettings').classList.toggle('hidden',state.user.role!=='admin');
+  $('sApi').value=state.api;
+  showTab('report');
+}
+function showTab(name){
+  ['report','mine','review','daily','settings'].forEach(function(t){
+    $('tab-'+t).classList.toggle('hidden',t!==name)});
+  document.querySelectorAll('nav button').forEach(function(b){
+    b.classList.toggle('on',b.dataset.tab===name)});
+  if(name==='mine')loadMine();
+  if(name==='review')loadReview();
+  if(name==='daily')loadDaily();
+}
+
+async function submitReport(){
+  try{
+    await api('submitReport',{data:{type:$('rType').value,date:$('rDate').value,
+      item:$('rItem').value.trim(),category:$('rCategory').value.trim()||'其他',
+      amount:Number($('rAmount').value),note:$('rNote').value.trim()}});
+    msg('申報已送出，等待審核');
+    $('rItem').value='';$('rAmount').value='';$('rNote').value='';
+    showTab('mine');
+  }catch(e){msg(e.message)}
+}
+function reportHtml(r,actions){
+  return '<div class="item"><span class="amt">'+money(r.amount)+'</span>'
+    +'<b>'+esc(TYPE[r.type]||r.type)+'・'+esc(r.item)+'</b> '
+    +'<span class="tag '+r.status+'">'+(STATUS[r.status]||r.status)+'</span>'
+    +'<div class="muted">'+esc(r.date)+'｜'+esc(r.staffName)+'｜'+esc(r.category)
+    +(r.note?'｜'+esc(r.note):'')+'</div>'
+    +(r.returnReason?'<div class="muted" style="color:#991b1b">退回原因：'+esc(r.returnReason)+'</div>':'')
+    +(actions||'')+'</div>';
+}
+async function loadMine(){
+  try{var r=await api('myReports');
+    $('myList').innerHTML=r.reports.length?r.reports.map(function(x){
+      return reportHtml(x,x.status!=='booked'
+        ?'<button class="btn2" style="margin-top:8px" onclick="delReport(\''+x.id+'\')">刪除</button>':'')
+    }).join(''):'<p class="muted">還沒有申報</p>';
+  }catch(e){msg(e.message)}
+}
+async function delReport(id){
+  if(!confirm('刪除這筆申報？'))return;
+  try{await api('deleteReport',{id:id});msg('已刪除');loadMine()}catch(e){msg(e.message)}
+}
+async function loadReview(){
+  try{
+    var r=await api('pendingReports');
+    $('pendingList').innerHTML=r.reports.length?r.reports.map(function(x){
+      return reportHtml(x,'<div class="row" style="margin-top:8px">'
+        +'<button class="btnTeal" onclick="review(\''+x.id+'\',\'booked\')">確認入帳</button>'
+        +'<button class="btnRed" onclick="review(\''+x.id+'\',\'returned\')">退回</button></div>')
+    }).join(''):'<p class="muted">沒有待審核申報</p>';
+    var s=await api('staffList');
+    $('staffList').innerHTML=s.staff.map(function(u){
+      var act='';
+      if(u.status==='pending')act='<button class="btnTeal" style="margin-top:8px" onclick="staffAct(\'approveStaff\',\''+u.id+'\')">核准開通</button>';
+      else if(u.status==='approved'&&u.id!==state.user.id)act='<button class="btn2" style="margin-top:8px" onclick="staffAct(\'revokeStaff\',\''+u.id+'\')">停用</button>';
+      else if(u.status==='revoked')act='<button class="btnTeal" style="margin-top:8px" onclick="staffAct(\'approveStaff\',\''+u.id+'\')">重新開通</button>';
+      return '<div class="item"><b>'+esc(u.name)+'</b> <span class="tag '+(u.status==='pending'?'pending':u.status)+'">'
+        +(u.status==='pending'?'待核准':STATUS[u.status])+'</span>'
+        +'<div class="muted">'+esc(u.account)+'｜'+esc(u.title)+'｜'+(u.role==='admin'?'管理員':'員工')+'</div>'+act+'</div>';
+    }).join('');
+  }catch(e){msg(e.message)}
+}
+async function review(id,decision){
+  var reason='';
+  if(decision==='returned'){reason=prompt('退回原因');if(!reason)return}
+  try{await api('reviewReport',{id:id,decision:decision,reason:reason});
+    msg(decision==='booked'?'已入帳':'已退回');loadReview()}catch(e){msg(e.message)}
+}
+async function staffAct(action,id){
+  try{await api(action,{id:id});msg('已更新');loadReview()}catch(e){msg(e.message)}
+}
+
+async function loadDaily(){
+  if(!$('dDate').value)$('dDate').value=today();
+  try{
+    var r=await api('dailyReport',{date:$('dDate').value});
+    state.daily=r.daily;renderReceipt();
+  }catch(e){msg(e.message)}
+}
+function receiptLines(){
+  var d=state.daily;if(!d)return[];
+  var lines=[d.date,'星拓會計系統','日報表  '+d.count+' 筆','----------------',
+    '當日收入        '+money(d.income),
+    '當日支出        '+money(d.expense),
+    '借還淨流入      '+money(d.borrowNet),'----------------'];
+  d.items.forEach(function(r){
+    lines.push((TYPE[r.type]||r.type)+' '+r.item+'  '+money(r.amount));
+    lines.push('  '+r.staffName+(r.note?' '+r.note:''));
+  });
+  if(!d.items.length)lines.push('這一天還沒有已入帳紀錄');
+  lines.push('----------------','剩餘現金        '+money(d.remainingCash),'','簽名','----------------');
+  return lines;
+}
+function renderReceipt(){
+  var d=state.daily;
+  var html='<div class="c">'+esc(d.date)+'</div><h2>星拓會計系統</h2>'
+    +'<div class="c"><b>日報表　'+d.count+' 筆</b></div><hr>'
+    +'<div class="line"><span>當日收入</span><b>'+money(d.income)+'</b></div>'
+    +'<div class="line"><span>當日支出</span><b>'+money(d.expense)+'</b></div>'
+    +'<div class="line"><span>借還淨流入</span><b>'+money(d.borrowNet)+'</b></div><hr>';
+  d.items.forEach(function(r){
+    html+='<div class="line"><span>'+esc(TYPE[r.type]||r.type)+' '+esc(r.item)+'</span><span>'+money(r.amount)+'</span></div>'
+      +'<div class="muted">'+esc(r.staffName)+(r.note?' '+esc(r.note):'')+'</div>';
+  });
+  if(!d.items.length)html+='<p class="muted">這一天還沒有已入帳紀錄</p>';
+  html+='<hr><div class="line"><span>剩餘現金</span><b>'+money(d.remainingCash)+'</b></div>'
+    +'<p>簽名</p><hr>';
+  $('receiptBox').innerHTML=html;
+}
+
+// ---- 列印：收據資料直接排版成 384 點寬圖，不刮畫面 ----
+function printDaily(){
+  if(!state.daily){showTab('daily');msg('先載入日報表');return}
+  var lines=receiptLines(),W=384,lineH=30,pad=10;
+  var canvas=document.createElement('canvas');
+  canvas.width=W;canvas.height=pad*2+lines.length*lineH+30;
+  var ctx=canvas.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,canvas.height);
+  ctx.fillStyle='#000';ctx.textBaseline='top';
+  lines.forEach(function(line,i){
+    var bold=line.indexOf('星拓會計系統')>=0||line.indexOf('日報表')>=0;
+    ctx.font=(bold?'bold 28px':'24px')+' sans-serif';
+    var t=line;
+    while(ctx.measureText(t).width>W-pad*2&&t.length>1)t=t.slice(0,-1);
+    ctx.fillText(t,bold?(W-ctx.measureText(t).width)/2:pad,pad+i*lineH);
+  });
+  state.canvas=canvas;
+  $('previewImg').src=canvas.toDataURL('image/png');
+  $('previewWrap').style.display='flex';
+}
+window.__printDaily=function(){
+  if(!state.user){msg('請先登入');return}
+  showTab('daily');
+  loadDaily().then(function(){printDaily()});
+};
+function closePreview(){$('previewWrap').style.display='none'}
+function confirmPrint(){
+  closePreview();
+  if(!window.AndroidPrinter){msg('請用 App 開啟才能藍牙列印');return}
+  var canvas=state.canvas,W=canvas.width,H=canvas.height,bpr=Math.ceil(W/8);
+  var img=canvas.getContext('2d').getImageData(0,0,W,H).data;
+  var out=new Uint8Array(bpr*H);
+  for(var y=0;y<H;y++)for(var bx=0;bx<bpr;bx++){
+    var byte=0;
+    for(var bit=0;bit<8;bit++){
+      var x=bx*8+bit;
+      if(x<W){var i=(y*W+x)*4;
+        if((img[i]+img[i+1]+img[i+2])/3<160&&img[i+3]>40)byte|=(0x80>>bit);}
+    }
+    out[y*bpr+bx]=byte;
+  }
+  var bin='';
+  for(var j=0;j<out.length;j+=8192)
+    bin+=String.fromCharCode.apply(null,out.subarray(j,Math.min(j+8192,out.length)));
+  if(!window.AndroidPrinter.printBitmapBase64(btoa(bin),H))
+    msg('列印送出失敗，請確認印表機已連接');
+}
+window.__bleEvent=function(type,text){
+  if(type==='connected')$('printerLine').textContent='印表機：已連接 '+(text||'');
+  else if(type==='disconnected')$('printerLine').textContent='印表機：未連接（點右下角按鈕連接）';
+  else if(type==='error')msg('印表機：'+text);
+};
+
+async function saveLedger(){
+  try{var r=await api('setLedger',{ledgerName:$('sLedger').value.trim(),
+    openingCash:$('sOpening').value});
+    $('ledgerTitle').textContent=r.ledgerName;msg('已儲存')}catch(e){msg(e.message)}
+}
+async function changePw(){
+  try{await api('changePassword',{oldPassword:$('sOldPw').value,newPassword:$('sNewPw').value});
+    msg('密碼已更改，請重新登入');logout()}catch(e){msg(e.message)}
+}
+
+function init(){
+  $('rDate').value=today();$('dDate').value=today();
+  if(!state.api){
+    $('setupView').classList.remove('hidden');
+    $('authView').classList.add('hidden');$('tabbar').classList.add('hidden');
+    return;
+  }
+  $('setupView').classList.add('hidden');
+  if(state.token&&state.user){
+    api('me').then(function(r){state.user=r.user;
+      localStorage.setItem('user',JSON.stringify(r.user));
+      $('ledgerTitle').textContent=r.ledgerName;enterApp()})
+    .catch(function(){logout()});
+  }else{
+    $('authView').classList.remove('hidden');$('tabbar').classList.add('hidden');
+    ['report','mine','review','daily','settings'].forEach(function(t){$('tab-'+t).classList.add('hidden')});
+  }
+}
+init();
+</script></body></html>
