@@ -109,201 +109,157 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 input,select{padding:11px;border:1px solid #d8dde4;border-radius:9px;font:inherit}
 label{display:block;margin:10px 0 4px;color:var(--muted);font-size:13px}
 
-/* ===== 高級黑金（使用者選定風格，覆蓋原版視覺；功能與文字不變） ===== */
-:root{--green:#c9a45c;--line:#3a3220;--muted:#b3a37f;background:#0a0a0a;color:#e9dcc0;color-scheme:dark}
-html{background:#0a0a0a}
-body{background:radial-gradient(1200px 600px at 50% -10%,#1c1810 0%,#0a0a0a 55%);color:#e9dcc0}
-::selection{background:#c9a45c;color:#000}
-a{color:#c9a45c}
-hr{border-top:1px solid #3a3220}
-small{color:#b3a37f}
-
-/* 頁首 */
-header{background:#000;border-bottom:1px solid #c9a45c;box-shadow:0 6px 24px rgba(0,0,0,.6)}
-.brand{color:#c9a45c;letter-spacing:.25em;font-weight:600}
-.brand small{color:#8f7f57;letter-spacing:.3em}
-.mark{background:#000;color:#c9a45c;border:1px solid #c9a45c;border-radius:6px}
-.account{color:#b3a37f}
-.online{color:#c9a45c;background:#141109;border:1px solid #55482a;border-radius:2px;letter-spacing:.1em}
-footer{color:#8f7f57}
-
-/* 標題 */
-h1,h2,h3{color:#e9dcc0;letter-spacing:.08em;font-weight:600}
-h1{letter-spacing:.12em}
-.eyebrow{color:#c9a45c;letter-spacing:.35em}
-.subtitle,.helper{color:#b3a37f}
-.field-label{color:#cbbd97;letter-spacing:.1em}
-p{color:#d8c9a6}
-
-/* 卡片與區塊 */
-.card,.records,.auth-card,.slim-module{background:#111;border:1px solid #3a3220;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
-#loginView{border-color:#c9a45c;background:linear-gradient(180deg,#141109,#0d0d0d)}
-.stats article{background:#141414;border:1px solid #3a3220;border-radius:8px;box-shadow:none}
-.stats article:nth-child(2n),.stats article:nth-child(3n){background:#141414;border-color:#3a3220}
-.stats p{color:#b3a37f;letter-spacing:.1em}
-.stats strong,.stats .accent strong,.stats article:nth-child(3n) strong{color:#c9a45c}
-.stats small{color:#8f7f57}
-.stats .accent{background:#191510;border-color:#55482a}
-.notice,.admin-bar,.live-total{background:#141109;border:1px solid #55482a;color:#e9dcc0;border-radius:6px}
-.live-total strong{color:#c9a45c}
-.badge{background:#191510;color:#c9a45c;border:1px solid #55482a;border-radius:2px}
-.status{background:#241d0e;color:#e3c67e;border-radius:2px}
-.settled{background:#12241a;color:#7fc98f}
-.over{background:#2a140f;color:#e08a6d}
-.error{background:#2a140f;border:1px solid #7a3b26;color:#f0b49b;border-radius:6px}
-.empty{color:#8f7f57}
-.explanation{color:#b3a37f}
-.audit-item{border-bottom:1px solid #2a2517}
-.audit-item small{color:#8f7f57}
-.member-line{border-bottom:1px solid #2a2517}
-.member-line small{color:#b3a37f}
-.new-member-code{color:#c9a45c}
-.employee-entry-link{background:#141109;border:1px solid #55482a;color:#e9dcc0;border-radius:6px}
-.employee-entry-link small{color:#b3a37f}
-.employee-entry-link:hover{background:#1c1810}
-
-/* 按鈕 */
-button,.button-link{background:#1a1a1a;border:1px solid #55482a;color:#e9dcc0;border-radius:4px;letter-spacing:.06em}
-button:hover,.button-link:hover{background:#23200f;border-color:#c9a45c;color:#e3c67e}
-button:focus-visible,a:focus-visible{outline:2px solid #c9a45c;outline-offset:2px}
-button:disabled{opacity:.45}
-.primary,.slim-module a.primary{background:linear-gradient(180deg,#e3c67e,#c9a45c);border-color:#c9a45c;color:#000;font-weight:700;letter-spacing:.15em;box-shadow:none}
-.primary:hover{background:linear-gradient(180deg,#eed49a,#d4b06a);color:#000}
-button.big{background:linear-gradient(180deg,#e3c67e,#c9a45c);border:1px solid #c9a45c;color:#000;font-weight:700;letter-spacing:.2em;border-radius:4px}
-button.big:hover{background:linear-gradient(180deg,#eed49a,#d4b06a);color:#000;border-color:#e3c67e}
-button[style*="#1d324d"],button[style*="#0d9488"]{background:linear-gradient(180deg,#e3c67e,#c9a45c)!important;color:#000!important;border:1px solid #c9a45c;letter-spacing:.25em}
-#save,#productSubmit,.dialog-actions .primary{background:linear-gradient(180deg,#e3c67e,#c9a45c);border-color:#c9a45c;color:#000}
-#save:hover,#productSubmit:hover{background:linear-gradient(180deg,#eed49a,#d4b06a)}
-#cancel{background:#1a1a1a;color:#b3a37f;border-color:#55482a}
-#voidSubmit,.dialog-actions .danger{background:#3a1710;border-color:#7a3b26;color:#f0b49b}
-#voidSubmit:hover,.dialog-actions .danger:hover{background:#4a1d13;border-color:#a0502f}
-button[aria-pressed=true],.ledger-member-choices button[aria-pressed=true],.date-button-grid button[aria-pressed=true],.month-button-grid button[aria-pressed=true]{background:#c9a45c;border-color:#c9a45c;color:#000;font-weight:700;box-shadow:none}
-.auth-tabs{background:#141109;border:1px solid #3a3220;border-radius:4px}
-.auth-tabs button{background:transparent;border:0;color:#b3a37f}
-.auth-tabs button.active{background:#c9a45c;color:#000;box-shadow:none;font-weight:700}
-.business-entry{background:#141414;border:1px solid #3a3220;color:#e9dcc0;border-radius:8px}
-.business-entry small{color:#b3a37f}
-.business-entry:hover{border-color:#c9a45c}
-.business-entry.active{background:linear-gradient(180deg,#e3c67e,#c9a45c);color:#000;border-color:#c9a45c;box-shadow:none}
-.business-entry.active small{color:#3a3220}
-.business-entry.active:hover{background:linear-gradient(180deg,#eed49a,#d4b06a)}
-.entry-keypad button{background:#1a1a1a;border:1px solid #55482a;color:#e3c67e;border-radius:6px;box-shadow:none}
-.entry-keypad button:active{transform:translateY(2px)}
-.entry-display{background:#000;border:1px solid #55482a;color:#c9a45c}
-.button-date-trigger,.ledger-amount-button{background:#141109;border:1px solid #55482a;color:#e9dcc0;box-shadow:none}
-.admin-bar select{background:#0a0a0a;color:#e9dcc0;border:1px solid #55482a}
-
-/* 工作台與商品 */
-.product{background:#1a1a1a;border:1px solid #3a3220;border-radius:6px;color:#cbbd97;text-align:left}
-.product b{color:#e9dcc0;letter-spacing:.08em;font-weight:600}
-.product:hover{background:#201c11;border-color:#c9a45c;color:#e9dcc0}
-.stepbar button{border-radius:2px;letter-spacing:.1em}
-.stepbar button.on{background:#c9a45c;border-color:#c9a45c;color:#000;font-weight:700}
-.mode button{background:#1a1a1a;border:1px solid #55482a;color:#e9dcc0;border-radius:6px;letter-spacing:.15em}
-.mode button:hover{border-color:#c9a45c;color:#e3c67e}
-.mode button.on{background:#c9a45c;border-color:#c9a45c;color:#000;font-weight:700}
-.cartline{border-bottom:1px solid #2a2517;color:#e9dcc0}
-.qty button{background:#1a1a1a;border:1px solid #55482a;color:#c9a45c;border-radius:4px}
-p.big,.big{color:#e9dcc0}
-p.big span{color:#c9a45c}
-
-/* 表單 */
-label{color:#cbbd97;letter-spacing:.06em}
-input,select,textarea{background:#0a0a0a;border:1px solid #55482a;color:#e9dcc0;border-radius:4px}
-input:focus,select:focus,textarea:focus{border-color:#c9a45c;box-shadow:0 0 0 3px rgba(201,164,92,.25);outline:none}
-input::placeholder,textarea::placeholder{color:#6f6247}
-input[type="checkbox"],input[type="radio"]{accent-color:#c9a45c}
-.auth-card input:focus{border-color:#c9a45c;box-shadow:0 0 0 3px rgba(201,164,92,.25)}
-.toolbar label{color:#cbbd97}
-.tools>span{color:#8f7f57}
-
-/* 表格 */
-table{color:#e9dcc0}
-th{background:#000;color:#c9a45c;letter-spacing:.15em;border-top:1px solid #55482a;border-bottom:1px solid #55482a}
-td{border-bottom:1px solid #2a2517}
-tbody tr:nth-child(even){background:#161410}
-tbody tr:hover{background:#1c1810}
-.updated{color:#8f7f57}
-.note{color:#d8c9a6}
-
-/* 對話框、提示、列印預覽（收據圖維持黑白） */
-dialog{background:#111;border:1px solid #c9a45c;color:#e9dcc0;border-radius:10px;box-shadow:0 25px 100px rgba(0,0,0,.8)}
-dialog::backdrop{background:rgba(0,0,0,.8)}
-#toast{background:#000;color:#e3c67e;border:1px solid #c9a45c;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.7)}
-#msg{background:#000;color:#e3c67e;border:1px solid #c9a45c;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.7)}
-#previewWrap{background:rgba(0,0,0,.9)}
-#previewWrap>div:first-child{color:#c9a45c!important;letter-spacing:.3em}
-#previewScroll{border:1px solid #55482a;border-radius:4px}
-#previewScroll img{background:#fff}
-#comboWrap{background:rgba(0,0,0,.85)!important}
-#comboWrap .card{border-color:#c9a45c;background:#111}
-
-/* ===== 設計大改版：精品黑金（hero 圖＋玻璃擬態＋圖示卡；功能文字不變） ===== */
-:root{--gold:#c9a45c;--gold2:#e3c67e;--ink:#0a0906;--panel:rgba(24,20,12,.72);--line2:rgba(201,164,92,.35)}
-body{background:#070605 url('assets/hero.webp') center top/cover fixed no-repeat;color:#efe3c8;font-family:"Noto Sans TC",system-ui,sans-serif}
-body::before{content:'';position:fixed;inset:0;background:linear-gradient(180deg,rgba(5,4,2,.55),rgba(5,4,2,.88) 45%,#070605 85%);pointer-events:none;z-index:0}
-header,main,footer{position:relative;z-index:1}
-h1,h2{font-family:"Noto Serif TC","Songti TC",serif;letter-spacing:.14em;color:#f3e6c4}
-.eyebrow{color:var(--gold);letter-spacing:.42em;font-size:10px}
-header{background:rgba(8,7,4,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--line2);box-shadow:0 10px 40px rgba(0,0,0,.55)}
-.brand-logo{width:52px;height:52px;object-fit:cover;border-radius:50%;border:1px solid var(--gold);box-shadow:0 0 0 3px rgba(201,164,92,.18),0 6px 18px rgba(0,0,0,.6)}
-.account button{border-radius:999px;border:1px solid rgba(201,164,92,.28);background:rgba(255,255,255,.03);color:#e9dcc0;transition:.25s}
-.account button:hover{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#141005;border-color:var(--gold)}
-.card{background:var(--panel);backdrop-filter:blur(16px);border:1px solid var(--line2);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,235,190,.08);padding:26px}
-button{border-radius:12px;transition:.22s}
-button:active{transform:scale(.98)}
-.big{background:linear-gradient(180deg,#f0d79a,var(--gold2) 45%,#b18c45);color:#171106;border:1px solid #d9ba77;border-radius:14px;box-shadow:0 12px 30px rgba(201,164,92,.28);letter-spacing:.18em;font-weight:700}
-.big:hover{filter:brightness(1.07)}
-input,select,textarea{background:rgba(0,0,0,.45);border:1px solid rgba(201,164,92,.35);border-radius:12px;color:#f3e6c4;padding:13px 14px}
-input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,164,92,.22);outline:none}
-label{color:#cbbd97;letter-spacing:.08em}
-/* 登入 hero＋玻璃卡 */
-#loginView{max-width:560px!important;padding:0;overflow:hidden;border-radius:26px}
-.login-hero{position:relative;height:230px;background:url('assets/hero.webp') center 38%/cover}
-.login-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(10,8,4,.92))}
-.login-hero img{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:96px;height:96px;object-fit:cover;border-radius:50%;border:2px solid var(--gold);box-shadow:0 14px 40px rgba(0,0,0,.7);z-index:1}
-.login-body{padding:8px 34px 34px;text-align:left}
-.login-body h1{text-align:center;font-size:30px}
-.login-body .eyebrow{text-align:center}
-.login-body>p{text-align:center;color:#c9b98f;line-height:1.9}
-/* 工作台圖示卡 */
-#page-home .pos-grid{gap:18px}
-#page-home .product{position:relative;padding:30px 24px;border-radius:20px;background:linear-gradient(160deg,rgba(38,31,17,.9),rgba(14,12,7,.92));border:1px solid var(--line2);box-shadow:0 18px 44px rgba(0,0,0,.5);line-height:1.85;color:#c9b98f;overflow:hidden}
-#page-home .product::before{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(227,198,126,.14),transparent 70%);transform:translateX(-100%);transition:.6s}
-#page-home .product:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 26px 54px rgba(0,0,0,.6),0 0 0 1px rgba(201,164,92,.25)}
-#page-home .product:hover::before{transform:translateX(100%)}
-#page-home .product b{font-family:"Noto Serif TC",serif;font-size:21px;letter-spacing:.16em;color:#f3e6c4}
-.card-icon{display:grid;place-items:center;width:58px;height:58px;margin-bottom:16px;font-size:27px;border-radius:17px;background:radial-gradient(circle at 30% 25%,rgba(240,215,154,.35),rgba(201,164,92,.1));border:1px solid var(--line2);box-shadow:inset 0 1px 0 rgba(255,240,200,.25)}
-/* POS 商品格 */
-.stepbar button{border-radius:999px;padding:12px 20px}
-.stepbar button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#171106;font-weight:700;box-shadow:0 10px 26px rgba(201,164,92,.3)}
-.mode button{border-radius:18px;padding:26px;font-size:19px;background:linear-gradient(160deg,rgba(38,31,17,.9),rgba(14,12,7,.92))}
-.mode button.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 16px 36px rgba(0,0,0,.55)}
-#productGrid{gap:14px}
-#productGrid .product{position:relative;padding:22px 18px 18px;border-radius:17px;background:linear-gradient(165deg,#211b10,#100d07);border:1px solid rgba(201,164,92,.3);box-shadow:0 14px 32px rgba(0,0,0,.48);overflow:hidden;line-height:1.7}
-#productGrid .product::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-#productGrid .product:hover{transform:translateY(-3px);border-color:var(--gold)}
-#productGrid .product b{font-size:17px;color:#f6ead0}
-.cat-chip{display:inline-block;margin:4px 0 8px;padding:2px 11px;border-radius:999px;font-size:11px;letter-spacing:.14em;color:#171106;background:linear-gradient(180deg,var(--gold2),var(--gold));font-weight:700}
-.price-tag{display:block;font-size:19px;font-weight:800;color:var(--gold2);letter-spacing:.04em}
-/* 購物車 */
-.cartline{padding:14px 4px;border-bottom:1px dashed rgba(201,164,92,.28)}
-.cartline button{border-radius:999px;min-width:38px}
-#cartSubtotal,#coTotal,#changeLine{color:var(--gold2)}
-table th{background:rgba(201,164,92,.12);color:var(--gold2);letter-spacing:.12em}
-dialog{background:rgba(18,15,9,.96);border:1px solid var(--line2);border-radius:22px;color:#efe3c8;box-shadow:0 30px 80px rgba(0,0,0,.7)}
-#toast{background:linear-gradient(180deg,#2a2213,#171208);border:1px solid var(--gold);color:#f3e6c4;border-radius:999px}
+/* ===== 原站藍白設計還原＋優化（明亮藍白＋橘黃點綴；功能邏輯不變） ===== */
+:root{--navy:#123c76;--navy2:#0b2f5e;--blue:#087ff5;--blue2:#0758d8;--orange:#ff9f1c;--line:#cfe2f7;--muted:#557391;color:#123253;color-scheme:light}
+html{background:#eaf4ff}
+body{background:linear-gradient(135deg,#EAF4FF 0%,#f6faff 55%,#FFF3D6 100%);color:#123253;font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;min-height:100vh}
+::selection{background:#bfe0ff}
+header{height:auto;min-height:76px;padding:10px 4%;background:#fff;border-bottom:1px solid #dce9f8;box-shadow:0 2px 14px rgba(18,60,118,.06);flex-wrap:wrap;gap:10px}
+.brand{color:var(--navy);font-weight:800;letter-spacing:.12em;font-size:22px}
+.brand small{color:#5e82b2;letter-spacing:.28em;font-weight:700}
+/* CSS Logo：藍橢圓軌道＋白四角星＋橘弧線 */
+.logo-orbit{position:relative;width:58px;height:42px;flex:0 0 auto}
+.logo-orbit::before{content:'';position:absolute;inset:4px 0;border:3px solid var(--blue);border-radius:50%;transform:rotate(-14deg)}
+.logo-orbit::after{content:'';position:absolute;left:6px;right:6px;bottom:1px;height:16px;border-bottom:4px solid var(--orange);border-radius:50%;transform:rotate(-8deg)}
+.logo-star{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-54%);background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 1px var(--blue))}
+.logo-orbit.big-logo{width:150px;height:108px}
+.logo-orbit.big-logo::before{border-width:6px;border-color:#7cc4ff}
+.logo-orbit.big-logo::after{border-bottom-width:8px;left:14px;right:14px;bottom:2px;height:40px}
+.logo-orbit.big-logo .logo-star{width:58px;height:58px}
+.account{gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.account button{background:#fff;border:1px solid #c6dff8;color:#1468b4;border-radius:999px;padding:8px 14px;font-weight:600}
+.account button:hover{background:#e9f4ff;border-color:#67b3f8}
+.online{color:#08784f;background:#dff9ec;border:1px solid #a9e8c8;border-radius:999px;padding:7px 13px;font-weight:700;white-space:nowrap}
+main{max-width:1280px;margin:auto;padding:34px 4% 48px}
+h1,h2,h3{color:var(--navy);font-weight:800}
+h1{letter-spacing:.02em}
+.eyebrow{color:#688ab1;letter-spacing:.32em;font-weight:700}
+p{color:#3d5877;line-height:1.75}
+.card,.records,.slim-module{background:#fff;border:1px solid #dce9f8;border-radius:16px;box-shadow:0 6px 22px rgba(18,60,118,.06);padding:24px;margin-bottom:18px}
+button,.button-link{background:#fff;border:1px solid #bcd8f7;color:#1468b4;border-radius:12px;padding:11px 18px;font-weight:600;transition:.18s}
+button:hover,.button-link:hover{background:#e9f4ff;border-color:#67b3f8}
+button:focus-visible,a:focus-visible{outline:3px solid #ffd08a;outline-offset:2px}
+.primary,button.big{background:linear-gradient(135deg,#079cff,#0758d8);border-color:#0877e8;color:#fff;box-shadow:0 6px 16px rgba(8,116,232,.22)}
+.primary:hover,button.big:hover{background:linear-gradient(135deg,#0089ef,#064dbf);color:#fff}
+button.big{font-size:17px;padding:14px 26px;border-radius:14px}
+button[style*="#1d324d"]{background:linear-gradient(135deg,#079cff,#0758d8)!important;color:#fff!important;border-color:#0877e8}
+button[style*="#0d9488"]{background:linear-gradient(135deg,#19cf9f,#079b68)!important;color:#fff!important;border-color:#08a875}
+.danger,#voidSubmit{background:#ffe4df;border-color:#ffc4b8;color:#b43829}
+input,select,textarea{background:#fff;border:1px solid #c8dcf5;border-radius:12px;padding:12px 14px;color:#123253;max-width:100%}
+input:focus,select:focus,textarea:focus{border-color:#2588eb;box-shadow:0 0 0 3px #e2efff;outline:none}
+label{color:#3d5877;font-weight:600}
+table th{background:#eaf5ff;color:#275e91;border-color:#bcdcff}
+td{border-bottom:1px solid #e6effa}
+tbody tr:nth-child(even){background:#f6fbff}
+.badge,.status{background:#fff0d5;color:#b76000;border-radius:999px}
+.settled{background:#dcf7e9;color:#08764b}.over{background:#ffe4df;color:#b43829}
+.empty,.empty-state{text-align:center;color:#7a93ad;padding:34px 16px;line-height:2}
+.empty-state .empty-icon{display:block;font-size:40px;margin-bottom:6px}
+/* 骨架屏 */
+.skeleton-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;width:100%}
+.skeleton{height:104px;border-radius:16px;background:linear-gradient(100deg,#e8f2fd 40%,#f7fbff 50%,#e8f2fd 60%);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.loading-note{grid-column:1/-1;text-align:center;color:#7a93ad;padding:8px}
+/* 狀況1 登入前：大白卡左右分欄 */
+#loginView{max-width:1160px!important;margin:26px auto;padding:0;overflow:hidden;border-radius:22px;display:grid;grid-template-columns:minmax(340px,1.05fr) minmax(360px,.95fr);align-items:stretch}
+.login-brand{position:relative;background:linear-gradient(160deg,#0a4d9e,#073775 55%,#062c5c);color:#fff;padding:44px 40px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:34px;min-height:560px}
+.login-brand::before{content:'';position:absolute;inset:0;background:radial-gradient(2px 2px at 18% 24%,#cfeaff 50%,transparent 51%),radial-gradient(2px 2px at 78% 16%,#fff 50%,transparent 51%),radial-gradient(3px 3px at 62% 38%,#a3d8ff 50%,transparent 51%),radial-gradient(2px 2px at 34% 66%,#cfeaff 50%,transparent 51%),radial-gradient(2px 2px at 88% 58%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 10% 82%,#a3d8ff 50%,transparent 51%)}
+.login-brand::after{content:'';position:absolute;left:-10%;right:-10%;bottom:-70px;height:150px;background:radial-gradient(60% 100% at 30% 0,rgba(124,196,255,.35),transparent 70%),radial-gradient(60% 100% at 75% 0,rgba(255,159,28,.22),transparent 70%);border-radius:50%}
+.login-brand>*{position:relative;z-index:1}
+.login-brand-identity{display:flex;align-items:center;gap:16px}
+.login-brand-name{font-size:38px;font-weight:800;letter-spacing:.22em;line-height:1.2}
+.login-brand-name small{display:block;font-size:12px;letter-spacing:.34em;font-weight:600;color:#a3d8ff;margin-top:6px}
+.login-brand-copy .eyebrow{color:#a3d8ff}
+.login-brand-copy h2{color:#fff;font-size:34px;line-height:1.45;letter-spacing:.04em;margin:10px 0}
+.login-brand-copy p{color:#c4e3ff}
+.login-body{padding:42px 42px 38px;align-self:center}
+.login-body h1{font-size:30px}
+.entry-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 6px}
+.entry-card{border:1px solid #c8dcf5;border-radius:14px;background:#f6faff;padding:16px;color:#15558f}
+.entry-card.active{background:linear-gradient(135deg,#079cff,#0758d8);color:#fff;border-color:#0873de;box-shadow:inset 0 -4px 0 var(--orange)}
+.entry-card b{display:block;font-size:16px;margin-bottom:4px}
+.entry-card small{font-size:11px;line-height:1.7;opacity:.85}
+.login-body label{margin-top:16px}
+.login-body input{width:100%}
+/* 狀況2 工作台：兩張大卡 */
+.workspace-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.module-card{background:#fff;border:1px solid #dce9f8;border-radius:18px;box-shadow:0 6px 22px rgba(18,60,118,.06);padding:28px}
+.module-card h2{font-size:22px;display:flex;align-items:center;gap:12px}
+.module-card>p{margin:12px 0 20px}
+.card-icon{display:inline-grid;place-items:center;width:52px;height:52px;font-size:26px;border-radius:15px;background:linear-gradient(145deg,#eaf5ff,#fff3da);border:1px solid #d5e7fb}
+.module-links{display:flex;flex-wrap:wrap;gap:10px}
+.module-links button{border-radius:999px}
+.module-links button:first-child{background:linear-gradient(135deg,#079cff,#0758d8);color:#fff;border-color:#0877e8}
+/* 狀況3 POS 操作中 */
+.pos-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border:1px solid #dce9f8;border-radius:16px;padding:14px 18px;margin:18px 0 12px;box-shadow:0 6px 22px rgba(18,60,118,.05)}
+.pos-toolbar label{margin:0}
+.pos-toolbar .spacer{flex:1}
+.stepbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.stepbar button{border-radius:999px;background:#fff}
+.stepbar button.on{background:linear-gradient(135deg,#079cff,#0758d8);color:#fff;border-color:#0877e8;box-shadow:inset 0 -4px 0 var(--orange)}
+.info-band{background:linear-gradient(90deg,#fff6e0,#fff3d6);border:1px solid #ffe1a8;color:#8a5a00;border-radius:14px;padding:13px 18px;margin:0 0 18px;font-weight:600}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+.mode button{padding:38px 20px;font-size:23px;border-radius:18px;background:linear-gradient(145deg,#fff,#eef7ff);color:var(--navy);line-height:1.6}
+.mode button small{font-size:13px;color:#7a93ad;font-weight:500}
+.mode button.on{background:linear-gradient(135deg,#079cff,#0758d8);color:#fff;border-color:#0877e8;box-shadow:inset 0 -5px 0 var(--orange),0 10px 24px rgba(8,116,232,.25)}
+.mode button.on small{color:#d9efff}
+#step2:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+.pos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#productGrid .product{position:relative;padding:20px 18px 16px;border-radius:16px;text-align:left;line-height:1.65;color:#23456e;border:1px solid #dce9f8;background:#eef6ff;min-height:108px}
+#productGrid .product:nth-child(3n+2){background:#e7f8ef;border-color:#c9ecd9}
+#productGrid .product:nth-child(3n){background:#fff6e0;border-color:#ffe6b3}
+#productGrid .product:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(18,60,118,.12);border-color:#67b3f8}
+#productGrid .product::after{content:'＋';position:absolute;right:14px;bottom:12px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:17px}
+#productGrid .product b{font-size:17px;color:var(--navy)}
+.cat-chip{display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.75);border:1px solid #d5e7fb;font-size:11px;color:#557391;font-weight:700}
+.price-tag{display:block;font-size:19px;font-weight:800;color:#e07b00;margin-top:6px}
+.cartline{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 2px;border-bottom:1px dashed #d5e7fb}
+.qty button{border-radius:50%;width:36px;height:36px;padding:0;font-weight:800}
+p.big,.big{color:var(--navy)}
+p.big span,#cartSubtotal,#coTotal,#changeLine{color:#e07b00}
+.pos-layout{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:start}
+.cat-rail{display:flex;flex-direction:column;gap:8px}
+.cat-rail b{color:var(--navy);font-size:13px;letter-spacing:.14em;margin-bottom:2px}
+.cat-rail span{background:#eef6ff;border:1px solid #d5e7fb;color:#1468b4;border-radius:999px;padding:8px 10px;font-size:13px;font-weight:700;text-align:center}
+.cat-rail span:nth-child(3n){background:#e7f8ef;border-color:#c9ecd9;color:#08764b}
+.cat-rail span:nth-child(3n+1){background:#fff6e0;border-color:#ffe6b3;color:#b76000}
+@media(max-width:640px){.pos-layout{grid-template-columns:1fr}.cat-rail{flex-direction:row;flex-wrap:wrap;align-items:center}}
+/* 彈窗與 toast */
+#previewWrap,#comboWrap{background:rgba(9,38,76,.55)!important;backdrop-filter:blur(3px)}
+#previewWrap>div:first-child{color:#fff!important}
+#comboWrap .card{border-radius:18px}
+dialog{background:#fff;border:1px solid #dce9f8;border-radius:18px;color:#123253;box-shadow:0 24px 70px rgba(9,38,76,.25)}
+dialog::backdrop{background:rgba(9,38,76,.5)}
+#msg{left:50%;right:auto;transform:translateX(-50%);bottom:26px;background:#0b2f5e;color:#fff;padding:15px 26px;border-radius:999px;box-shadow:0 14px 36px rgba(9,38,76,.35);max-width:min(92vw,640px);text-align:center;font-weight:600}
+#toast{background:#0b2f5e;color:#fff;border-radius:999px}
+@media(max-width:900px){
+ #step2:not(.hidden){grid-template-columns:1fr}
+ .workspace-grid{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+ #loginView{grid-template-columns:1fr;margin:14px auto}
+ .login-brand{min-height:0;padding:26px 24px;gap:18px}
+ .login-brand-name{font-size:28px}
+ .logo-orbit.big-logo{width:104px;height:76px}
+ .login-brand-copy h2{font-size:23px}
+ .login-brand-copy p{display:none}
+ .login-body{padding:28px 24px}
+}
 @media(max-width:640px){
- body{background-attachment:scroll}
- .login-hero{height:180px}.login-body{padding:4px 22px 26px}
- .card{padding:20px;border-radius:17px}
- #page-home .product{padding:24px 20px}
- .brand-logo{width:42px;height:42px}
- button{min-height:46px}
+ header{padding:10px 14px}
+ .brand{font-size:18px}.logo-orbit{width:46px;height:34px}
+ main{padding:22px 14px 36px}
+ .card,.module-card{padding:19px;border-radius:15px}
+ button,.button-link{min-height:48px}
+ .mode{grid-template-columns:1fr}
+ .mode button{padding:28px 16px}
+ .entry-cards{grid-template-columns:1fr 1fr}
+ .pos-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+ .account{justify-content:flex-start}
 }
 </style></head><body>
 <header>
-  <div class="brand"><img class="brand-logo" src="assets/logo.webp" alt="STARO"><div>星拓<small>STARO · POS</small></div></div>
+  <div class="brand"><span class="logo-orbit" aria-hidden="true"><span class="logo-star"></span></span><div>星拓<small>STARO · POS</small></div></div>
   <nav class="account">
     <button onclick="showPage('home')">工作台</button>
     <button onclick="showPage('pos')">POS 收銀台</button>
@@ -320,14 +276,18 @@ dialog{background:rgba(18,15,9,.96);border:1px solid var(--line2);border-radius:
 </header>
 <main>
   <!-- 登入（共用會計系統帳號） -->
-  <section id="loginView" class="card" style="max-width:520px;margin:auto">
-    <div class="login-hero"><img src="assets/logo.webp" alt="STARO"></div>
+  <section id="loginView" class="card">
+    <div class="login-brand">
+      <div class="login-brand-identity"><span class="logo-orbit big-logo" aria-hidden="true"><span class="logo-star"></span></span><div class="login-brand-name">星拓<small>STARO POS &amp; HR</small></div></div>
+      <div class="login-brand-copy"><p class="eyebrow">YOUR BUSINESS, IN CLEAR VIEW</p><h2>收銀與人事<br>各走各的入口。</h2><p>POS 管點餐與結帳；人事管打卡、排班與薪資。</p></div>
+    </div>
     <div class="login-body">
-    <p class="eyebrow">STARO ACCESS</p><h1>店家登入</h1>
-    <p>使用星拓會計系統帳號登入，POS 結帳收入會直接進會計系統。</p>
-    <label>帳號</label><input id="loginAccount" autocomplete="username" autocapitalize="none" style="width:100%">
-    <label>密碼</label><input id="loginPassword" type="password" autocomplete="current-password" style="width:100%">
-    <button class="big" style="width:100%;margin-top:16px;background:#1d324d;color:#fff" onclick="doLogin()">登入店家系統</button>
+    <p class="eyebrow">STARO ACCESS</p><h1>星拓工作台</h1>
+    <div class="entry-cards"><div class="entry-card active"><b>🧾 POS 系統</b><small>點餐、結帳、出單</small></div><div class="entry-card"><b>👥 人事系統</b><small>員工登入、班表與薪資</small></div></div>
+    <p>店家登入：使用星拓會計系統帳號登入，POS 結帳收入會直接進會計系統。</p>
+    <label>帳號</label><input id="loginAccount" autocomplete="username" autocapitalize="none" placeholder="輸入店家帳號">
+    <label>密碼</label><input id="loginPassword" type="password" autocomplete="current-password">
+    <button class="big" style="width:100%;margin-top:20px" onclick="doLogin()">登入店家系統</button>
     </div>
   </section>
 
@@ -335,14 +295,18 @@ dialog{background:rgba(18,15,9,.96);border:1px solid var(--line2);border-radius:
   <!-- 工作台 -->
   <section id="page-home">
     <p class="eyebrow">STARO WORKSPACE</p><h1>門市工作台</h1><p>選擇要使用的系統。</p>
-    <div class="pos-grid">
-      <button class="product" onclick="showPage('pos')"><span class="card-icon">🧾</span><b>POS 系統</b>點餐、收款、出單、查訂單與門市營業統計。<br><br>前往 POS 收銀台</button>
-      <button class="product" onclick="showPage('attendance')"><span class="card-icon">🕐</span><b>員工打卡</b>打卡、排班與員工資料，和收銀分開。</button>
-      <button class="product" onclick="showPage('schedule')"><span class="card-icon">🗓️</span><b>排班</b>員工排班與班表。</button>
-      <button class="product" onclick="showPage('access')"><span class="card-icon">👥</span><b>員工入口管理</b>員工資料與入口開通。</button>
-      <button class="product" onclick="showPage('payroll')"><span class="card-icon">💰</span><b>薪資與加班</b>薪資設定、工時與加班費試算。</button>
-      <button class="product" onclick="showPage('leave')"><span class="card-icon">🌴</span><b>員工資料與特休</b>特休天數、請假紀錄與剩餘天數。</button>
-      <button class="product" onclick="showPage('notices')"><span class="card-icon">📢</span><b>員工公告</b>公告收發。</button>
+    <div class="workspace-grid">
+      <div class="module-card"><h2><span class="card-icon">🧾</span>POS 系統</h2><p>點餐、收款、出單、查訂單與門市營業統計。</p>
+        <div class="module-links"><button onclick="showPage('pos')">前往 POS 收銀台</button></div></div>
+      <div class="module-card"><h2><span class="card-icon">👥</span>人事系統</h2><p>打卡、排班與員工資料，和收銀分開。</p>
+        <div class="module-links">
+          <button onclick="showPage('attendance')">🕐 員工打卡</button>
+          <button onclick="showPage('schedule')">🗓️ 排班</button>
+          <button onclick="showPage('access')">👥 員工入口管理</button>
+          <button onclick="showPage('payroll')">💰 薪資與加班</button>
+          <button onclick="showPage('leave')">🌴 員工資料與特休</button>
+          <button onclick="showPage('notices')">📢 員工公告</button>
+        </div></div>
     </div>
   </section>
 
@@ -350,15 +314,19 @@ dialog{background:rgba(18,15,9,.96);border:1px solid var(--line2);border-radius:
   <section id="page-pos" class="hidden">
     <div class="heading"><div><p class="eyebrow">POINT OF SALE</p><h1>店家收銀台</h1>
     <p>點餐、結帳與出單都在這裡。</p></div>
-    <div><button onclick="toggleProductAdmin()">＋ 新增商品</button>
-    <button onclick="loadProducts()">↻ 重新讀取商品</button></div></div>
-    <p>營業日期 <input id="posDate" type="date"></p>
+    </div>
+    <div class="pos-toolbar"><label>營業日期 <input id="posDate" type="date"></label><span class="spacer"></span>
+    <button onclick="document.getElementById('memberAdmin').scrollIntoView({behavior:'smooth'})">👥 顧客會員</button>
+    <button onclick="toggleProductAdmin()">＋ 新增商品</button>
+    <button onclick="loadProducts()">↻ 重新讀取商品</button></div>
     <div class="stepbar">
       <button id="stepBtn1" class="on" onclick="showStep(1)">1 用餐方式</button>
       <button id="stepBtn2" onclick="showStep(2)">2 點餐</button>
       <button id="stepBtn3" onclick="showStep(3)">3 結帳</button>
       <button onclick="showOrders()">訂單紀錄</button>
+      <button onclick="toggleParked()">掛單／續單</button>
     </div>
+    <p class="info-band">🧾 開單收銀：先選用餐方式，再點餐，最後確認訂單收款。</p>
 
     <div id="step1" class="card">
       <p class="eyebrow">STEP 01</p><h2>這位客人要怎麼用餐？</h2>
@@ -374,9 +342,9 @@ dialog{background:rgba(18,15,9,.96);border:1px solid var(--line2);border-radius:
     <div id="step2" class="hidden">
       <div class="card"><p class="eyebrow">STEP 02</p><h2>先把餐點選好</h2>
       <p>點選菜單加入訂單，數量可用大按鍵調整；這一步不會結帳。</p>
-      <div id="productGrid" class="pos-grid">正在讀取商品…</div></div>
+      <div class="pos-layout"><aside id="catRail" class="cat-rail" aria-label="商品分類"><b>分類</b></aside><div id="productGrid" class="pos-grid"><div class="skeleton-grid" aria-hidden="true"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div><p class="loading-note">正在讀取商品…</p></div></div></div>
       <div class="card"><h3>已選餐點 <button onclick="clearCart()" style="float:right">清空餐點</button></h3>
-      <div id="cartLines"><p>從菜單選擇餐點</p></div>
+      <div id="cartLines"><p class="empty-state"><span class="empty-icon">🍽️</span>從菜單選擇餐點</p></div>
       <p class="big">餐點小計 <span id="cartSubtotal">—</span></p>
       <p>確認好餐點後，點「結帳」進入收款頁面。</p>
       <button id="parkOpen" onclick="parkOrder()">掛單</button>
@@ -623,7 +591,9 @@ function renderProducts(){
   $('productGrid').innerHTML=state.products.length?state.products.map(function(p){
     return '<button class="product" onclick="addToCart(\''+p.id+'\')"><b>'+esc(p.name)+'</b>'
       +(String(p.isCombo)==='1'?'（套餐）':'')+'<br><span class="cat-chip">'+esc(p.category||'一般')+'</span><span class="price-tag">'+money(p.price)+'</span></button>'}).join('')
-    :'<p>尚無商品，請先＋新增商品</p>';
+    :'<p class="empty-state"><span class="empty-icon">🧺</span>尚無商品，請先＋新增商品</p>';
+  var cats=[];state.products.forEach(function(p){var c=p.category||'一般';if(cats.indexOf(c)<0)cats.push(c)});
+  $('catRail').innerHTML='<b>分類</b>'+cats.map(function(c){return '<span>'+esc(c)+'</span>'}).join('');
   $('productAdminList').innerHTML=state.products.map(function(p){
     return '<div class="cartline"><span>'+esc(p.name)+(String(p.isCombo)==='1'?'（套餐）':'')+' '+money(p.price)+'</span>'
       +'<button onclick="deleteProduct(\''+p.id+'\')">刪除</button></div>'}).join('');
@@ -713,7 +683,7 @@ function renderCart(){
       +(i.note?'<br><small>'+esc(i.note)+'</small>':'')+'</span>'
       +'<span class="qty"><button onclick="changeQty(\''+i.key+'\',-1)">−</button> '+i.qty
       +' <button onclick="changeQty(\''+i.key+'\',1)">＋</button></span>'
-      +'<b>'+money(i.price*i.qty)+'</b></div>'}).join(''):'<p>從菜單選擇餐點</p>';
+      +'<b>'+money(i.price*i.qty)+'</b></div>'}).join(''):'<p class="empty-state"><span class="empty-icon">🍽️</span>從菜單選擇餐點</p>';
   $('cartSubtotal').textContent=items.length?money(cartSubtotal()):'—';
 }
 function renderCheckout(){
