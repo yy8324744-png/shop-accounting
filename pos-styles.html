@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星拓 POS｜風格預覽</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:#ececf1;color:#222}
+.switcher{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid #ddd;padding:10px 12px}
+.switcher h1{font-size:16px;margin-bottom:8px}
+.switcher .btns{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.switcher button{flex:0 0 auto;border:2px solid #ccc;background:#fff;border-radius:999px;padding:8px 14px;font-size:15px;cursor:pointer}
+.switcher button.on{border-color:#222;background:#222;color:#fff;font-weight:700}
+.desc{padding:8px 14px;font-size:14px;color:#555}
+.stage{padding:12px;max-width:1100px;margin:0 auto}
+
+/* ===== POS 共通版面 ===== */
+.pos{overflow:hidden;transition:all .25s}
+.pos-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px}
+.pos-head .store{font-size:20px;font-weight:800}
+.pos-head .meta{font-size:13px;opacity:.85}
+.pos-body{display:grid;grid-template-columns:1fr 320px;gap:0}
+@media(max-width:760px){.pos-body{grid-template-columns:1fr}}
+.menu{padding:14px}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.cats span{padding:6px 14px;font-size:14px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.item{padding:14px 10px;text-align:center;cursor:pointer;border:1px solid transparent}
+.item:active{transform:scale(.97)}
+.item .emoji{font-size:34px;display:block;margin-bottom:6px}
+.item .name{font-weight:700;font-size:15px}
+.item .price{font-size:14px;margin-top:2px}
+.cart{padding:16px;display:flex;flex-direction:column}
+.cart h2{font-size:17px;margin-bottom:10px}
+.cart .row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:15px}
+.cart .qty button{width:26px;height:26px;border:none;cursor:pointer;font-size:16px}
+.cart .empty{opacity:.6;text-align:center;padding:22px 0}
+.cart .total{display:flex;justify-content:space-between;font-size:20px;font-weight:800;padding:12px 0}
+.pay{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.pay button{padding:10px 0;border:none;cursor:pointer;font-size:15px}
+.checkout{width:100%;padding:16px;border:none;font-size:19px;font-weight:800;cursor:pointer}
+.checkout:active{transform:scale(.98)}
+
+/* ===== 1 清新咖啡館 ===== */
+.t-cafe .pos{background:#fff8ec;border-radius:26px;box-shadow:0 10px 30px rgba(150,105,55,.18);color:#5a4028}
+.t-cafe .pos-head{background:#f3e2c7}
+.t-cafe .cats span{background:#f7ecd9;border-radius:999px;color:#8a6a45}
+.t-cafe .cats span.on{background:#c98d4b;color:#fff}
+.t-cafe .item{background:#fff;border-radius:18px;box-shadow:0 3px 10px rgba(150,105,55,.12)}
+.t-cafe .item .price{color:#c98d4b;font-weight:700}
+.t-cafe .cart{background:#fdf3e0;border-left:2px dashed #e6cf9f}
+.t-cafe .cart .row{border-bottom:1px dashed #e6cf9f}
+.t-cafe .qty button{background:#f3e2c7;border-radius:50%;color:#8a6a45}
+.t-cafe .pay button{background:#f7ecd9;border-radius:12px;color:#8a6a45}
+.t-cafe .checkout{background:#c98d4b;color:#fff;border-radius:16px}
+
+/* ===== 2 日系簡約 ===== */
+.t-zen .pos{background:#fff;border:1px solid #e5e5e5;border-radius:4px;color:#333;letter-spacing:.04em}
+.t-zen .pos-head{border-bottom:1px solid #eee}
+.t-zen .pos-head .store{font-weight:500;letter-spacing:.2em}
+.t-zen .cats span{border:1px solid #ddd;border-radius:2px;color:#777}
+.t-zen .cats span.on{background:#333;color:#fff;border-color:#333}
+.t-zen .grid{gap:1px;background:#eee;border:1px solid #eee}
+.t-zen .item{background:#fff;border-radius:0;padding:22px 10px}
+.t-zen .item .emoji{font-size:26px;filter:grayscale(.4)}
+.t-zen .item .name{font-weight:500}
+.t-zen .item .price{color:#999}
+.t-zen .cart{border-left:1px solid #eee}
+.t-zen .cart h2{font-weight:500;letter-spacing:.15em}
+.t-zen .cart .row{border-bottom:1px solid #f2f2f2}
+.t-zen .qty button{background:#fff;border:1px solid #ddd}
+.t-zen .pay button{background:#fff;border:1px solid #ddd}
+.t-zen .checkout{background:#333;color:#fff;border-radius:2px;font-weight:500;letter-spacing:.2em}
+
+/* ===== 3 夜市霓虹 ===== */
+.t-neon{background:#0b0b18}
+.t-neon .desc{color:#9d9dc4}
+.t-neon .pos{background:#14142b;border:1px solid #3a3a6e;border-radius:18px;color:#e8e8ff;box-shadow:0 0 24px rgba(255,45,149,.25),0 0 48px rgba(0,229,255,.15)}
+.t-neon .pos-head{background:linear-gradient(90deg,#1d1040,#0f2a4a)}
+.t-neon .pos-head .store{color:#ff2d95;text-shadow:0 0 8px #ff2d95,0 0 20px #ff2d95}
+.t-neon .cats span{border:1px solid #00e5ff;color:#00e5ff;border-radius:999px;box-shadow:0 0 8px rgba(0,229,255,.4) inset}
+.t-neon .cats span.on{background:#ff2d95;border-color:#ff2d95;color:#fff;box-shadow:0 0 14px #ff2d95}
+.t-neon .item{background:#1c1c3d;border:1px solid #33336b;border-radius:14px}
+.t-neon .item .price{color:#ffe600;text-shadow:0 0 8px rgba(255,230,0,.7);font-weight:700}
+.t-neon .cart{background:#101024;border-left:1px solid #33336b}
+.t-neon .cart .row{border-bottom:1px solid #26265a}
+.t-neon .qty button{background:#26265a;color:#00e5ff;border-radius:8px}
+.t-neon .pay button{background:#1c1c3d;border:1px solid #33336b;color:#e8e8ff;border-radius:10px}
+.t-neon .checkout{background:linear-gradient(90deg,#ff2d95,#ff7a00);color:#fff;border-radius:14px;box-shadow:0 0 18px rgba(255,45,149,.6)}
+
+/* ===== 4 活潑手搖飲 ===== */
+.t-bubble .pos{background:#fff5f8;border-radius:30px;color:#6b3a4a;box-shadow:0 10px 30px rgba(255,140,180,.25);font-family:"Noto Sans TC",sans-serif}
+.t-bubble .pos-head{background:linear-gradient(90deg,#ffd6e7,#c9f2e4)}
+.t-bubble .pos-head .store{font-size:23px}
+.t-bubble .cats span{background:#fff;border:3px solid #ffb3cd;border-radius:999px;font-weight:800;color:#e05a8a}
+.t-bubble .cats span.on{background:#ff7fab;color:#fff;border-color:#ff7fab}
+.t-bubble .item{background:#fff;border:3px solid #ffe0ec;border-radius:24px}
+.t-bubble .item .emoji{font-size:42px}
+.t-bubble .item .name{font-size:17px;font-weight:900}
+.t-bubble .item .price{color:#ff7fab;font-weight:900;font-size:16px}
+.t-bubble .cart{background:#fff;border-left:4px dotted #ffb3cd}
+.t-bubble .cart h2{font-size:20px;font-weight:900}
+.t-bubble .cart .row{border-bottom:2px dotted #ffd6e7;font-weight:700}
+.t-bubble .qty button{background:#ffd6e7;border-radius:50%;font-weight:900;color:#e05a8a;width:30px;height:30px}
+.t-bubble .pay button{background:#c9f2e4;border-radius:999px;font-weight:900;color:#2e8a6b;padding:12px 0}
+.t-bubble .checkout{background:#ff7fab;color:#fff;border-radius:999px;font-size:22px;padding:18px;box-shadow:0 6px 0 #e05a8a}
+
+/* ===== 5 高級黑金 ===== */
+.t-lux .pos{background:#111;border:1px solid #c9a45c;border-radius:10px;color:#e9dcc0}
+.t-lux .pos-head{background:#000;border-bottom:1px solid #c9a45c}
+.t-lux .pos-head .store{color:#c9a45c;letter-spacing:.25em;font-weight:600}
+.t-lux .cats span{border:1px solid #55482a;color:#c9a45c;border-radius:2px;letter-spacing:.1em}
+.t-lux .cats span.on{background:#c9a45c;color:#000;font-weight:700}
+.t-lux .item{background:#1a1a1a;border:1px solid #3a3220;border-radius:6px}
+.t-lux .item .name{letter-spacing:.08em;font-weight:500}
+.t-lux .item .price{color:#c9a45c}
+.t-lux .cart{background:#0a0a0a;border-left:1px solid #55482a}
+.t-lux .cart h2{color:#c9a45c;letter-spacing:.2em;font-weight:600}
+.t-lux .cart .row{border-bottom:1px solid #2a2517}
+.t-lux .qty button{background:#1a1a1a;border:1px solid #55482a;color:#c9a45c}
+.t-lux .pay button{background:#1a1a1a;border:1px solid #55482a;color:#e9dcc0}
+.t-lux .checkout{background:linear-gradient(180deg,#e3c67e,#c9a45c);color:#000;border-radius:4px;letter-spacing:.3em}
+</style>
+</head>
+<body class="t-cafe">
+<div class="switcher">
+  <h1>星拓 POS 風格預覽 — 點下面切換，挑一種喜歡的</h1>
+  <div class="btns" id="btns"></div>
+</div>
+<p class="desc" id="desc"></p>
+<div class="stage">
+  <div class="pos">
+    <div class="pos-head">
+      <div class="store">星拓 STARO</div>
+      <div class="meta">內用 · 桌號 A3 · 員工 楊宇翔</div>
+    </div>
+    <div class="pos-body">
+      <div class="menu">
+        <div class="cats" id="cats"></div>
+        <div class="grid" id="grid"></div>
+      </div>
+      <div class="cart">
+        <h2>購物車</h2>
+        <div id="cartRows"></div>
+        <div class="total"><span>總計</span><span id="total">$0</span></div>
+        <div class="pay">
+          <button>現金</button><button>刷卡</button><button>行動支付</button>
+        </div>
+        <button class="checkout" id="checkout">結帳</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+var THEMES=[
+ {id:'t-cafe',name:'1 清新咖啡館',desc:'奶油色、圓角、溫暖木質感，適合咖啡館、早午餐、文青小店。'},
+ {id:'t-zen',name:'2 日系簡約',desc:'白底、細線、大量留白，乾淨俐落，適合日式餐廳、選物店。'},
+ {id:'t-neon',name:'3 夜市霓虹',desc:'深色底配霓虹光，夜市、酒吧、宵夜攤最吸睛。'},
+ {id:'t-bubble',name:'4 活潑手搖飲',desc:'粉彩、大圓角、大按鈕，適合手搖飲、甜點、年輕客群。'},
+ {id:'t-lux',name:'5 高級黑金',desc:'黑底金字、精品感，適合高級餐廳、精品、會所。'}
+];
+var CATS=['全部','飲品','主餐','小點','套餐'];
+var ITEMS=[
+ {e:'🧋',n:'珍珠奶茶',p:65,c:'飲品'},{e:'☕',n:'拿鐵咖啡',p:90,c:'飲品'},
+ {e:'🍵',n:'抹茶拿鐵',p:95,c:'飲品'},{e:'🍋',n:'檸檬紅茶',p:55,c:'飲品'},
+ {e:'🍱',n:'招牌便當',p:120,c:'主餐'},{e:'🍜',n:'牛肉麵',p:160,c:'主餐'},
+ {e:'🍔',n:'手作漢堡',p:140,c:'主餐'},{e:'🍟',n:'脆薯',p:60,c:'小點'},
+ {e:'🍰',n:'起司蛋糕',p:85,c:'小點'},{e:'🍮',n:'焦糖布丁',p:70,c:'小點'},
+ {e:'🎁',n:'雙人套餐',p:399,c:'套餐'},{e:'⭐',n:'星拓套餐',p:220,c:'套餐'}
+];
+var cart={},cat='全部';
+function el(id){return document.getElementById(id)}
+function renderBtns(){
+  el('btns').innerHTML=THEMES.map(function(t,i){
+    return '<button data-i="'+i+'" class="'+(document.body.className===t.id?'on':'')+'">'+t.name+'</button>';
+  }).join('');
+  Array.prototype.forEach.call(el('btns').children,function(b){
+    b.onclick=function(){setTheme(+b.dataset.i)};
+  });
+}
+function setTheme(i){
+  document.body.className=THEMES[i].id;
+  el('desc').textContent=THEMES[i].name+'：'+THEMES[i].desc;
+  renderBtns();
+}
+function renderCats(){
+  el('cats').innerHTML=CATS.map(function(c){
+    return '<span data-c="'+c+'" class="'+(c===cat?'on':'')+'">'+c+'</span>';
+  }).join('');
+  Array.prototype.forEach.call(el('cats').children,function(s){
+    s.onclick=function(){cat=s.dataset.c;renderCats();renderGrid()};
+  });
+}
+function renderGrid(){
+  el('grid').innerHTML=ITEMS.filter(function(it){return cat==='全部'||it.c===cat})
+    .map(function(it){
+      return '<div class="item" data-n="'+it.n+'"><span class="emoji">'+it.e+'</span>'+
+        '<div class="name">'+it.n+'</div><div class="price">$'+it.p+'</div></div>';
+    }).join('');
+  Array.prototype.forEach.call(el('grid').children,function(d){
+    d.onclick=function(){cart[d.dataset.n]=(cart[d.dataset.n]||0)+1;renderCart()};
+  });
+}
+function price(n){for(var i=0;i<ITEMS.length;i++)if(ITEMS[i].n===n)return ITEMS[i].p;return 0}
+function renderCart(){
+  var names=Object.keys(cart),total=0;
+  if(!names.length){el('cartRows').innerHTML='<div class="empty">點左邊商品加入購物車</div>';}
+  else el('cartRows').innerHTML=names.map(function(n){
+    total+=price(n)*cart[n];
+    return '<div class="row"><span>'+n+'</span><span class="qty">'+
+      '<button data-a="-" data-n="'+n+'">−</button> '+cart[n]+
+      ' <button data-a="+" data-n="'+n+'">＋</button></span><span>$'+(price(n)*cart[n])+'</span></div>';
+  }).join('');
+  el('total').textContent='$'+total;
+  Array.prototype.forEach.call(el('cartRows').querySelectorAll('button'),function(b){
+    b.onclick=function(){
+      cart[b.dataset.n]+=(b.dataset.a==='+'?1:-1);
+      if(cart[b.dataset.n]<=0)delete cart[b.dataset.n];
+      renderCart();
+    };
+  });
+}
+el('checkout').onclick=function(){
+  var total=el('total').textContent;
+  if(total==='$0'){alert('購物車是空的，先點商品');return}
+  alert('預覽模式：結帳 '+total+'（正式版會列印收據並進會計系統）');
+  cart={};renderCart();
+};
+setTheme(0);renderCats();renderGrid();renderCart();
+</script>
+</body>
+</html>
