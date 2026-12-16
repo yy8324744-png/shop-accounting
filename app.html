@@ -433,6 +433,12 @@ body[data-ledger-page] #entry-receipt{padding:.22rem 0 .15rem;border:0;margin-to
         <div class="actions"><button type="submit" id="save">送出申報</button></div>
       </form>
       <p id="staff-status" role="status"></p>
+      <div class="cards" id="daily-summary">
+        <div><span>當日收入</span><strong id="sumIncome">NT$0</strong></div>
+        <div><span>當日支出</span><strong id="sumExpense">NT$0</strong></div>
+        <div><span>借還淨流入</span><strong id="sumBorrow">NT$0</strong></div>
+        <div class="balance"><span>剩餘現金</span><strong id="sumCash">NT$0</strong></div>
+      </div>
     </section>
 
     <section id="records">
@@ -465,7 +471,7 @@ body[data-ledger-page] #entry-receipt{padding:.22rem 0 .15rem;border:0;margin-to
     <section id="daily-section" class="daily-print-page">
       <h1>日報表・熱感紙預覽</h1>
       <div class="paper-actions daily-print-controls">
-        <button type="button" onclick="goSection('records')">返回日報表</button>
+        <button type="button" onclick="showTab('report')">返回日報表</button>
         <button type="button" id="paper57" aria-pressed="true" onclick="setPaper('57')">57 mm 連續紙</button>
         <button type="button" id="paper5725" aria-pressed="false" onclick="setPaper('5725')">57 × 25 mm</button>
         <button type="button" id="printPdfBtn" onclick="printDaily()">列印或儲存 PDF</button>
@@ -597,20 +603,36 @@ function enterApp(){
   $('staff-admin').hidden=!admin;
   $('adminSettings').hidden=!admin;
   $('sApi').value=state.api;
+  showPage('report');
   loadMine();loadDaily();
   if(admin)loadReview();
 }
-function goSection(id){
-  var el=$(id);if(el&&el.scrollIntoView)el.scrollIntoView();
+var PAGES={report:['entry-section','records'],mine:['records'],
+  review:['pending-section','staff-admin'],daily:['daily-section'],settings:['settings-section']};
+var ALL_SECTIONS=['entry-section','records','pending-section','staff-admin','daily-section','settings-section'];
+function showPage(name){
+  var admin=state.user&&state.user.role==='admin';
+  ALL_SECTIONS.forEach(function(id){
+    var el=$(id);if(!el)return;
+    var on=(PAGES[name]||PAGES.report).indexOf(id)>=0;
+    if((id==='pending-section'||id==='staff-admin')&&!admin)on=false;
+    el.hidden=!on;
+  });
   document.querySelectorAll('#quickNav a').forEach(function(a){
-    if(a.getAttribute('href')==='#'+id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+    if(a.dataset.tab===name)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  window.scrollTo(0,0);
+}
+function goSection(id){
+  var page='report';
+  Object.keys(PAGES).forEach(function(k){if(PAGES[k].indexOf(id)>=0)page=k});
+  if(id==='records')page='mine';
+  showPage(page);
 }
 function showTab(name){
-  var map={report:'entry-section',mine:'records',review:'staff-admin',daily:'daily-section',settings:'settings-section'};
-  goSection(map[name]||'entry-section');
-  if(name==='mine')loadMine();
+  showPage(name);
+  if(name==='mine'||name==='report')loadMine();
   if(name==='review')loadReview();
-  if(name==='daily')loadDaily();
+  if(name==='daily'||name==='report')loadDaily();
 }
 document.querySelectorAll('#quickNav a').forEach(function(a){
   a.addEventListener('click',function(e){e.preventDefault();showTab(a.dataset.tab)});
@@ -835,6 +857,10 @@ async function loadDaily(){
   try{
     var r=await api('dailyReport',{date:$('dDate').value});
     state.daily=r.daily;renderReceipt();
+    if($('sumIncome')){$('sumIncome').textContent=money(r.daily.income);
+      $('sumExpense').textContent=money(r.daily.expense);
+      $('sumBorrow').textContent=money(r.daily.borrowNet);
+      $('sumCash').textContent=money(r.daily.remainingCash);}
   }catch(e){msg(e.message)}
 }
 function receiptLines(){
@@ -1011,7 +1037,7 @@ function refreshCurrent(){
 })();
 
 // ---- 線上更新：介面優先線上版，更新只需上傳 GitHub Pages app.html ----
-var UI_VERSION='4.1';
+var UI_VERSION='4.2';
 var ONLINE_UI_URL='https://yy8324744-png.github.io/shop-accounting/app.html';
 function setVersionLabel(){var el=$('uiVersion');if(el)el.textContent=UI_VERSION}
 function checkUpdate(manual){
