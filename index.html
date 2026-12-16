@@ -892,6 +892,26 @@ $('saveAdjustBtn').onclick=function(){
 // 收據先畫成 384 點寬圖片再以 ESC/POS 點陣指令送出，中文不會亂碼。
 var BlePrinter = (function(){
   var device=null, characteristic=null;
+  var nativeConnected=false, nativeName='', connectResolve=null, connectReject=null;
+  function nativeBridge(){ return window.AndroidPrinter || null; }
+  window.__bleEvent=function(type,msg){
+    msg=msg||'';
+    if(type==='connected'){
+      nativeConnected=true; nativeName=msg;
+      setStatus('已連接：'+(msg||'藍牙印表機')); refreshBtn();
+      if(connectResolve){ connectResolve({name:msg}); connectResolve=connectReject=null; }
+    }else if(type==='disconnected'){
+      nativeConnected=false; setStatus('已中斷連接'); refreshBtn();
+    }else if(type==='status'){
+      setStatus(msg);
+    }else if(type==='error'){
+      nativeConnected=false;
+      var diag=document.getElementById('bleDiag');
+      if(diag) diag.textContent='連接失敗：'+msg;
+      refreshBtn();
+      if(connectReject){ connectReject(new Error(msg)); connectResolve=connectReject=null; }
+    }
+  };
   var KNOWN_SERVICES=[0x18F0,0xFF00,0xFFE0,0xFFF0,0xAE30,0xAE00,0xFEE7,0xFF80,0x1800,0x1801,0x180A,
     '6e400001-b5a3-f393-e0a9-e50e24dcca9e',
     '49535343-fe7d-4ae5-8fa9-9fafd205e455',
@@ -899,13 +919,17 @@ var BlePrinter = (function(){
     '0000ff00-0000-1000-8000-00805f9b34fb'];
   var PREFERRED_CHARS=['00002af1','0000ff02','0000ffe1','0000fff1','0000ae01','0000ae02','6e400002','49535343-1e4d-4bd9-ba61-23c647249616'];
 
-  function supported(){ return !!(navigator.bluetooth && navigator.bluetooth.requestDevice); }
-  function connected(){ return !!(device && device.gatt && device.gatt.connected && characteristic); }
+  function supported(){ return !!nativeBridge() || !!(navigator.bluetooth && navigator.bluetooth.requestDevice); }
+  function connected(){
+    if(nativeBridge()) return nativeConnected;
+    return !!(device && device.gatt && device.gatt.connected && characteristic);
+  }
   function setStatus(msg){ var el=$('bleStatus'); if(el) el.textContent=msg; }
   function refreshBtn(){
     var b=$('bleConnectBtn'); if(!b) return;
     b.textContent = connected() ? '中斷連接' : '連接印表機';
-    if(!connected()) setStatus(supported() ? '尚未連接' : '此瀏覽器不支援網頁藍牙，請用 Android Chrome');
+    if(!connected()) setStatus(nativeBridge() ? '尚未連接（App 原生藍牙）'
+      : supported() ? '尚未連接' : '此瀏覽器不支援網頁藍牙，請用 Android Chrome 或店家記帳 App');
   }
 
   function pickCharacteristic(services){
@@ -933,6 +957,14 @@ var BlePrinter = (function(){
   }
 
   function connect(){
+    if(nativeBridge()){
+      setStatus('搜尋藍牙裝置中…');
+      return new Promise(function(resolve,reject){
+        connectResolve=resolve; connectReject=reject;
+        try{ nativeBridge().connect(); }
+        catch(e){ connectResolve=connectReject=null; reject(e); }
+      });
+    }
     if(!supported()) return Promise.reject(new Error('此瀏覽器不支援網頁藍牙，請用 Android Chrome'));
     setStatus('搜尋藍牙裝置中…');
     return navigator.bluetooth.requestDevice({
@@ -963,6 +995,7 @@ var BlePrinter = (function(){
   }
 
   function disconnect(){
+    if(nativeBridge()){ try{ nativeBridge().disconnect(); }catch(e){} nativeConnected=false; refreshBtn(); return; }
     if(device && device.gatt && device.gatt.connected) device.gatt.disconnect();
     characteristic=null; refreshBtn();
   }
@@ -976,6 +1009,14 @@ var BlePrinter = (function(){
 
   function writeBytes(data){
     if(!connected()) return Promise.reject(new Error('印表機尚未連接'));
+    if(nativeBridge()){
+      var bin='';
+      for(var i=0;i<data.length;i+=8192){
+        bin+=String.fromCharCode.apply(null, data.subarray(i, Math.min(i+8192,data.length)));
+      }
+      var ok=nativeBridge().printBase64(btoa(bin));
+      return ok ? Promise.resolve() : Promise.reject(new Error('App 列印送出失敗'));
+    }
     var CHUNK=180, offset=0;
     function next(){
       if(offset>=data.length) return Promise.resolve();
