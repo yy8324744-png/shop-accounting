@@ -288,10 +288,10 @@ dialog::backdrop{background:rgba(9,38,76,.5)}
 .modal-wrap .card{max-width:520px;width:100%;max-height:92vh;overflow:auto;border-radius:18px}
 .member-result{background:#e7f8ef;border:1px solid #9fe3c0;border-radius:14px;padding:14px 16px;margin:10px 0}
 @media(max-width:900px){.checkout-grid{grid-template-columns:1fr}.order-stats{grid-template-columns:repeat(2,1fr)}}
-</style></head><body>
+.table-scroll{overflow-x:auto}.table-scroll table{min-width:560px}.notice-body{white-space:pre-wrap}@media(max-width:640px){select{font-size:16px}.qty button{min-width:44px;min-height:44px}}</style></head><body>
 <header>
   <div class="brand"><span class="logo-orbit" aria-hidden="true"><span class="logo-star"></span></span><div>星拓<small>STARO · POS</small></div></div>
-  <nav class="account">
+  <nav class="account" id="mainNav" style="display:none">
     <button onclick="showPage('home')">工作台</button>
     <button onclick="showPage('pos')">POS 收銀台</button>
     <button onclick="showPage('attendance')">員工打卡</button>
@@ -301,7 +301,7 @@ dialog::backdrop{background:rgba(9,38,76,.5)}
     <button onclick="showPage('leave')">員工資料與特休</button>
     <button onclick="showPage('notices')">員工公告</button>
     <span class="online">● 雲端共用</span>
-    <span id="userLine">確認店家中…</span>
+    <span id="userLine">門市工作台</span>
     <button id="logoutBtn" class="hidden" onclick="logout()">登出</button>
   </nav>
 </header>
@@ -314,11 +314,13 @@ dialog::backdrop{background:rgba(9,38,76,.5)}
     </div>
     <div class="login-body">
     <p class="eyebrow">STARO ACCESS</p><h1>星拓工作台</h1>
-    <div class="entry-cards"><div class="entry-card active"><b>🧾 POS 系統</b><small>點餐、結帳、出單</small></div><div class="entry-card"><b>👥 人事系統</b><small>員工登入、班表與薪資</small></div></div>
+    <div class="entry-cards"><button type="button" class="entry-card active" onclick="document.getElementById('loginAccount').focus()"><b>🧾 POS 系統</b><small>點餐、結帳、出單</small></button><button type="button" class="entry-card" onclick="msg('人事系統：請用同一組店家帳號登入後，從工作台進入打卡、排班與薪資。')"><b>👥 人事系統</b><small>員工登入、班表與薪資</small></button></div>
     <p>店家登入：使用星拓會計系統帳號登入，POS 結帳收入會直接進會計系統。</p>
-    <label>帳號</label><input id="loginAccount" autocomplete="username" autocapitalize="none" placeholder="輸入店家帳號">
-    <label>密碼</label><input id="loginPassword" type="password" autocomplete="current-password">
-    <button class="big" style="width:100%;margin-top:20px" onclick="doLogin()">登入店家系統</button>
+    <form id="loginForm" onsubmit="event.preventDefault();doLogin()">
+    <label>帳號</label><input id="loginAccount" required autocomplete="username" autocapitalize="none" placeholder="輸入店家帳號">
+    <label>密碼</label><input id="loginPassword" required type="password" autocomplete="current-password">
+    <button id="loginSubmit" class="big" type="submit" style="width:100%;margin-top:20px">登入店家系統</button>
+    <p><small>還沒有帳號？請先在星拓會計系統註冊。忘記密碼請洽 1001 管理員。</small></p></form>
     </div>
   </section>
 
@@ -333,9 +335,11 @@ dialog::backdrop{background:rgba(9,38,76,.5)}
         <div class="module-links">
           <button onclick="showPage('attendance')">🕐 員工打卡</button>
           <button onclick="showPage('schedule')">🗓️ 排班</button>
-          <button onclick="showPage('access')">👥 員工入口管理</button>
-          <button onclick="showPage('payroll')">💰 薪資與加班</button>
+          <button onclick="showPage('access')">👥 員工入口</button>
+          <button onclick="showPage('attendance')">出勤與工時</button>
           <button onclick="showPage('leave')">🌴 員工資料與特休</button>
+          <button onclick="showPage('payroll')">💰 薪資與加班</button>
+          <button onclick="showPage('access')">👥 員工入口管理</button>
           <button onclick="showPage('notices')">📢 員工公告</button>
         </div></div>
     </div>
@@ -369,7 +373,7 @@ dialog::backdrop{background:rgba(9,38,76,.5)}
       <p class="eyebrow">STEP 01</p><h2>這位客人要怎麼用餐？</h2>
       <div class="member-band"><b>顧客會員</b><span id="memberBandLine">一般客</span><span class="spacer" style="flex:1"></span>
       <button onclick="openMemberDialog()">選擇</button>
-      <button onclick="openMemberDialog(true)">新增會員</button></div>
+      <button onclick="openMemberDialog(true)">新增會員</button><button id="clearMemberBtn" class="hidden" onclick="clearMember()">改為一般客</button></div>
       <div class="mode">
         <button id="modeDine" onclick="setMode('dine')">🍽 內用<br><small>可填桌號</small></button>
         <button id="modeTakeout" onclick="setMode('takeout')">🥡 外帶<br><small>歸入現場銷售</small></button>
@@ -382,7 +386,7 @@ dialog::backdrop{background:rgba(9,38,76,.5)}
     <div id="step2" class="hidden">
       <div class="card"><p class="eyebrow">STEP 02</p><h2>先把餐點選好</h2>
       <p>點選菜單加入訂單，數量可用大按鍵調整；這一步不會結帳。</p>
-      <div class="pos-layout"><aside id="catRail" class="cat-rail" aria-label="商品分類"><b>分類</b></aside><div id="productGrid" class="pos-grid"><div class="skeleton-grid" aria-hidden="true"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div><p class="loading-note">正在讀取商品…</p></div></div></div>
+      <label>搜尋商品</label><input id="productSearch" placeholder="輸入商品名稱搜尋" oninput="renderProducts()"><div class="pos-layout"><aside id="catRail" class="cat-rail" aria-label="商品分類"><b>分類</b></aside><div id="productGrid" class="pos-grid"><div class="skeleton-grid" aria-hidden="true"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div><p class="loading-note">正在讀取商品…</p></div></div></div>
       <div class="card"><h3>已選餐點 <button onclick="clearCart()" style="float:right">清空餐點</button></h3>
       <div id="cartLines"><p class="empty-state"><span class="empty-icon">🍽️</span>尚未選擇餐點，點選左側商品即可加入。</p></div>
       <p class="big">總計 <span id="cartSubtotal">—</span></p>
@@ -422,7 +426,7 @@ dialog::backdrop{background:rgba(9,38,76,.5)}
         <button onclick="quickCash(1000)">1000</button>
       </div>
       <p class="big" id="changeLine">找零 —</p></div>
-      <p id="electronicHint" class="hidden">電子支付：請確認已收款後，再按「確認收款並出單」。</p>
+      <div id="electronicHint" class="hidden"><label>電子支付服務</label><select id="payProvider"><option value="">請選擇服務</option><option>全支付</option><option>LINE Pay</option><option>悠遊付</option></select><p>電子支付：請確認已收款後，再按「確認已收款並結帳」。</p></div>
       </div>
       <div class="card"><h3>顧客會員</h3>
       <p id="memberLine">一般客</p>
@@ -438,7 +442,7 @@ dialog::backdrop{background:rgba(9,38,76,.5)}
       </div>
       <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap">
       <button onclick="showStep(2)">← 返回點餐</button>
-      <button class="big" style="background:#1d324d;color:#fff" onclick="checkout()">確認收款並出單</button>
+      <button class="big" style="background:#1d324d;color:#fff" id="checkoutBtn" onclick="checkout()">確認已收款並結帳</button>
       </div>
       <p>按此按鈕才會儲存訂單與業績，並把收入進會計系統。系統不會實際扣款。</p>
     </div>
@@ -483,7 +487,7 @@ dialog::backdrop{background:rgba(9,38,76,.5)}
         <article><small>訂單數</small><b id="statCount">—</b></article>
         <article><small>營業額</small><b id="statSales">—</b></article>
         <article><small>平均客單價</small><b id="statAvg">—</b></article>
-        <article><small>取消單數</small><b id="statVoid">—</b></article>
+        <article><small>作廢單數</small><b id="statVoid">—</b></article>
       </div>
       <p>作廢訂單不計入業績。當日 POS 業績 <b id="statTotal">—</b></p>
       <div id="orderList"></div>
@@ -641,14 +645,18 @@ dialog::backdrop{background:rgba(9,38,76,.5)}
 <script>
 'use strict';
 var API_URL='https://script.google.com/macros/s/AKfycbx0tu_1gxi7ZYfD2GBQEohiP3FZIwsVMHJZtyJLB_N-cblSZCuuZS8uSqGH8AB3izZo/exec';
-var state={token:localStorage.getItem('token')||'',user:JSON.parse(localStorage.getItem('user')||'null'),
+var savedUser=null;try{savedUser=JSON.parse(localStorage.getItem('user')||'null')}catch(e){localStorage.removeItem('user');localStorage.removeItem('token')}
+var state={token:localStorage.getItem('token')||'',user:savedUser,saving:false,resumedParkedId:'',idemKey:'',
   mode:'',products:[],cart:[],staff:[],orders:[],canvas:null,lastSale:null,members:[],member:null,parked:[],comboProduct:null,category:'全部',adminCategory:'全部',orderFilter:'全部',noteOpenKey:'',payMethod:'現金'};
 var NOTE_TAGS=['不要蔥','少飯','加辣','去冰','半糖'];
-var ORDER_FILTERS=['全部','已完成','已取消','內用','外帶','外送','現金','電子支付'];
+var ORDER_FILTERS=['全部','已完成','已作廢','內用','外帶','外送','現金','電子支付'];
 function $(id){return document.getElementById(id)}
 function msg(t){var m=$('msg');m.textContent=t;m.style.display='block';setTimeout(function(){m.style.display='none'},3600)}
-function money(n){return 'NT$'+Number(n||0).toLocaleString('en-US')}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function money(n){return 'NT$'+Math.round(Number(n||0)).toLocaleString('en-US')}
+function truthy(v){return v===true||v===1||String(v)==='1'||String(v)==='true'}
+function isUnknownAction(e){return /未知|unknown|沒有這個功能/i.test(String(e&&e.message||e))}
+function isActive(p){return truthy(p.active)||p.active===undefined||p.active===''||p.active===null}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 async function api(action,data){
   var body=Object.assign({action:action,token:state.token},data||{});
@@ -658,17 +666,19 @@ async function api(action,data){
   return json;
 }
 async function doLogin(){
+  if(!$('loginAccount').value.trim()||!$('loginPassword').value){msg('請輸入帳號與密碼');return}
+  var btn=$('loginSubmit');if(btn)btn.disabled=true;
   try{
     var r=await api('login',{account:$('loginAccount').value.trim(),password:$('loginPassword').value});
     state.token=r.token;state.user=r.user;
     localStorage.setItem('token',r.token);localStorage.setItem('user',JSON.stringify(r.user));
     enterApp();
-  }catch(e){msg(e.message)}
+  }catch(e){msg(e.message)}finally{if(btn)btn.disabled=false}
 }
 function logout(){state.token='';state.user=null;localStorage.removeItem('token');localStorage.removeItem('user');location.reload()}
 function enterApp(){
   $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
-  $('logoutBtn').classList.remove('hidden');
+  $('logoutBtn').classList.remove('hidden');$('mainNav').style.display='';
   $('userLine').textContent=state.user.name+'（'+(state.user.title||state.user.role)+'）';
   $('posDate').value=today();$('schDate').value=today();
   $('attMonth').value=today().slice(0,7);
@@ -680,11 +690,12 @@ function enterApp(){
   loadProducts();loadStaff();loadMembers();loadParked();
 }
 function showPage(name){
+  if(!state.token){msg('請先登入');return}
   ['home','pos','attendance','schedule','access','payroll','leave','notices'].forEach(function(p){
     $('page-'+p).classList.toggle('hidden',p!==name)});
   if(name==='attendance')loadAttendance();
   if(name==='schedule')loadSchedule();
-  if(name==='access')renderAccess();
+  if(name==='access'){renderAccess();loadStaff().then(renderAccess)}
   if(name==='payroll')loadPayroll();
   if(name==='leave')loadLeave();
   if(name==='notices')loadNotices();
@@ -703,7 +714,7 @@ function showStep(n){
 }
 function openTab(){showStep(state.mode?2:1)}
 function setMode(m){
-  state.mode=m;
+  state.mode=m;if(m==='takeout')$('tableNo').value='';
   $('modeDine').classList.toggle('on',m==='dine');
   $('modeTakeout').classList.toggle('on',m==='takeout');
   $('tableNoWrap').classList.toggle('hidden',m!=='dine');
@@ -725,6 +736,7 @@ function renderMemberBand(){
   var t=state.member?('會員 '+state.member.name+'｜點數 '+(Number(state.member.points)||0)):'一般客';
   $('memberBandLine').textContent=t;
   $('memberLine').textContent=t;
+  if($('clearMemberBtn'))$('clearMemberBtn').classList.toggle('hidden',!state.member);
 }
 function openMemberDialog(focusAdd){
   $('memberWrap').style.display='flex';renderMemberDialog();
@@ -741,20 +753,21 @@ function renderMemberDialog(){
       +'<button style="float:right" onclick="chooseMember(\''+m.id+'\')">選擇</button></div>'}).join('')
     :'<p>查無會員，可在下方新增。</p>';
 }
+function clearMember(){state.member=null;$('pointsUsed').value='0';$('noPoints').checked=false;renderMemberBand();renderCheckout()}
 function chooseMember(id){
   pickMember(id);closeMemberDialog();renderMemberBand();
 }
 async function saveMemberFromDialog(){
   $('mName').value=$('mdName').value;$('mPhone').value=$('mdPhone').value;
   $('mBirthday').value=$('mdBirthday').value;$('mNote').value=$('mdNote').value;
-  await saveMember();
+  var okSave=await saveMember();if(!okSave)return;
   var phone=$('mdPhone').value.trim(),name=$('mdName').value.trim();
   var m=state.members.filter(function(x){return phone?x.phone===phone:x.name===name})[0];
   if(m)chooseMember(m.id);else closeMemberDialog();
 }
 async function loadProducts(){
   try{
-    var r=await api('posProducts',{all:true});state.products=r.products;
+    var r=await api('posProducts',{all:true});state.products=r.products;localStorage.setItem('posProducts',JSON.stringify(r.products));
   }catch(e){
     state.products=JSON.parse(localStorage.getItem('posProducts')||'[]');
   }
@@ -762,7 +775,7 @@ async function loadProducts(){
 }
 function categoriesOf(){
   var cats=['全部'];
-  state.products.forEach(function(p){var c=p.category||'一般';if(cats.indexOf(c)<0)cats.push(c)});
+  state.products.filter(isActive).forEach(function(p){var c=p.category||'一般';if(cats.indexOf(c)<0)cats.push(c)});
   return cats;
 }
 function setCategory(c){state.category=c;renderProducts()}
@@ -776,12 +789,14 @@ function renderProducts(){
   $('catRail').innerHTML='<b>分類</b>'+cats.map(function(c){
     return '<button class="'+(state.category===c?'on':'')
       +'" onclick="setCategory(\''+esc(c)+'\')">'+esc(c)+'</button>'}).join('');
+  var q=($('productSearch')?$('productSearch').value:'').trim();
   var visible=state.products.filter(function(p){
-    return String(p.active)!=='0'
-      &&(state.category==='全部'||(p.category||'一般')===state.category)});
+    return isActive(p)&&(state.category==='全部'||(p.category||'一般')===state.category)
+      &&(!q||String(p.name||'').indexOf(q)>=0)})
+    .sort(function(a,b){return (Number(a.sort)||0)-(Number(b.sort)||0)});
   $('productGrid').innerHTML=visible.length?visible.map(function(p){
     return '<button class="product" onclick="addToCart(\''+p.id+'\')"><b>'+esc(p.name)+'</b>'
-      +(String(p.isCombo)==='1'?'（套餐）':'')
+      +(truthy(p.isCombo)?'（套餐）':'')
       +(p.imageUrl?'<img src="'+esc(p.imageUrl)+'" alt="" style="max-width:100%;border-radius:10px">':'')
       +'<br><span class="cat-chip">'+esc(p.category||'一般')+'</span><span class="price-tag">'+money(p.price)+'</span></button>'}).join('')
     :'<p class="empty-state"><span class="empty-icon">🧺</span>尚無商品，請先＋新增商品</p>';
@@ -791,9 +806,9 @@ function renderProducts(){
   var adminVisible=state.products.filter(function(p){
     return state.adminCategory==='全部'||(p.category||'一般')===state.adminCategory});
   $('productAdminList').innerHTML=adminVisible.map(function(p){
-    return '<div class="cartline"><span>'+esc(p.name)+(String(p.isCombo)==='1'?'（套餐）':'')
+    return '<div class="cartline"><span>'+esc(p.name)+(truthy(p.isCombo)?'（套餐）':'')
       +'｜'+esc(p.category||'一般')+' '+money(p.price)
-      +'｜'+(String(p.active)==='0'?'已下架':'上架中')+'</span>'
+      +'｜'+(isActive(p)?'上架中':'已下架')+'</span>'
       +'<span><button onclick="editProduct(\''+p.id+'\')">編輯</button>'
       +'<button onclick="deleteProduct(\''+p.id+'\')">刪除</button></span></div>'}).join('');
 }
@@ -811,9 +826,9 @@ function editProduct(id){
   $('pCost').value=p.cost||'';$('pStock').value=p.stock||'';$('pUnit').value=p.unit||'';
   $('pBarcode').value=p.barcode||'';$('pDesc').value=p.description||'';
   $('pImageUrl').value=p.imageUrl||'';
-  $('pActive').checked=String(p.active)!=='0';
-  $('pDelivery').checked=String(p.delivery)==='1';
-  $('pIsCombo').checked=String(p.isCombo)==='1';
+  $('pActive').checked=isActive(p);
+  $('pDelivery').checked=truthy(p.delivery);
+  $('pIsCombo').checked=truthy(p.isCombo);
   $('pComboContents').value=p.comboContents||'';
   $('pSwapOptions').value=swapOptionsOf(p).map(function(o){return o.name+','+o.price}).join('\n');
   $('pAddons').value=addonsOf(p).map(function(o){return o.name+','+o.price}).join('\n');
@@ -822,8 +837,9 @@ function editProduct(id){
 function toggleProductAdmin(newOne){if(newOne){resetProductForm();$('productAdmin').classList.remove('hidden');$('pName').focus()}else $('productAdmin').classList.toggle('hidden')}
 async function saveProduct(){
   function parseOpts(v){return v.split('\n').map(function(line){
-      var parts=line.split(',');return{name:(parts[0]||'').trim(),
-        price:Number(parts[1])||0}}).filter(function(o){return o.name})}
+      var parts=line.split(',');var pr=Number(parts[1]);
+        return{name:(parts[0]||'').trim(),price:(isFinite(pr)&&pr>=0)?Math.round(pr):0}})
+        .filter(function(o){return o.name})}
   var data={id:$('pId').value||undefined,name:$('pName').value.trim(),price:Number($('pPrice').value),
     category:$('pCategory').value.trim()||'一般',sort:Number($('pSort').value)||0,
     cost:Number($('pCost').value)||0,stock:Number($('pStock').value)||0,
@@ -833,8 +849,10 @@ async function saveProduct(){
     isCombo:$('pIsCombo').checked,comboContents:$('pComboContents').value.trim(),
     swapOptions:parseOpts($('pSwapOptions').value),addons:parseOpts($('pAddons').value)};
   if(!data.name){msg('請填商品名稱');return}
+  if(!Number.isInteger(data.price)||data.price<=0){msg('售價須為大於 0 的整數');return}
+  if(data.cost<0||data.stock<0||!Number.isInteger(data.stock)){msg('成本與庫存不可為負數，庫存須為整數');return}
   try{await api('saveProduct',{data:data});msg('商品已儲存')}
-  catch(e){
+  catch(e){if(!isUnknownAction(e)){msg(e.message);return}
     var list=JSON.parse(localStorage.getItem('posProducts')||'[]');
     if(data.id){list=list.map(function(x){return x.id===data.id?Object.assign({},x,data):x})}
     else{data.id='local-'+Date.now();list.push(data)}
@@ -844,7 +862,8 @@ async function saveProduct(){
   resetProductForm();loadProducts();
 }
 async function deleteProduct(id){
-  try{await api('deleteProduct',{id:id})}catch(e){
+  if(!confirm('確定刪除這個商品？'))return;
+  try{await api('deleteProduct',{id:id})}catch(e){if(!isUnknownAction(e)){msg(e.message);return}
     var list=JSON.parse(localStorage.getItem('posProducts')||'[]')
       .filter(function(p){return p.id!==id});
     localStorage.setItem('posProducts',JSON.stringify(list));
@@ -857,7 +876,7 @@ function swapOptionsOf(p){
 function addToCart(id){
   var p=state.products.filter(function(x){return x.id===id})[0];
   if(!p)return;
-  if(String(p.isCombo)==='1'&&swapOptionsOf(p).length){openCombo(p);return}
+  if(truthy(p.isCombo)&&swapOptionsOf(p).length){openCombo(p);return}
   addLine(p,'',0);
 }
 function addLine(p,swapName,swapPrice){
@@ -867,7 +886,7 @@ function addLine(p,swapName,swapPrice){
   var line=state.cart.filter(function(i){return i.key===key})[0];
   if(line)line.qty++;
   else state.cart.push({key:key,id:p.id,name:name,price:price,qty:1,addons:addonsOf(p),
-    note:String(p.isCombo)==='1'?(p.comboContents||''):''});
+    note:truthy(p.isCombo)?(p.comboContents||''):''});
   renderCart();
 }
 function openCombo(p){
@@ -897,7 +916,10 @@ function changeQty(key,d){
   if(line.qty<=0)state.cart=state.cart.filter(function(i){return i!==line});
   renderCart();
 }
-function clearCart(){state.cart=[];renderCart()}
+function clearCart(){state.cart=[];state.noteOpenKey='';
+  if($('discount'))$('discount').value='0';if($('discountReason'))$('discountReason').value='';
+  if($('pointsUsed'))$('pointsUsed').value='0';if($('cashReceived'))$('cashReceived').value='';
+  renderCart()}
 function cartItems(){
   return state.cart.map(function(i){
     return {id:i.id,name:i.name,price:i.price,qty:i.qty,note:i.note||'',addons:i.addons||[]}});
@@ -909,7 +931,7 @@ function toggleLineNote(key){
 function addLineNote(key,text){
   var line=state.cart.filter(function(i){return i.key===key})[0];if(!line)return;
   var parts=(line.note?line.note.split('、'):[]).filter(Boolean);
-  if(parts.indexOf(text)<0)parts.push(text);
+  var ix=parts.indexOf(text);if(ix>=0)parts.splice(ix,1);else parts.push(text);
   line.note=parts.join('、');renderCart();
 }
 function addCustomNote(key){
@@ -922,10 +944,11 @@ function addAddon(key,idx){
   var addon=(line.addons||[])[idx];if(!addon)return;
   var name=line.name+'＋'+addon.name;
   var price=line.price+(Number(addon.price)||0);
-  var exist=state.cart.filter(function(i){return i.name===name&&i.price===price})[0];
+  line.qty--;if(line.qty<=0)state.cart=state.cart.filter(function(i){return i!==line});
+  var exist=state.cart.filter(function(i){return i.name===name&&i.price===price&&i.note===(line.note||'')})[0];
   if(exist)exist.qty++;
-  else state.cart.push({key:line.id+'|'+name,id:line.id,name:name,price:price,qty:1,
-    addons:line.addons||[],note:''});
+  else state.cart.push({key:line.id+'|'+name+'|'+(line.note||''),id:line.id,name:name,price:price,qty:1,
+    addons:line.addons||[],note:line.note||''});
   renderCart();
 }
 function renderCart(){
@@ -976,11 +999,11 @@ function quickCash(v){
   renderCheckout();
 }
 function renderCheckout(){
-  var sub=cartSubtotal(),discount=Math.min(Number($('discount').value)||0,sub);
+  var sub=cartSubtotal(),discount=Math.max(0,Math.min(Math.floor(Number($('discount').value)||0),sub));
   var pointsWanted=Math.max(0,Number($('pointsUsed').value)||0);
   var pointsAvail=state.member?(Number(state.member.points)||0):0;
   var noPoints=$('noPoints')&&$('noPoints').checked;
-  var pointsCredit=state.member&&!noPoints?Math.min(Math.floor(Math.min(pointsWanted,pointsAvail)/5),
+  var pointsCredit=state.member?Math.min(Math.floor(Math.min(pointsWanted,pointsAvail)/5),
     sub-discount):0;
   var pointsUsed=pointsCredit*5;
   $('loyaltyHint').textContent=state.member
@@ -996,45 +1019,66 @@ function renderCheckout(){
       +'<b>'+money(i.price*i.qty)+'</b></div>'}).join('');
   $('coSubtotal').textContent=money(sub);
   $('coTotal').textContent=money(total);
-  $('changeLine').textContent=state.payMethod!=='現金'?'找零 —':cash?'找零 '+money(Math.max(0,cash-total)):'找零 —';
+  $('changeLine').textContent=state.payMethod!=='現金'?'找零 —':!cash?'找零 —':cash<total?'尚差 '+money(total-cash):'找零 '+money(cash-total);
+  var qc=document.querySelector('.quick-cash');
+  if(qc)qc.innerHTML='<button onclick="quickCash(\'exact\')">收剛好</button>'
+    +[100,500,1000].filter(function(v){return v>=total}).map(function(v){return '<button onclick="quickCash('+v+')">收 NT$'+v+'</button>'}).join('');
   renderMemberBand();
   return{ subtotal:sub,discount:discount,total:total,cash:cash,pointsUsed:pointsUsed,pointsCredit:pointsCredit,noPoints:!!noPoints };
 }
 async function checkout(){
+  if(state.saving)return;
+  if(!state.mode){msg('請先選擇內用或外帶');return}
+  if(!cartItems().length){msg('請先加入餐點');return}
   var c=renderCheckout();
+  var rawDiscount=Number($('discount').value)||0;
+  if(rawDiscount<0||rawDiscount>c.subtotal){msg('優惠不能超過商品小計');return}
+  if(rawDiscount>0&&!$('discountReason').value.trim()){msg('請填寫優惠原因');return}
+  var wantedPoints=Number($('pointsUsed').value)||0;
+  if(wantedPoints<0||wantedPoints%5!==0){msg('請以 5 點為單位折抵');return}
+  if(state.member&&wantedPoints>(Number(state.member.points)||0)){msg('點數不足');return}
+  if(state.payMethod==='電子支付'&&!$('payProvider').value){msg('請選擇電子支付服務');return}
   if(state.payMethod==='現金'&&c.cash<c.total){msg('實收現金不足，請確認收到的金額。');return}
-  var data={date:$('posDate').value||today(),mode:state.mode,tableNo:$('tableNo').value.trim(),
-    items:cartItems(),discount:Number($('discount').value)||0,
+  if(!state.idemKey)state.idemKey='ck-'+Date.now()+'-'+Math.random().toString(36).slice(2,10);
+  var data={date:$('posDate').value||today(),mode:state.mode,
+    tableNo:state.mode==='dine'?$('tableNo').value.trim():'',
+    items:cartItems(),discount:rawDiscount,
     memberId:state.member?state.member.id:'',pointsUsed:c.pointsUsed,noPoints:c.noPoints,
     discountReason:$('discountReason').value.trim(),
-    payMethod:state.payMethod,
-    cashReceived:c.cash,note:$('orderNote').value.trim()};
+    payMethod:state.payMethod,payProvider:state.payMethod==='電子支付'?$('payProvider').value:'',
+    cashReceived:state.payMethod==='現金'?c.cash:0,note:$('orderNote').value.trim(),
+    idemKey:state.idemKey};
+  state.saving=true;var btn=$('checkoutBtn');if(btn)btn.disabled=true;
+  function unlock(){state.saving=false;if(btn)btn.disabled=false}
   try{
     var r=await api('posCheckout',{data:data});
-    state.lastSale=r.sale;
-    msg('結帳成功，收入已進會計系統');
+    state.lastSale=r.sale;msg('結帳成功，收入已進會計系統');
   }catch(e){
-    // 後端未部署 POS 時：以收入申報進會計系統
-    await api('submitReport',{data:{type:'income',date:data.date,
-      item:'POS銷售 '+data.items.map(function(i){return i.name+'x'+i.qty}).join('、'),
-      category:'POS銷售',amount:c.total,
-      note:(data.mode==='dine'?'內用':'外帶')+'｜'+data.payMethod}});
-    if(state.member){state.member.points=Math.max(0,(Number(state.member.points)||0)
-      -c.pointsUsed+Math.floor(c.total/10));saveLocalMembers()}
-    state.lastSale={date:data.date,mode:data.mode,tableNo:data.tableNo,
-      memberName:state.member?state.member.name:'',pointsUsed:c.pointsUsed,
-      pointsEarned:state.member?Math.floor(c.total/10):0,
+    if(!isUnknownAction(e)){msg(e.message);unlock();return}
+    if(c.total<=0){msg('應收為 0，無法以申報方式結帳，請確認後端版本');unlock();return}
+    try{
+      await api('submitReport',{data:{type:'income',date:data.date,
+        item:'POS銷售 '+data.items.map(function(i){return i.name+'x'+i.qty}).join('、'),
+        category:'POS銷售',amount:c.total,
+        note:(data.mode==='dine'?'內用':'外帶')+'｜'+data.payMethod}});
+    }catch(e2){msg(e2.message);unlock();return}
+    var earned=(state.member&&!c.noPoints)?Math.floor(c.total/10):0;
+    if(state.member){state.member.points=Math.max(0,(Number(state.member.points)||0)-c.pointsUsed+earned);saveLocalMembers()}
+    state.lastSale={date:data.date,mode:data.mode,tableNo:data.tableNo,note:data.note,
+      discountReason:data.discountReason,
+      memberName:state.member?state.member.name:'',pointsUsed:c.pointsUsed,pointsEarned:earned,
       items:JSON.stringify(data.items),subtotal:c.subtotal,discount:c.discount,
-      total:c.total,payMethod:data.payMethod,cashReceived:c.cash,
-      change:Math.max(0,c.cash-c.total),status:'booked'};
+      total:c.total,payMethod:data.payMethod,cashReceived:data.cashReceived,
+      change:state.payMethod==='現金'?Math.max(0,c.cash-c.total):0,status:'booked'};
     msg('結帳成功，收入已送會計系統待審核');
   }
+  unlock();state.idemKey='';
+  if(state.resumedParkedId){var rid=state.resumedParkedId;state.resumedParkedId='';deleteParked(rid,true)}
   printReceipt(state.lastSale);
   clearCart();state.mode='';setMode('');
-  $('tableNo').value='';$('discount').value='0';$('discountReason').value='';
-  $('orderNote').value='';$('orderNoteBtn').textContent='訂單備註';
-  $('cashReceived').value='';setPayMethod('現金');
-  state.member=null;renderMemberBand();$('pointsUsed').value='0';$('noPoints').checked=false;
+  $('tableNo').value='';$('orderNote').value='';$('orderNoteBtn').textContent='訂單備註';
+  setPayMethod('現金');if($('payProvider'))$('payProvider').value='';
+  state.member=null;renderMemberBand();$('noPoints').checked=false;
   loadMembers();
   $('modeDine').classList.remove('on');$('modeTakeout').classList.remove('on');
   showStep(1);
@@ -1061,7 +1105,7 @@ async function showOrders(){
 }
 function orderMatches(o){
   var f=state.orderFilter;
-  var ok=f==='全部'||(f==='已完成'&&o.status!=='voided')||(f==='已取消'&&o.status==='voided')
+  var ok=f==='全部'||(f==='已完成'&&o.status!=='voided')||(f==='已作廢'&&o.status==='voided')
     ||(f==='內用'&&o.mode==='dine')||(f==='外帶'&&o.mode==='takeout')
     ||(f==='外送'&&o.mode==='delivery')||o.payMethod===f;
   if(!ok)return false;
@@ -1077,12 +1121,12 @@ function renderOrders(){
     return '<button class="'+(state.orderFilter===f?'on':'')
       +'" onclick="setOrderFilter(\''+f+'\')">'+f+'</button>'}).join('');
   var visible=state.orders.filter(orderMatches);
-  var valid=visible.filter(function(o){return o.status!=='voided'});
+  var valid=state.orders.filter(function(o){return o.status!=='voided'});
   var sales=valid.reduce(function(s,o){return s+(Number(o.total)||0)},0);
   $('statCount').textContent=valid.length;
   $('statSales').textContent=money(sales);
   $('statAvg').textContent=valid.length?money(Math.round(sales/valid.length)):'—';
-  $('statVoid').textContent=visible.filter(function(o){return o.status==='voided'}).length;
+  $('statVoid').textContent=state.orders.filter(function(o){return o.status==='voided'}).length;
   $('statTotal').textContent=$('statSales').textContent;
   $('orderList').innerHTML=visible.length?visible.map(function(o){
     var items=[];try{items=typeof o.items==='string'?JSON.parse(o.items):o.items}catch(e){}
@@ -1090,7 +1134,7 @@ function renderOrders(){
       +esc(o.createdAt||o.date)+' '
       +(o.mode==='dine'?'內用':o.mode==='delivery'?'外送':'外帶')+' '+esc(o.tableNo||'')
       +' '+esc(o.payMethod)+(o.memberName?'｜會員 '+esc(o.memberName):'')
-      +(o.status==='voided'?'（已取消）':'')
+      +(o.status==='voided'?'（已作廢）':'')
       +'<br>'+items.map(function(i){return esc(i.name)+' × '+i.qty
         +(i.note?'（'+esc(i.note)+'）':'')}).join(' / ')
       +(o.note?'<br>備註：'+esc(o.note):'')+'</span><b>'+money(o.total)+'</b>'
@@ -1099,7 +1143,7 @@ function renderOrders(){
     :'<p class="empty-state">這個日期範圍還沒有訂單紀錄</p>';
 }
 async function voidOrder(id){
-  var reason=prompt('作廢原因');if(reason===null)return;
+  var reason=prompt('作廢原因（必填）');if(reason===null)return;if(!reason.trim()){msg('請填寫作廢原因');return}
   try{await api('voidOrder',{id:id,reason:reason});msg('訂單已作廢，會計收入已扣除');showOrders()}
   catch(e){msg(e.message)}
 }
@@ -1108,20 +1152,24 @@ function reprintOrder(id){
   if(o)printReceipt(o);
 }
 function receiptLines(sale){
-  var items=[];try{items=JSON.parse(sale.items||'[]')}catch(e){}
-  var lines=[sale.date,'星拓會計系統','POS 收銀台',
-    (sale.mode==='dine'?'內用':'外帶')+(sale.tableNo?' '+sale.tableNo:''),'----------------'];
+  var items=[];try{items=typeof sale.items==='string'?JSON.parse(sale.items||'[]'):(sale.items||[])}catch(e){items=[]}
+  var lines=[sale.date,'星拓會計系統','POS 收銀台'];
+  if(sale.orderNo)lines.push('訂單編號    '+sale.orderNo);
+  if(sale.payProvider)lines.push('支付服務    '+sale.payProvider);
+  lines.push((sale.mode==='dine'?'內用':sale.mode==='delivery'?'外送':'外帶')
+    +(sale.tableNo?' 號碼牌 '+sale.tableNo:''),'----------------');
   items.forEach(function(i){lines.push(i.name+' x'+i.qty+'  '+money(i.price*i.qty));
     if(i.note)lines.push('  '+i.note)});
   lines.push('----------------','小計        '+money(sale.subtotal));
-  if(Number(sale.discount))lines.push('優惠        -'+money(sale.discount));
+  if(Number(sale.discount))lines.push('優惠        -'+money(sale.discount)+(sale.discountReason?'（'+sale.discountReason+'）':''));
   lines.push('應收        '+money(sale.total),'收款方式    '+sale.payMethod);
   if(Number(sale.cashReceived))lines.push('實收現金    '+money(sale.cashReceived),
     '找零        '+money(sale.change));
   if(sale.memberName)lines.push('會員        '+sale.memberName);
   if(Number(sale.pointsUsed))lines.push('點數折抵    '+sale.pointsUsed+' 點');
   if(Number(sale.pointsEarned))lines.push('本次累點    '+sale.pointsEarned+' 點');
-  if(sale.status==='voided')lines.push('** 已作廢 **');
+  if(sale.note)lines.push('訂單備註    '+sale.note);
+  if(sale.status==='voided')lines.push('** 已作廢 **'+(sale.voidReason?' '+sale.voidReason:''));
   lines.push('','謝謝惠顧','----------------');
   return lines;
 }
@@ -1132,12 +1180,19 @@ function printReceipt(sale){
   var ctx=canvas.getContext('2d');
   ctx.fillStyle='#fff';ctx.fillRect(0,0,W,canvas.height);
   ctx.fillStyle='#000';ctx.textBaseline='top';
-  lines.forEach(function(line,i){
+  var wrapped=[];
+  lines.forEach(function(line){
+    ctx.font='24px sans-serif';var t=String(line);
+    while(ctx.measureText(t).width>W-pad*2&&t.length>1){
+      var cut=t.length;while(cut>1&&ctx.measureText(t.slice(0,cut)).width>W-pad*2)cut--;
+      wrapped.push(t.slice(0,cut));t=t.slice(cut);}
+    wrapped.push(t);});
+  canvas.height=pad*2+wrapped.length*lineH+30;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,canvas.height);ctx.fillStyle='#000';ctx.textBaseline='top';
+  wrapped.forEach(function(line,i){
     var bold=line.indexOf('星拓會計系統')>=0||line.indexOf('POS')>=0;
     ctx.font=(bold?'bold 28px':'24px')+' sans-serif';
-    var t=line;
-    while(ctx.measureText(t).width>W-pad*2&&t.length>1)t=t.slice(0,-1);
-    ctx.fillText(t,bold?(W-ctx.measureText(t).width)/2:pad,pad+i*lineH);
+    ctx.fillText(line,bold?(W-ctx.measureText(line).width)/2:pad,pad+i*lineH);
   });
   state.canvas=canvas;
   $('previewImg').src=canvas.toDataURL('image/png');
@@ -1178,45 +1233,54 @@ async function punch(type){
     var r=await api('punch',{staffId:$('punchStaff').value,type:type});
     msg(r.punch.staffName+' '+(type==='in'?'上班':'下班')+'打卡 '+r.punch.time);
     loadAttendance();
-  }catch(e){msg('後端尚未部署打卡：'+e.message)}
+  }catch(e){msg(e.message)}
 }
 async function loadAttendance(){
   try{
     var r=await api('attendanceList',{month:$('attMonth').value});
-    $('attendanceList').innerHTML=r.records.length?'<table><tr><th>日期</th><th>員工</th><th>類型</th><th>時間</th></tr>'
+    $('attendanceList').innerHTML=r.records.length?'<div class="table-scroll"><table><tr><th>日期</th><th>員工</th><th>類型</th><th>時間</th></tr>'
       +r.records.map(function(x){return '<tr><td>'+esc(x.date)+'</td><td>'+esc(x.staffName)
-        +'</td><td>'+(x.type==='in'?'上班':'下班')+'</td><td>'+esc(x.time)+'</td></tr>'}).join('')+'</table>'
+        +'</td><td>'+(x.type==='in'?'上班':x.type==='out'?'下班':esc(x.type))+'</td><td>'+esc(x.time)+'</td></tr>'}).join('')+'</table></div>'
       :'<p>本月尚無打卡紀錄</p>';
   }catch(e){$('attendanceList').innerHTML='<p>後端尚未部署打卡</p>'}
 }
 async function saveSchedule(){
   var sel=$('schStaff');
-  var data={staffId:sel.value,staffName:sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].textContent:'',
+  var data={staffId:sel.value,staffName:staffNameOf(sel),
     date:$('schDate').value,start:$('schStart').value,end:$('schEnd').value,
     rest:$('schRest').value,note:$('schNote').value};
+  if(!data.staffId||!data.date||!data.start||!data.end){msg('請填員工、日期與上下班時間');return}
   try{await api('saveSchedule',{data:data});msg('班次已儲存');loadSchedule()}
-  catch(e){msg('後端尚未部署排班：'+e.message)}
+  catch(e){msg(e.message)}
 }
 async function loadSchedule(){
   try{
     var r=await api('scheduleList',{});
-    $('scheduleList').innerHTML=r.schedules.length?'<table><tr><th>日期</th><th>員工</th><th>上班</th><th>下班</th><th>休息</th><th>備註</th><th></th></tr>'
+    $('scheduleList').innerHTML=r.schedules.length?'<div class="table-scroll"><table><tr><th>日期</th><th>員工</th><th>上班</th><th>下班</th><th>休息</th><th>備註</th><th></th></tr>'
       +r.schedules.map(function(x){return '<tr><td>'+esc(x.date)+'</td><td>'+esc(x.staffName)
         +'</td><td>'+esc(x.start)+'</td><td>'+esc(x.end)+'</td><td>'+esc(x.rest||'')
-        +'</td><td>'+esc(x.note||'')+'</td><td><button onclick="deleteSchedule(\''+x.id+'\')">刪除</button></td></tr>'}).join('')+'</table>'
+        +'</td><td>'+esc(x.note||'')+'</td><td><button onclick="deleteSchedule(\''+x.id+'\')">刪除</button></td></tr>'}).join('')+'</table></div>'
       :'<p>尚無班表</p>';
   }catch(e){$('scheduleList').innerHTML='<p>後端尚未部署排班</p>'}
 }
 async function deleteSchedule(id){
-  try{await api('deleteSchedule',{id:id});loadSchedule()}catch(e){msg(e.message)}
+  if(!confirm('確定刪除這筆班次？'))return;
+  try{await api('deleteSchedule',{id:id});msg('班次已刪除');loadSchedule()}catch(e){msg(e.message)}
 }
 function renderAccess(){
   $('accessList').innerHTML=state.staff.length?state.staff.map(function(u){
     return '<div class="cartline"><span><b>'+esc(u.name)+'</b> '+esc(u.account)
       +'｜'+esc(u.title||'')+'｜'+(u.role==='admin'?'管理員':'員工')+'</span>'
-      +'<span>'+(u.status==='approved'?'已開通':u.status==='pending'?'待核准':'已停用')+'</span></div>'}).join('')
+      +'<span>'+(u.status==='approved'?'已開通':u.status==='pending'?'待核准':u.status==='revoked'?'已停用':esc(u.status||'未設定'))
+      +(state.user&&state.user.role==='admin'&&u.id!==state.user.id
+        ?(u.status==='approved'?' <button onclick="revokeAccess(\''+u.id+'\')">停用入口</button>'
+          :' <button onclick="approveAccess(\''+u.id+'\')">開通入口</button>'):'')
+      +'</span></div>'}).join('')
     :'<p>尚無員工資料（需管理員登入）</p>';
 }
+async function approveAccess(id){try{await api('approveStaff',{id:id});msg('入口已開通');loadStaff().then(renderAccess)}catch(e){msg(e.message)}}
+async function revokeAccess(id){if(!confirm('停用後該員工將無法登入，確定？'))return;
+  try{await api('revokeStaff',{id:id});msg('入口已停用');loadStaff().then(renderAccess)}catch(e){msg(e.message)}}
 // ---------- 會員點數 / 掛單 / 薪資 / 特休 / 公告（後端未部署時本機 fallback） ----------
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}}
 function lsSet(k,v){localStorage.setItem(k,JSON.stringify(v))}
@@ -1238,24 +1302,26 @@ function renderMembers(){
 async function saveMember(){
   var data={name:$('mName').value.trim(),phone:$('mPhone').value.trim(),
     birthday:$('mBirthday').value,note:$('mNote').value.trim()};
-  if(!data.name&&!data.phone){msg('請填會員姓名或電話');return}
+  if(!data.name&&!data.phone){msg('請填會員姓名或電話');return false}
   try{await api('saveMember',{data:data});msg('會員已新增')}
-  catch(e){
+  catch(e){if(!isUnknownAction(e)){msg(e.message);return false}
     if(state.members.some(function(m){return data.phone&&m.phone===data.phone})){
-      msg('這個電話已有會員');return}
+      msg('這個電話已有會員');return false}
     state.members.push({id:'local-'+Date.now(),name:data.name,phone:data.phone,points:0,
       birthday:data.birthday,note:data.note,totalSpent:0,visits:0});
     saveLocalMembers();msg('後端尚未部署會員，已存本機');
   }
-  $('mName').value='';$('mPhone').value='';$('mBirthday').value='';$('mNote').value='';loadMembers();
+  $('mName').value='';$('mPhone').value='';$('mBirthday').value='';$('mNote').value='';await loadMembers();return true;
 }
 async function deleteMember(id){
-  try{await api('deleteMember',{id:id})}catch(e){
+  if(!confirm('確定刪除這個會員？'))return;
+  try{await api('deleteMember',{id:id})}catch(e){if(!isUnknownAction(e)){msg(e.message);return}
     state.members=state.members.filter(function(m){return m.id!==id});saveLocalMembers()}
   loadMembers();
 }
 function pickMember(id){
   state.member=state.members.filter(function(m){return m.id===id})[0]||null;
+  $('pointsUsed').value='0';$('noPoints').checked=false;
   renderMemberLine();renderCheckout();
 }
 function renderMemberLine(){renderMemberBand()}
@@ -1293,9 +1359,10 @@ async function parkOrder(parkName){
   var data={date:$('posDate').value||today(),mode:state.mode,tableNo:$('tableNo').value.trim(),
     parkName:parkName||'',memberId:state.member?state.member.id:'',
     items:cartItems(),discount:Number($('discount').value)||0,
-    discountReason:$('discountReason').value.trim(),note:$('orderNote').value.trim()};
+    discountReason:$('discountReason').value.trim(),note:$('orderNote').value.trim(),
+    pointsUsed:Number($('pointsUsed').value)||0,noPoints:$('noPoints').checked};
   try{await api('parkOrder',{data:data});msg('已掛單（未結帳）')}
-  catch(e){
+  catch(e){if(!isUnknownAction(e)){msg(e.message);return}
     var list=lsGet('posParked');
     list.unshift(Object.assign({id:'local-'+Date.now(),
       createdAt:new Date().toISOString().slice(0,19).replace('T',' ')},data));
@@ -1304,7 +1371,8 @@ async function parkOrder(parkName){
   clearCart();state.mode='';setMode('');
   $('tableNo').value='';$('discount').value='0';$('discountReason').value='';
   $('orderNote').value='';$('orderNoteBtn').textContent='訂單備註';
-  state.member=null;renderMemberBand();
+  state.member=null;renderMemberBand();$('pointsUsed').value='0';$('noPoints').checked=false;
+  $('cashReceived').value='';setPayMethod('現金');state.resumedParkedId='';
   $('modeDine').classList.remove('on');$('modeTakeout').classList.remove('on');
   showStep(1);loadParked();
 }
@@ -1318,7 +1386,7 @@ function parkedItems(o){try{return typeof o.items==='string'?JSON.parse(o.items)
 function renderParked(){
   $('parkedList').innerHTML=state.parked.length?state.parked.map(function(o){
     var items=parkedItems(o);
-    var total=items.reduce(function(s,i){return s+i.price*i.qty},0);
+    var total=Math.max(0,items.reduce(function(s,i){return s+i.price*i.qty},0)-(Number(o.discount)||0));
     return '<div class="cartline"><span><b>'+esc(o.parkName||'未結帳掛單')+'</b> '+esc(o.createdAt||o.date)
       +' '+(o.mode==='dine'?'內用':'外帶')+' '+esc(o.tableNo||'')+'<br>'
       +items.map(function(i){return esc(i.name)+'x'+i.qty}).join('、')
@@ -1328,24 +1396,27 @@ function renderParked(){
     :'<p>目前沒有未結帳掛單</p>';
 }
 async function resumeParked(id){
+  if(state.cart.length){msg('請先將目前餐點掛單或完成結帳，再接其他單');return}
   var o=state.parked.filter(function(x){return x.id===id})[0];
   if(!o)return;
   state.mode=o.mode||'takeout';setMode(state.mode);
   $('tableNo').value=o.tableNo||'';
   state.cart=parkedItems(o).map(function(i){
     return {key:(i.id||i.name)+'|'+i.name,id:i.id||'',name:i.name,
-      price:Number(i.price)||0,qty:Number(i.qty)||1,note:i.note||'',addons:i.addons||[]}});
+      price:Number(i.price)||0,qty:Math.max(1,Math.floor(Number(i.qty)||1)),note:i.note||'',addons:i.addons||[]}});
   $('discount').value=o.discount||0;
   $('discountReason').value=o.discountReason||'';
   $('orderNote').value=o.note||'';
   $('orderNoteBtn').textContent=o.note?'訂單備註：'+o.note:'訂單備註';
   state.member=o.memberId?state.members.filter(function(m){return m.id===o.memberId})[0]||null:null;
-  renderMemberBand();
-  await deleteParked(id,true);
+  $('pointsUsed').value=o.pointsUsed||0;$('noPoints').checked=truthy(o.noPoints);
+  $('cashReceived').value='';setPayMethod('現金');
+  renderMemberBand();state.resumedParkedId=id;
   renderCart();showStep(2);msg('已取單，可繼續點餐或結帳');
 }
 async function deleteParked(id,silent){
-  try{await api('deleteParked',{id:id})}catch(e){
+  if(!silent&&!confirm('確定刪除這筆掛單？'))return;
+  try{await api('deleteParked',{id:id})}catch(e){if(!isUnknownAction(e)){if(!silent)msg(e.message);return}
     lsSet('posParked',lsGet('posParked').filter(function(o){return o.id!==id}))}
   if(!silent)msg('掛單已刪除');
   loadParked();
@@ -1357,9 +1428,10 @@ async function savePayrollSetting(){
   var sel=$('payStaff');
   var data={staffId:sel.value,staffName:staffNameOf(sel),type:$('payType').value,
     amount:Number($('payAmount').value)||0,fromMonth:$('payFrom').value};
-  if(!data.amount){msg('請填薪資金額');return}
+  if(!data.amount||data.amount<0){msg('請填正確薪資金額');return}
+  if(!data.fromMonth){msg('請填生效月份');return}
   try{await api('savePayrollSetting',{data:data});msg('薪資設定已儲存')}
-  catch(e){
+  catch(e){if(!isUnknownAction(e)){msg(e.message);return}
     var list=lsGet('posPayrollSettings').filter(function(x){
       return !(x.staffId===data.staffId&&x.fromMonth===data.fromMonth)});
     list.push(data);lsSet('posPayrollSettings',list);msg('後端尚未部署薪資，已存本機');
@@ -1370,8 +1442,8 @@ async function loadPayroll(){
   var month=$('payMonth').value||today().slice(0,7);
   var rows=null;
   try{var r=await api('payrollCalc',{month:month});rows=r.payroll}
-  catch(e){rows=localPayrollCalc(month)}
-  $('payrollList').innerHTML=rows.length?'<table><tr><th>員工</th><th>計薪</th>'
+  catch(e){rows=localPayrollCalc(month);msg('後端未連線，以下為本機估算，工時未計入')}
+  $('payrollList').innerHTML=rows.length?'<div class="table-scroll"><table><tr><th>員工</th><th>計薪</th>'
     +'<th>總工時</th><th>正常</th><th>加班1.34</th><th>加班1.67</th><th>打卡工時</th><th>試算薪資</th></tr>'
     +rows.map(function(x){
       return '<tr><td>'+esc(x.staffName)+'</td><td>'
@@ -1379,14 +1451,15 @@ async function loadPayroll(){
         +'</td><td>'+x.totalHours+'</td><td>'+x.normalHours+'</td><td>'+x.ot1Hours
         +'</td><td>'+x.ot2Hours+'</td><td>'+x.punchHours+'</td><td>'
         +(x.pay===null||x.pay===undefined?'—':money(x.pay))+'</td></tr>'}).join('')
-    +'</table><p>依排班預估，非實發薪資。</p>'
+    +'</table></div><p>依排班預估，非實發薪資。</p>'
     :'<p>本月尚無排班或薪資設定</p>';
 }
 function localPayrollCalc(month){
   // 後端未部署時的本機試算（同後端規則）
-  var settings=lsGet('posPayrollSettings').filter(function(x){
-    return !x.fromMonth||x.fromMonth<=month});
-  return settings.map(function(st){
+  var byStaff={};
+  lsGet('posPayrollSettings').filter(function(x){return !x.fromMonth||x.fromMonth<=month})
+    .forEach(function(x){if(!byStaff[x.staffId]||(x.fromMonth||'')>=(byStaff[x.staffId].fromMonth||''))byStaff[x.staffId]=x});
+  return Object.keys(byStaff).map(function(k){var st=byStaff[k];
     return {staffId:st.staffId,staffName:st.staffName,type:st.type,amount:st.amount,
       totalHours:0,normalHours:0,ot1Hours:0,ot2Hours:0,punchHours:0,
       pay:st.type==='monthly'?st.amount:0};
@@ -1396,9 +1469,10 @@ function localPayrollCalc(month){
 async function saveLeaveSetting(){
   var sel=$('leaveStaff');
   var data={staffId:sel.value,staffName:staffNameOf(sel),
-    days:Number($('leaveDays').value)||0,hireDate:$('leaveHire').value};
+    days:Number($('leaveDays').value),hireDate:$('leaveHire').value};
+  if(!isFinite(data.days)||data.days<0){msg('特休天數不可為負數');return}
   try{await api('saveLeaveSetting',{data:data});msg('特休設定已儲存')}
-  catch(e){
+  catch(e){if(!isUnknownAction(e)){msg(e.message);return}
     var list=lsGet('posLeaveSettings').filter(function(x){return x.staffId!==data.staffId});
     list.push(data);lsSet('posLeaveSettings',list);msg('後端尚未部署特休，已存本機');
   }
@@ -1409,9 +1483,9 @@ async function saveLeave(){
   var data={staffId:sel.value,staffName:staffNameOf(sel),date:$('leaveDate').value,
     days:Number($('leaveRecDays').value)||0,type:$('leaveType').value,
     note:$('leaveNote').value.trim()};
-  if(!data.date||!data.days){msg('請填請假日期與天數');return}
+  if(!data.date||!data.days||data.days<=0){msg('請填請假日期與正確天數');return}
   try{await api('saveLeave',{data:data});msg('請假紀錄已新增')}
-  catch(e){
+  catch(e){if(!isUnknownAction(e)){msg(e.message);return}
     var list=lsGet('posLeaveRecords');
     list.unshift(Object.assign({id:'local-'+Date.now()},data));
     lsSet('posLeaveRecords',list);msg('後端尚未部署特休，已存本機');
@@ -1419,7 +1493,8 @@ async function saveLeave(){
   loadLeave();
 }
 async function deleteLeave(id){
-  try{await api('deleteLeave',{id:id})}catch(e){
+  if(!confirm('確定刪除這筆請假紀錄？'))return;
+  try{await api('deleteLeave',{id:id})}catch(e){if(!isUnknownAction(e)){msg(e.message);return}
     lsSet('posLeaveRecords',lsGet('posLeaveRecords').filter(function(x){return x.id!==id}))}
   loadLeave();
 }
@@ -1427,30 +1502,30 @@ async function loadLeave(){
   var settings,records;
   try{var r=await api('leaveData');settings=r.settings;records=r.records}
   catch(e){settings=lsGet('posLeaveSettings');records=lsGet('posLeaveRecords')}
-  $('leaveSummary').innerHTML=settings.length?'<table><tr><th>員工</th><th>到職日</th>'
+  $('leaveSummary').innerHTML=settings.length?'<div class="table-scroll"><table><tr><th>員工</th><th>到職日</th>'
     +'<th>特休天數</th><th>已休（特休）</th><th>剩餘天數</th></tr>'
     +settings.map(function(st){
       var used=records.filter(function(x){
-        return x.staffId===st.staffId&&x.type==='特休'})
+        return String(x.staffId)===String(st.staffId)&&x.type==='特休'})
         .reduce(function(s,x){return s+(Number(x.days)||0)},0);
       return '<tr><td>'+esc(st.staffName)+'</td><td>'+esc(st.hireDate||'')
         +'</td><td>'+st.days+'</td><td>'+used+'</td><td>'
-        +(Number(st.days)-used)+'</td></tr>'}).join('')+'</table>'
+        +(Number(st.days)-used)+'</td></tr>'}).join('')+'</table></div>'
     :'<p>尚無特休設定</p>';
-  $('leaveList').innerHTML=records.length?'<table><tr><th>日期</th><th>員工</th>'
+  $('leaveList').innerHTML=records.length?'<div class="table-scroll"><table><tr><th>日期</th><th>員工</th>'
     +'<th>假別</th><th>天數</th><th>備註</th><th></th></tr>'
     +records.map(function(x){
       return '<tr><td>'+esc(x.date)+'</td><td>'+esc(x.staffName)+'</td><td>'
         +esc(x.type)+'</td><td>'+x.days+'</td><td>'+esc(x.note||'')
         +'</td><td><button onclick="deleteLeave(\''+x.id+'\')">刪除</button></td></tr>'}).join('')
-    +'</table>':'<p>尚無請假紀錄</p>';
+    +'</table></div>':'<p>尚無請假紀錄</p>';
 }
 // 公告
 async function saveNotice(){
   var data={title:$('noticeTitle').value.trim(),content:$('noticeContent').value.trim()};
   if(!data.title||!data.content){msg('請填公告主旨與內容');return}
   try{await api('saveNotice',{data:data});msg('公告已發送')}
-  catch(e){
+  catch(e){if(!isUnknownAction(e)){msg(e.message);return}
     var list=lsGet('posNotices');
     list.unshift(Object.assign({id:'local-'+Date.now(),
       staffName:state.user?state.user.name:'',
@@ -1460,7 +1535,8 @@ async function saveNotice(){
   $('noticeTitle').value='';$('noticeContent').value='';loadNotices();
 }
 async function deleteNotice(id){
-  try{await api('deleteNotice',{id:id})}catch(e){
+  if(!confirm('確定刪除這則公告？'))return;
+  try{await api('deleteNotice',{id:id})}catch(e){if(!isUnknownAction(e)){msg(e.message);return}
     lsSet('posNotices',lsGet('posNotices').filter(function(x){return x.id!==id}))}
   loadNotices();
 }
@@ -1469,7 +1545,7 @@ async function loadNotices(){
   try{var r=await api('notices');notices=r.notices}
   catch(e){notices=lsGet('posNotices')}
   $('noticeList').innerHTML=notices.length?notices.map(function(n){
-    return '<div class="cartline"><span><b>'+esc(n.title)+'</b><br>'+esc(n.content)
+    return '<div class="cartline"><span><b>'+esc(n.title)+'</b><br><span class="notice-body">'+esc(n.content)+'</span>'
       +'<br><small>'+esc(n.createdAt||'')+' '+esc(n.staffName||'')+'</small></span>'
       +'<button onclick="deleteNotice(\''+n.id+'\')">刪除</button></div>'}).join('')
     :'<p>目前沒有公告</p>';
