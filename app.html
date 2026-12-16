@@ -1,231 +1,665 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>星拓會計系統</title>
+<title>星拓會計系統｜登入與註冊</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Noto Sans TC",sans-serif;background:#eef1f5;color:#16233a;font-size:16px}
-header{background:#1d3557;color:#fff;padding:16px;position:sticky;top:0;z-index:5}
-header h1{margin:0;font-size:20px}header .sub{opacity:.85;font-size:13px;margin-top:2px}
-main{padding:14px 14px 110px;max-width:640px;margin:auto}
-.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-label{display:block;font-size:13px;color:#5b6b82;margin:10px 0 4px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;background:#fff}
-button{border:0;border-radius:10px;padding:13px 18px;font-size:16px;font-weight:700;cursor:pointer}
-.btn{background:#1d3557;color:#fff;width:100%;margin-top:14px}
-.btn2{background:#e2e8f0;color:#16233a}
-.btnTeal{background:#0d9488;color:#fff}
-.btnRed{background:#dc2626;color:#fff}
-.row{display:flex;gap:10px}.row>*{flex:1}
-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #dde3ea;display:flex;z-index:6}
-nav button{flex:1;background:none;border-radius:0;padding:12px 2px 16px;font-size:14px;color:#5b6b82}
-nav button.on{color:#1d3557;border-top:3px solid #1d3557}
-.item{border-bottom:1px solid #eef1f5;padding:12px 0}.item:last-child{border-bottom:0}
-.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
-.pending{background:#fef3c7;color:#92400e}.booked{background:#dcfce7;color:#166534}.returned{background:#fee2e2;color:#991b1b}
-.approved{background:#dcfce7;color:#166534}.revoked{background:#e5e7eb;color:#374151}
-.muted{color:#64748b;font-size:13px}.amt{font-weight:800;float:right}
-#msg{position:fixed;left:14px;right:14px;bottom:84px;background:#16233a;color:#fff;padding:13px 16px;border-radius:12px;display:none;z-index:50}
-.receipt{background:#fff;width:min(92vw,360px);margin:auto;padding:20px 18px;font-family:ui-monospace,monospace;box-shadow:0 2px 10px rgba(0,0,0,.12)}
-.receipt h2{text-align:center;margin:4px 0}.receipt .c{text-align:center}
-.receipt .line{display:flex;justify-content:space-between;padding:3px 0}
-hr{border:0;border-top:1px dashed #94a3b8}
+:root{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:#182e2a;background:#f2f5f3;line-height:1.55;--line:#d8e2dd;--teal:#174f45}
+*{box-sizing:border-box}body{margin:0}main{width:min(100% - 2rem,64rem);margin:2rem auto 3rem}header{padding:1.8rem 2rem;border-radius:1rem;background:#113f37;color:#fff}header p{margin:.35rem 0 0;color:#dceee7}header .brand{margin:0;font-size:.9rem;letter-spacing:.16em}h1{margin:.25rem 0 0;font-size:clamp(2rem,5vw,3.1rem);line-height:1.2}h2{margin:0;font-size:1.3rem}section,footer{background:#fff;border:1px solid var(--line);border-radius:.9rem;margin-top:1rem;padding:1.15rem 1.35rem}.bar,.actions{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}.actions{justify-content:flex-start}.cards,.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin-top:.9rem}.cards>div{background:#f1f6f3;border-radius:.55rem;padding:.65rem .8rem}.cards>div.balance{background:#e4f2ed}.cards span,.muted,footer p{color:#3e5951}.cards strong{display:block;font-size:clamp(1rem,2.6vw,1.55rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.muted{font-size:.9rem;margin:.65rem 0}details{border-top:1px solid var(--line);padding-top:.55rem}summary{cursor:pointer;color:var(--teal)}details form{margin-top:.5rem}.fields{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:.8rem}label{font-size:.94rem;font-weight:600}input,select,button,.import{font:inherit;border:1px solid #9eafa7;border-radius:.45rem;padding:.45rem .65rem;color:inherit;background:white;min-height:42px}label>input:not([type=file]),label>select{display:block;width:100%;margin-top:.2rem}input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,.import:focus-within{outline:3px solid #168d75;outline-offset:2px}button,.import{cursor:pointer;font-weight:650}button{background:var(--teal);color:white;border-color:var(--teal)}button.secondary,.import{background:#fff;color:var(--teal)}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;margin-top:.65rem;text-align:left}th,td{padding:.55rem .45rem;border-bottom:1px solid var(--line);vertical-align:top}td small{display:block;color:#415951;overflow-wrap:anywhere}td.amount{font-variant-numeric:tabular-nums;white-space:nowrap}td button{font-size:.88rem;min-height:36px;margin:.1rem}footer p{margin:0 0 .6rem}#error{padding:.75rem;background:#fff0ec;color:#822f1c;border:1px solid #d07159;border-radius:.5rem}[hidden]{display:none!important}.sr-only,.import input{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:740px){.cards,.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){main{width:calc(100% - 1rem);margin-top:.5rem}section,footer,header{padding:.85rem}input,select{font-size:1rem;padding-inline:.35rem}td,th{padding:.4rem .27rem;font-size:.86rem}}
+@media print{body,:root{background:#fff}main{width:100%;margin:0}header{color:#000;background:none;padding:0}header p{color:#000}section{border:0;padding:.2rem 0}.cards>div{border:1px solid #888;background:#fff!important}.no-print,#month,#overview+label{display:none!important}tr{break-inside:avoid}.scroll{overflow:visible}}
+.cta{display:inline-block;border-radius:.45rem;background:var(--teal);color:white;padding:.55rem .85rem;text-decoration:none}.cta.secondary{background:white;color:var(--teal);border:1px solid #9eafa7}.staff-line{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;border-bottom:1px solid var(--line);padding:.65rem 0}.staff-line button{min-height:36px}.staff-line strong{overflow-wrap:anywhere}.staff-report-meta{margin-top:1rem}#staff-report ul{padding-left:1.4rem}
+.filter-fields{display:grid;grid-template-columns:minmax(10rem,2fr) minmax(8rem,1fr);gap:.75rem;margin-top:.75rem;max-width:36rem}.legacy-section{margin-top:.8rem;border:1px solid var(--line);border-radius:.75rem;background:#fff;padding:.7rem 1.2rem}.fields button{align-self:end}button:disabled{opacity:.56;cursor:not-allowed}.staff-report-meta+div label input:not([type=checkbox]){width:auto}.staff-report-meta+div input[type=checkbox]{min-height:0;vertical-align:middle}.staff-report-meta+div{align-items:end}
+@media(max-width:380px){.filter-fields{grid-template-columns:minmax(0,1fr)}#employee-login,#employee-signup{grid-template-columns:minmax(0,1fr)}}
+/* Leave the ledger amount and next action at the top of the visual hierarchy. */
+:root{--ink:#173632;--paper:#fff;--surface:#eff4f0;--accent:#c4eee1;background:var(--surface);color:var(--ink)}
+main{margin-top:clamp(.75rem,2.5vw,2.25rem)}header{border-radius:1.1rem;padding:clamp(1.15rem,4vw,2.2rem);background:linear-gradient(122deg,#103b34,#21564a);box-shadow:0 8px 20px #194d3520}
+header .brand{letter-spacing:.1em;color:#c4eee1;font-weight:700}header h1{font-size:clamp(1.9rem,4vw,2.75rem)}header p{max-width:42rem}
+section{padding:clamp(.9rem,2.5vw,1.55rem);box-shadow:0 2px 8px #103b340a}
+.eyebrow{margin:0;color:#49625c;font-size:.8rem;font-weight:750;letter-spacing:.09em}
+.cards{gap:.8rem}.cards>div{padding:.85rem 1rem;min-height:5rem;border:1px solid #d6e5dc;background:#f6f9f7}.cards>div.balance{background:#154a3f;color:#fff;border-color:#154a3f}.cards .balance span{color:#dbf5ea}.cards strong{margin-top:.18rem;letter-spacing:-.02em}
+.fields{column-gap:.9rem;row-gap:.9rem}
+input:not([type=checkbox]),select{min-height:44px}
+.row-actions{min-width:7rem}.row-actions button{min-height:40px}
+.pill{display:inline-flex;width:max-content;margin:.28rem 0;padding:.13rem .55rem;border-radius:1rem;font-size:.79rem;font-weight:750;white-space:nowrap;color:#35524b;background:#e6efeb}
+.pill.pending{color:#614b0d;background:#fff0bc}.pill.returned{color:#7d2b29;background:#ffdfdc}.pill.booked{color:#065543;background:#d6f4e6}
+.decision-actions{margin-top:.45rem}.decision-actions button{min-height:40px}.decision-actions details{border:0;padding:0}.decision-actions form{margin-top:.35rem;display:grid;gap:.3rem}.decision-actions input{min-width:10rem}
+.review-history,.empty-state{margin-top:1rem}.empty-state{border:1px dashed var(--line);padding:.8rem 1rem;border-radius:.6rem;color:#405f55;background:#f8fbf9}
+#entry-section .actions>button:first-child{padding-inline:1.2rem;min-height:46px}
+#review-summary{border-left:3px solid #73b29f;padding:.2rem .55rem}
+@media(max-width:520px){
+ main{width:calc(100% - 1.15rem)}.cards{gap:.5rem}.cards>div{min-height:4.3rem;padding:.6rem .65rem}.cards strong{font-size:1.16rem}.scroll table{min-width:31rem}.bar label{max-width:100%}.actions button,.cta{min-height:44px}.fields>label:nth-last-child(-n+3){grid-column:1/-1}.row-actions{min-width:7.5rem}
+}
+@media print{header{background:none;box-shadow:none}header .brand{color:#142b26}section{box-shadow:none}.cards>div.balance{color:#000;border-color:#888}.cards .balance span{color:#000}.scroll table{min-width:0}.pill{border:1px solid #888;background:none!important;color:#000!important}}
+/* Site identity, public entry, and staff desk share the same design system. */
+:root{--ink:#202e28;--teal:#194c40;--line:#d8e1d8;--surface:#f4f5ee;background:var(--surface);color:var(--ink)}
+body{margin:0;background:linear-gradient(#eaf0e6 0, var(--surface) 310px)}
+main{width:min(calc(100% - 2.25rem),69rem)}
+header{position:relative;overflow:hidden;border:1px solid #2b6254;background:linear-gradient(117deg,#12362e,#225648);box-shadow:0 8px 25px #143d2720}
+header::before{content:"";position:absolute;right:-54px;top:-235px;width:510px;height:510px;border-radius:50%;border:1px solid #bddeae2e;box-shadow:0 0 0 34px #d3edde17,0 0 0 70px #d3edde10;pointer-events:none}
+header>*{position:relative}header p.brand{display:flex;align-items:center;gap:.65rem;color:#e7f5eb;margin-bottom:.85rem}
+.brand-mark{display:inline-grid;place-items:center;width:2.2rem;height:2.2rem;border:1px solid #d5edd9a8;border-radius:.55rem;background:#e1f3e6;color:#214a3b;font-size:1.06rem;letter-spacing:0}
+.portal-hero{padding:clamp(1.55rem,5vw,3rem)}.portal-hero h1{font-size:clamp(2.15rem,5vw,3.25rem);letter-spacing:.01em}
+.portal-panels{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:1rem;margin-top:1rem}
+.portal-panels section{margin:0;padding:clamp(1rem,3vw,1.7rem);align-self:start}
+.portal-panels form{display:grid;grid-template-columns:minmax(0,1fr);gap:.85rem;margin-top:1rem}
+.portal-panels button{min-height:46px}
+.portal-panels #employee-signup button{background:#e6f2e7;color:#16483a;border-color:#9bb7a5}
+.portal-panels #employee-signup button:hover{background:#d2e9d9}
+.portal-panels p:not(.eyebrow):not([role=status]){max-width:32rem;margin:.48rem 0 .6rem}
+.portal-panels p[role=status]:empty{display:none}
+.portal-admin,.role-bar{margin-top:1rem;background:#edf2e8;border:1px solid #d5dfd3;border-radius:.8rem;padding:.85rem 1.1rem;display:flex;gap:.85rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.portal-admin p{margin:.2rem 0 0}.role-bar nav{display:flex;gap:.4rem .95rem;flex-wrap:wrap;margin-top:.22rem;font-size:.9rem}
+.role-bar nav a{color:#174f45;text-decoration-thickness:.08em;text-underline-offset:.16em}
+section{scroll-margin-top:1rem}th{background:#eff4ed;color:#29473b;font-size:.86rem}.scroll{border:1px solid #e2e8df;border-radius:.65rem}.scroll table{margin:0}tr:last-child td{border-bottom:0}td.amount{font-weight:700}
+body[data-role="owner"] #staff-admin{border-top:3px solid #658f79}
+@media(max-width:640px){main{width:calc(100% - 1.15rem);margin-top:.6rem}.portal-panels{grid-template-columns:minmax(0,1fr);gap:.65rem;margin-top:.65rem}.portal-admin,.role-bar{margin-top:.65rem;padding:.7rem .85rem}header::before{right:-335px}.brand-mark{width:1.95rem;height:1.95rem}.portal-panels button{width:100%}}
+@media print{body{background:#fff}header{border:0;background:none}header::before{display:none}.brand-mark{color:#173b2e;background:none;border:1px solid #888}.portal-admin,.role-bar{display:none}}
+#item-admin{border-top:3px solid #658f79}#item-add{justify-content:flex-start;align-items:end}.staff-print-period{display:none}
+@media print{
+ body.print-staff main>header,body.print-staff main>section:not(#staff-admin),body.print-staff main>details:not(#admin-tools-disclosure){display:none!important}
+ body.print-staff #staff-admin.no-print{display:block!important}
+ body.print-staff #staff-admin>*:not(#staff-report),body.print-staff .review-controls,body.print-staff .review-history,body.print-staff .not-booked{display:none!important}
+ body.print-staff .staff-print-period{display:block}
+}
+.job-title-edit{border:0;padding:0}.job-title-edit form{display:flex;align-items:end;gap:.45rem;margin:.35rem 0;flex-wrap:wrap}
+@media(max-width:520px){.job-title-edit input{max-width:12rem}}
+.android-links { margin-top: 1.5rem; padding: 1rem 0; font-size: .95rem; } #owner-login-settings { margin: 1rem 0; padding: 1rem; }
+#web-update-notice { position:fixed; right:1rem; left:1rem; bottom:1rem; z-index:50; padding:.7rem 1rem; border:1px solid #b7c1a7; border-radius:.8rem; background:#f7faef; color:#24331d; font-size:.9rem; box-shadow:0 4px 18px #24331d22; pointer-events:none; }
+#web-bottom-status { text-align:center; margin:0 0 1rem; font-size:.8rem; color:#5a6357; }
+.account-single { max-width:34rem; margin-inline:auto; }
+.account-single section { width:100%; }
+.login-links { display:flex; flex-wrap:wrap; gap:.75rem 1.25rem; margin-top:1rem; }
+
+#admin-tools-disclosure { margin:1rem 0; padding:.9rem 1rem; border:1px solid #d5dfd3; border-radius:.85rem; background:#fff; }
+#admin-tools-disclosure>summary { cursor:pointer; color:#174f45; font-weight:700; }
+#admin-tools-disclosure>summary span { margin-left:.4rem; color:#51635a; font-size:.85em; font-weight:400; }
+#admin-tools-disclosure>section { margin-top:.75rem; }
+@media print {
+ body.print-staff #admin-tools-disclosure.no-print { display:block!important; margin:0;padding:0;border:0 }
+ body.print-staff #admin-tools-disclosure>summary,body.print-staff #admin-tools-disclosure>#item-admin { display:none!important }
+}
+
+/* Administrator monthly ledger charts; CSS and SVG are local to the site. */
+.ledger-charts{margin:1rem 0;padding:.85rem 1rem;border:1px solid #d5dfd3;border-radius:.8rem;background:#f7faf6;scroll-margin-top:1rem}
+.ledger-charts>summary{cursor:pointer;color:#174f45;font-weight:700}
+.ledger-charts>summary span{margin-left:.4rem;color:#51635a;font-size:.87rem;font-weight:400}
+.ledger-charts .muted{margin:.5rem 0;font-size:.875rem}
+.chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:.75rem 0 0}
+.chart-pane{padding:.85rem;min-width:0;background:white;border:1px solid #dfe6dc;border-radius:.65rem}
+.chart-pane h3,.chart-pane h4{margin:0}
+.chart-pane h4{font-size:.875rem;color:#3d5348}
+.chart-period{margin:.8rem 0 0}
+.chart-bar-row{display:grid;grid-template-columns:minmax(2.5rem,1fr) minmax(1rem,1.3fr) auto;align-items:center;gap:.45rem;margin:.5rem 0;font-size:.875rem}
+.chart-period .chart-bar-row{grid-template-columns:2.2rem minmax(1rem,1fr) minmax(5rem,auto)}
+.chart-bar-row span{overflow-wrap:anywhere}
+.chart-bar-row strong{text-align:right;font-variant-numeric:tabular-nums}
+.chart-bar-row small{display:block;color:#475e53;font-size:.875rem;font-weight:400}
+.chart-track{display:block;background:#e7eeea;border-radius:.35rem;overflow:hidden}
+.chart-income{fill:#207852}.chart-expense{fill:#a25439}
+@media(max-width:710px){.chart-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:380px){.ledger-charts,.chart-pane{padding:.65rem}.chart-bar-row{gap:.3rem}}
+
+.workspace-bar{display:flex;align-items:center;justify-content:space-between;gap:.65rem;margin:.75rem 0}
+.workspace-bar nav{display:flex;gap:.85rem;flex-wrap:wrap}
+.workspace-bar nav a{color:#174f45;font-weight:650;text-underline-offset:.18em}
+#tools-open{min-height:44px;flex:none}
+#tools-menu:not([open]){display:none}
+#tools-menu{position:fixed;inset:0 auto 0 0;margin:0;width:min(21rem,88vw);max-width:none;height:100%;max-height:none;padding:1rem;border:0;border-right:1px solid #c7d8cb;background:#f8fbf7;color:#202e28;box-shadow:0 0 35px #122e2060;overflow:auto;box-sizing:border-box}
+#tools-menu::backdrop{background:#132c265c}
+.tools-top{display:flex;align-items:center;justify-content:space-between;gap:.65rem}
+.tools-top h2{margin:0}
+.tools-account{overflow-wrap:anywhere;padding:.7rem 0;border-bottom:1px solid #d5dfd3}
+#tools-menu nav{display:grid;gap:.26rem}
+#tools-menu nav a{display:flex;align-items:center;min-height:44px;padding:.45rem .65rem;border-radius:.45rem;color:#164b3b;font-weight:650;text-decoration:none}
+#tools-menu nav a:hover,#tools-menu nav a:focus-visible{background:#e4efe6;text-decoration:underline}
+.tools-signout{margin-top:1rem;padding-top:.8rem;border-top:1px solid #d5dfd3}
+#monthly-overview[hidden],#monthly-actions[hidden],#daily-filter[hidden],#daily-summary[hidden],#day-note[hidden],#admin-tools-disclosure[hidden]{display:none}
+#daily-summary{margin:.55rem 0}
+@media(max-width:410px){#daily-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#ledger-footer[hidden]{display:none}
+
+#web-refresh-progress[hidden]{display:none}
+#web-refresh-progress{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:49;display:flex;flex-direction:column;align-items:center;gap:.7rem;box-sizing:border-box;max-width:calc(100% - 2rem);min-width:10.5rem;white-space:nowrap;border:1px solid #b7cebf;border-radius:1rem;background:#fff;color:#194c40;padding:1.2rem 1.45rem;box-shadow:0 8px 32px #24331d38;pointer-events:none;text-align:center;font-size:1.3rem;font-weight:700}
+.web-refresh-spinner{width:1.65rem;height:1.65rem;display:inline-block;border:3px solid #b7cebf;border-top-color:#194c40;border-radius:50%;animation:web-refresh-spin .72s linear infinite}
+@keyframes web-refresh-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.web-refresh-spinner{animation:none}}
+
+html.mobile-refresh-enabled{overscroll-behavior-y:none}
+
+#daily-summary .balance small{display:block;margin-top:.25rem;color:inherit;font-size:.875rem;font-weight:400}
+
+#daily-print-link[hidden]{display:none}
+.daily-print-page{background:#fff}
+.daily-print-page main{width:min(100% - 2rem,52rem)}
+.daily-print-page h1{font-size:1.125rem;line-height:1.3;color:#142b26}
+.daily-print-controls{margin:0 0 1rem}
+.daily-print-table{min-width:0;width:100%;overflow-wrap:anywhere}
+.daily-print-table td.amount{white-space:nowrap;text-align:right}
+@media print{
+ .daily-print-page main{width:100%}
+ .daily-print-page .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .daily-print-page tr{break-inside:avoid}
+ .daily-print-page thead{display:table-header-group}
+ .daily-print-page .daily-print-controls{display:none!important}
+}
+
+.print-test-slip{box-sizing:border-box;width:47mm;max-width:100%;padding:2mm 3mm;border:1px solid #000;color:#000;background:#fff}
+.print-test-slip>*{display:block;line-height:1.35}
+.print-test-slip>span{font-size:10pt}
+.print-test-slip strong{font-size:12pt;margin-bottom:1mm;border-bottom:1px solid #000}
+
+#app-version-footer{margin:.15rem auto 1.25rem;padding:0 .8rem;text-align:center;color:#4d6257;font-size:.875rem}
+#app-version-footer p{margin:.3rem 0}
+#app-version-footer a{margin-left:.3rem;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+
+#app-version-footer{width:min(calc(100% - 1.4rem),35rem);box-sizing:border-box;margin:.85rem auto 1.15rem;padding:.7rem .85rem;border:1px solid #d5e1d8;border-radius:.7rem;background:#f7faf6;font-size:.95rem}
+#app-installed-version{font-size:1.05rem;color:#194c40;font-weight:700}
+#app-version-footer #web-bottom-status{font-size:.9rem;margin:.2rem 0 0}
+#app-version-footer .version-update{margin-top:.4rem}
+
+header.xingtu-hero{padding:clamp(1.2rem,3vw,2rem);border-color:#2a4c7a;background:linear-gradient(123deg,#0d1f3c,#173b69 72%,#204d7f);box-shadow:0 6px 22px #14284f20}
+header.xingtu-hero::before{right:-124px;top:-274px;box-shadow:0 0 0 32px #88bdff17,0 0 0 70px #b7d9ff12;border-color:#b7d9ff3d}
+header.xingtu-hero .brand{color:#e8f1ff;margin-bottom:.62rem}
+.xingtu-hero .xingtu-mark{background:#dceaff;color:#224678;border-color:#a4c6f2;border-radius:.7rem;font-size:1.25rem}
+header.xingtu-hero h1{font-size:clamp(1.85rem,5vw,2.85rem);line-height:1.14;color:#fff}
+header.xingtu-hero p:not(.brand){color:#e2edff;margin:.45rem 0 0}
+@media print{header.xingtu-hero{background:none;box-shadow:none;border:0}header.xingtu-hero h1,header.xingtu-hero p:not(.brand),header.xingtu-hero .brand{color:#142b26}}
+
+.donut-report{display:grid;gap:.85rem;margin-top:.65rem}
+.donut-ring{position:relative;width:min(100%,12.25rem);margin-inline:auto;aspect-ratio:1}
+.donut-ring>svg{width:100%;height:100%;display:block}
+.donut-center{position:absolute;inset:21%;display:grid;justify-items:center;align-content:center;text-align:center;gap:.17rem;font-size:.88rem;color:#415473}
+.donut-center strong{font-size:.88rem;color:#112747;overflow-wrap:anywhere;line-height:1.12}
+.donut-legend{list-style:none;padding:0;margin:0;display:grid;gap:.25rem}
+.donut-legend-row{display:grid;grid-template-columns:.75rem minmax(0,1fr) auto minmax(2.55rem,auto);align-items:center;gap:.42rem;padding:.4rem .2rem;font-size:.875rem;border-bottom:1px solid #e7edf4}
+.donut-legend-row>span{overflow-wrap:anywhere}
+.donut-legend-row strong,.donut-percent{text-align:right;font-variant-numeric:tabular-nums}
+.donut-percent{color:#425775}
+.donut-extra{padding-left:1.3rem;margin:.6rem 0 0;font-size:.875rem}
+
+.daily-print-page .report-signature{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:.85rem;width:min(100%,24rem);box-sizing:border-box;min-height:22mm;margin:1.45rem 0 0;padding:.6rem .8rem;border:1px solid #9eaeac;border-radius:.4rem;break-inside:avoid;page-break-inside:avoid;box-shadow:none}
+.report-signature h2{margin:0;font-size:1rem}
+.report-signature-blank{min-height:15mm;border-bottom:1px solid #687775}
+@media print{.daily-print-page .report-signature{border:1px solid #666}.report-signature-blank{border-color:#666}}
+
+/* Keep the entire day-record amount visible without horizontal scrolling. */
+#records td.amount,#records th:nth-child(4){text-align:right}
+@media screen and (max-width: 640px){
+ #records table,#records tbody{display:block;min-width:0;width:100%}
+ #records thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #records tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.35rem .65rem;padding:.7rem .65rem;border-bottom:1px solid var(--line)}
+ #records tbody tr:last-child{border-bottom:0}
+ #records td{min-width:0;padding:0;border:0;overflow-wrap:anywhere}
+ #records td:nth-child(1),#records td:nth-child(2){font-size:.875rem;color:#415951}
+ #records td:nth-child(2){text-align:right}
+ #records td:nth-child(3){min-width:0}
+ #records td.amount{white-space:nowrap;align-self:start}
+ #records .row-actions{grid-column:1/-1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .45rem;margin-top:.2rem}
+ #records .row-actions button{margin:0}
+}
+
+.general-ledger>form{margin:1rem 0}
+.general-ledger-records th:last-child,.general-ledger-records .amount{text-align:right}
+.general-ledger-records td{overflow-wrap:anywhere}
+@media screen and (max-width:640px){
+ .general-ledger-records table,.general-ledger-records tbody{display:block;min-width:0;width:100%}
+ .general-ledger-records thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .general-ledger-records tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.35rem .65rem;padding:.7rem .65rem;border-bottom:1px solid var(--line)}
+ .general-ledger-records tbody tr:last-child{border-bottom:0}
+ .general-ledger-records td{min-width:0;padding:0;border:0}
+ .general-ledger-records td:first-child{grid-row:1;grid-column:1/-1;font-size:.875rem}
+ .general-ledger-records td:nth-child(2){grid-column:1;grid-row:2}
+ .general-ledger-records td:nth-child(3){grid-column:1/-1;grid-row:3}
+ .general-ledger-records .amount{grid-column:2;grid-row:2;align-self:start}
+}
+
+.payroll-page{max-width:56rem}.payroll-nav{margin-top:1rem}
+.payroll-page label>textarea{display:block;width:100%;margin-top:.35rem;border:1px solid #9eafa7;border-radius:.45rem;padding:.55rem;font:inherit}
+.payroll-page h3{font-size:1rem;margin:.9rem 0 .4rem}
+.pay-slip{max-width:38rem}.pay-slip dl{margin:0}
+.pay-slip dl>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.55rem;padding:.44rem .15rem;border-bottom:1px solid #dce5de}
+.pay-slip dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.pay-net{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.45rem;background:#e9f1fe;color:#143052;padding:.8rem;border-radius:.55rem}
+.pay-net strong{font-size:1.3rem;overflow-wrap:anywhere}.pay-note{white-space:pre-wrap;overflow-wrap:anywhere}
+@media print{.payroll-page,.pay-slip{width:100%;max-width:100%;margin:0}.pay-net{color:#000;background:none;border:1px solid #555}.pay-slip dl>div{break-inside:avoid}}
+
+/* Star-branded quick navigation, shared by the two circled page headers. */
+.xingtu-quick-nav{
+ --quick-ink:#173858;--quick-line:#d9e5f0;--quick-fill:#eef5fd;--quick-active:#173b69;
+ display:grid;align-items:stretch;gap:.5rem;padding:.45rem;
+ border:1px solid var(--quick-line);border-radius:.85rem;background:#fbfdff;
+}
+.workspace-bar.xingtu-quick-nav{grid-template-columns:auto minmax(0,1fr);align-items:stretch;margin-block:.8rem .95rem}
+.workspace-bar.xingtu-quick-nav nav{
+ display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:stretch;gap:.5rem;min-width:0;
+}
+.xingtu-quick-nav a,.xingtu-quick-nav #tools-open{
+ display:flex;align-items:center;justify-content:center;min-height:44px;
+ padding:.4rem .75rem;border:1px solid #cadbee;border-radius:.55rem;
+ background:var(--quick-fill);color:var(--quick-ink);font-size:.94rem;font-weight:700;
+ line-height:1.35;text-align:center;text-decoration:none;overflow-wrap:anywhere;
+}
+.xingtu-quick-nav a:visited{color:var(--quick-ink)}
+.xingtu-quick-nav #tools-open{background:var(--quick-active);color:#fff;border-color:var(--quick-active);white-space:nowrap}
+.xingtu-quick-nav a:hover{background:#e0edfc;border-color:#b4cde8}
+.xingtu-quick-nav a[aria-current]{background:#dceafe;border-color:#a5c5e9;color:#123860}
+.xingtu-quick-nav :is(a,button):focus-visible{outline:3px solid #327ab8;outline-offset:2px}
+.payroll-nav.xingtu-quick-nav{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch;max-width:32rem;
+}
+@media screen and (max-width:440px){
+ .workspace-bar.xingtu-quick-nav,.payroll-nav.xingtu-quick-nav{gap:.35rem;padding:.35rem}
+ .workspace-bar.xingtu-quick-nav nav{gap:.35rem}
+ .xingtu-quick-nav a,.xingtu-quick-nav #tools-open{padding-inline:.4rem;font-size:.9rem}
+}
+@media screen and (max-width:290px){
+ .workspace-bar.xingtu-quick-nav,.payroll-nav.xingtu-quick-nav{grid-template-columns:1fr}
+}
+
+.workspace-bar.xingtu-quick-nav nav a{color:var(--quick-ink);font-weight:700}
+.workspace-bar.xingtu-quick-nav nav a[aria-current]{color:#123860}
+
+#records .record-date{white-space:nowrap}
+#records .record-by{display:inline-block;margin-inline-start:.5rem;padding:.12rem .38rem;border-radius:.35rem;background:#eef4f0;color:#24483a;font-size:.82rem;line-height:1.4;overflow-wrap:anywhere;max-width:100%;vertical-align:baseline}
+@media screen and (max-width:360px){#records .record-by{margin-inline-start:0;margin-block-start:.25rem}}
+
+/* Accounting workspace: less chrome, clearer ledger scopes and controls. */
+body[data-ledger-page]{background:#f5f7fa;color:#182639}
+body[data-ledger-page] main{margin-block-start:clamp(.55rem,2vw,1.15rem)}
+body[data-ledger-page] header.xingtu-hero{padding:.72rem .9rem;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.22rem .75rem;border-radius:.68rem;background:#17345c;box-shadow:none}
+body[data-ledger-page] header.xingtu-hero::before{display:none}
+body[data-ledger-page] header.xingtu-hero .brand{margin:0;grid-column:1;letter-spacing:.06em;font-size:.82rem}
+body[data-ledger-page] header.xingtu-hero .xingtu-mark{width:1.38rem;height:1.38rem;font-size:.8rem;border-radius:.36rem}
+body[data-ledger-page] header.xingtu-hero h1{grid-column:1;font-size:clamp(1.22rem,3.5vw,1.6rem);margin:0}
+body[data-ledger-page] header.xingtu-hero h1+p{display:none}
+body[data-ledger-page] header.xingtu-hero .account-group{margin:0;grid-column:2;grid-row:1/span 2;text-align:right;font-size:.78rem}
+body[data-ledger-page] section,body[data-ledger-page] .workspace-bar{background:#fff;border-color:#dce3eb;box-shadow:none}
+body[data-ledger-page] #records{border-color:#dce3eb}
+body[data-ledger-page] #records th{background:#edf2f8;color:#293a53}
+body[data-ledger-page] #records .amount{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+body[data-ledger-page] .entry-memo{grid-column:1/-1}
+body[data-ledger-page] #entry-form .actions{margin-top:.8rem}
+#ledger-scope:not([hidden]){display:flex;margin:.55rem 0 .8rem;flex-wrap:wrap;gap:.3rem;padding:.24rem;border:1px solid #d2dce8;border-radius:.55rem;background:#f3f6fa;width:max-content;max-width:100%}
+#ledger-scope a{display:flex;justify-content:center;align-items:center;flex:1 0 auto;padding:.43rem .62rem;min-height:44px;border-radius:.38rem;color:#23436a;text-decoration:none;font-size:.9rem;font-weight:700}
+#ledger-scope a[aria-current="page"]{background:#173c68;color:#fff}
+.ledger-last-sync{font-size:.82rem;color:#435976;margin:.38rem 0 .65rem;font-variant-numeric:tabular-nums}
+#tools-menu .tools-group{margin:0;padding:.52rem 0;border:0;border-bottom:1px solid #dce3eb;border-radius:0;background:transparent;display:grid;gap:.12rem}
+#tools-menu .tools-group h3{margin:0 0 .12rem;padding-inline:.58rem;color:#435976;font-size:.8rem;letter-spacing:.07em}
+#tools-menu .tools-group a{color:#23436a}
+#monthly-print-slot:not(:empty){margin:.35rem 0}
+.row-more summary{display:inline-grid;place-items:center;min-width:44px;min-height:44px;border:1px solid #d2dbe6;border-radius:.45rem;background:#f8fafc;color:#233852;font-weight:750;cursor:pointer;list-style:none}
+.row-more summary::-webkit-details-marker{display:none}
+.row-more[open]{display:grid;gap:.3rem;width:max-content;max-width:100%}
+.row-more button{font-size:.84rem;color:#8d2835}
+@media screen and (max-width:640px){
+ body[data-ledger-page] #entry-form .fields>label{grid-column:1/-1}
+ body[data-ledger-page] #records .row-actions:empty{display:none}
+}
+@media print{body[data-ledger-page] header.xingtu-hero{background:none}body[data-ledger-page] header.xingtu-hero h1{color:#172638}}
+
+.receipt-picker{margin:.8rem 0 0;padding:.65rem;border:1px solid #dce3eb;border-radius:.55rem;min-width:0}
+.receipt-picker legend{font-weight:700;padding:0 .24rem}
+.receipt-picker p,.receipt-dialog-bar+p{margin:.3rem 0 .55rem}
+.receipt-pick-buttons{display:flex;flex-wrap:wrap;gap:.6rem .85rem}
+.receipt-pick-buttons label{display:grid;gap:.22rem;min-width:0;flex:1 1 13rem;font-size:.87rem}
+.receipt-pick-buttons input{width:100%;min-width:0;max-width:100%;font-size:.82rem;box-sizing:border-box}
+.receipt-retry:not([hidden]){display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.55rem}
+#receipt-dialog{width:min(92vw,34rem);max-height:90vh;overflow:auto;border:1px solid #d2dbe6;border-radius:.7rem;color:#182639}
+#receipt-dialog::backdrop{background:#1524398a}
+.receipt-dialog-bar{display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+#receipt-image:not([hidden]){display:block;width:100%;max-height:68vh;object-fit:contain;border:1px solid #dce3eb;border-radius:.4rem}
+.receipt-row-button{display:block;margin-top:.35rem;padding:.28rem .5rem;min-height:44px}
+.receipt-pick-buttons label[hidden],#entry-receipt[hidden],#receipt-attach[hidden]{display:none}
+
+/* Quick scanning, consistent action blue, and one small receipt affordance. */
+body[data-ledger-page] #daily-summary{gap:.55rem;margin:.6rem 0 .45rem}
+body[data-ledger-page] #daily-summary>div{min-height:4.85rem;padding:.57rem .68rem;border-color:#dce5f0;background:#f7faff;color:#1c3556;border-radius:.58rem}
+body[data-ledger-page] #daily-summary>div.balance{background:#e9f1fb;border-color:#bfcfe6;color:#14355c}
+body[data-ledger-page] #daily-summary span,body[data-ledger-page] #daily-summary .balance small{font-size:.8rem;color:#405570}
+body[data-ledger-page] #daily-summary strong{margin:.14rem 0 0;color:#16375d;font-variant-numeric:tabular-nums;font-size:clamp(1.05rem,1.9vw,1.37rem);line-height:1.16;overflow-wrap:anywhere}
+body[data-ledger-page] #daily-summary .balance small{display:block;margin-top:.14rem}
+body[data-ledger-page] #ledger-report-section>.bar{justify-content:flex-start;gap:.38rem .7rem}
+body[data-ledger-page] #ledger-report-section>.bar>h2{margin-inline-end:auto}
+body[data-ledger-page] #daily-filter input{min-height:44px;font-variant-numeric:tabular-nums}
+body[data-ledger-page] #save,body[data-ledger-page] #receipt-attach button[type=submit]{min-height:44px;background:#1256a5;border-color:#1256a5;color:#fff}
+body[data-ledger-page] #save:hover:not(:disabled),body[data-ledger-page] #receipt-attach button[type=submit]:hover{background:#0d4287}
+body[data-ledger-page] #save:disabled{opacity:.52}
+body[data-ledger-page] #entry-receipt{padding:.22rem 0 .15rem;border:0;margin-top:.62rem}
+#entry-receipt-toggle{min-height:44px;color:#214d80;background:#eef5ff;border-color:#cbdcf0}
+#entry-receipt-panel{margin-top:.45rem;padding:.64rem;border:1px solid #dce5f0;border-radius:.55rem;background:#f9fbff}
+.entry-receipt-preview:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+#entry-receipt-thumb:not([hidden]){width:4rem;height:4rem;object-fit:cover;border-radius:.42rem;border:1px solid #d2dce8}
+#entry-receipt-selected{color:#355474;font-size:.82rem;font-weight:700}
+.receipt-preview-actions{display:flex;flex-wrap:wrap;gap:.3rem}
+.receipt-preview-actions button{min-height:44px;font-size:.82rem}
+#records .receipt-row-button{display:inline-flex;align-items:center;min-height:44px;margin:.18rem 0 0;padding:.05rem .42rem;background:transparent;border:1px solid transparent;color:#315b88;font-size:.78rem;border-radius:.38rem;white-space:nowrap}
+#records .receipt-row-button[data-receipt-state="stored"]{background:#eaf3ff;border-color:#cbdff4;color:#224c7b;font-weight:750}
+#records .receipt-row-button[data-receipt-state="absent"]{border-style:dashed;border-color:#d0dbe9}
+#records .receipt-row-button[hidden],#entry-receipt-panel[hidden],#entry-receipt-inputs[hidden]{display:none}
+@media screen and (max-width:640px){
+ body[data-ledger-page] #daily-summary strong{font-size:clamp(.98rem,4.35vw,1.2rem)}
+ body[data-ledger-page] #daily-summary>div{min-height:4.35rem}
+ body[data-ledger-page] #ledger-report-section>.bar>h2{flex-basis:100%}
+}
+
+/* App-only additions: print preview overlay, toast, paper buttons, receipt.
+   Everything above is the original site stylesheet verbatim. */
+#msg{position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:60;padding:.7rem 1rem;border:1px solid #b7c1a7;border-radius:.8rem;background:#f7faef;color:#24331d;font-size:.9rem;box-shadow:0 4px 18px #24331d22;display:none}
 #previewWrap{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:none;flex-direction:column;align-items:center;padding:16px}
 #previewScroll{overflow-y:auto;max-height:70vh;border-radius:8px}
 #previewScroll img{background:#fff;width:min(92vw,384px);height:auto;display:block}
-.hidden{display:none!important}
-</style></head><body>
-<header><h1 id="ledgerTitle">星拓會計系統</h1><div class="sub" id="userLine">尚未登入</div></header>
-<main>
-  <!-- 後端設定 -->
-  <section id="setupView" class="card hidden">
-    <h2>連接資料庫</h2>
-    <p class="muted">貼上 Apps Script 網頁應用程式網址（結尾 /exec）。只需設定一次。</p>
-    <label>後端網址</label><input id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec">
-    <button class="btn" onclick="saveApi()">儲存並開始</button>
-  </section>
+.paper-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0}
+.paper-actions button{min-height:52px;padding:.6rem 1.1rem;border-radius:.6rem;font-size:1.05rem;background:#fff;color:#182639;border:1px solid #cbd5e1}
+.paper-actions button[aria-pressed="true"]{background:#17345c;color:#fff;border-color:#17345c}
+.receipt{background:#fff;width:min(92vw,360px);margin:1rem auto;padding:20px 18px;box-shadow:0 2px 10px rgba(0,0,0,.12);color:#111}
+.receipt h2{text-align:center;margin:4px 0}
+.receipt .c{text-align:center}
+.receipt .line{display:flex;justify-content:space-between;padding:3px 0}
+.receipt hr{border:0;border-top:1px dashed #94a3b8}
+.login-links a{cursor:pointer}
+.account-group button{min-height:36px;margin-left:.5rem}
 
-  <!-- 登入/註冊 -->
-  <section id="authView" class="card hidden">
-    <h2 id="authTitle">登入</h2>
-    <div id="nameField" class="hidden"><label>姓名</label><input id="authName" autocomplete="name"></div>
-    <label>帳號</label><input id="authAccount" autocomplete="username" autocapitalize="none">
-    <label>密碼</label><input id="authPassword" type="password" autocomplete="current-password">
-    <button class="btn" id="authBtn" onclick="doAuth()">登入</button>
-    <button class="btn2" style="width:100%;margin-top:10px" onclick="toggleAuth()" id="authToggle">還沒有帳號？註冊</button>
-    <p class="muted">第一個註冊的帳號自動成為管理員；之後註冊需管理員核准。</p>
-  </section>
+#pullRefresh{position:fixed;top:.6rem;left:50%;transform:translateX(-50%);z-index:90;padding:.55rem 1rem;border:1px solid #b7cebf;border-radius:999px;background:#fff;color:#194c40;font-size:.92rem;font-weight:700;box-shadow:0 4px 18px #24331d22;display:none;white-space:nowrap}
+</style></head><body data-role="anonymous"><main>
+  <header id="hero" class="portal-hero xingtu-hero">
+    <p class="brand"><span class="brand-mark xingtu-mark" aria-hidden="true">✦</span>星拓會計系統</p>
+    <h1 id="heroTitle">帳號登入</h1>
+    <p id="heroSub">員工報帳、管理員審核，從同一個入口開始。</p>
+    <p class="account-group" id="accountGroup" hidden><span id="userLine"></span><button type="button" id="employee-logout">登出</button><span id="employee-logout-status" role="status"></span></p>
+  </header>
 
-  <!-- 報帳 -->
-  <section id="tab-report" class="hidden">
-    <div class="card"><h2>員工報帳</h2>
-      <label>類型</label>
-      <select id="rType">
-        <option value="income">收入</option><option value="expense">支出</option>
-        <option value="lend">借出</option><option value="returned">收回借款</option>
-        <option value="borrow">借入</option><option value="repay">償還借款</option>
-      </select>
-      <label>日期</label><input id="rDate" type="date">
-      <label>品項</label><input id="rItem" placeholder="例：文具、餐費、貨款">
-      <label>分類</label><input id="rCategory" placeholder="例：營運、進貨、其他">
-      <label>金額（NT$）</label><input id="rAmount" type="number" inputmode="numeric" min="1">
-      <label>備註</label><textarea id="rNote" rows="2"></textarea>
-      <button class="btn" onclick="submitReport()">送出申報</button>
+  <div class="account-single" id="authWrap">
+    <section id="loginSection">
+      <p class="eyebrow">已有帳號</p>
+      <h2>帳號登入</h2>
+      <form id="employee-login" class="fields" method="post" action="/api/account/login">
+        <label>帳號<input name="username" id="authAccount" required minlength="3" maxlength="32" autocomplete="username" autocapitalize="none"></label>
+        <label>密碼<input name="password" id="authPassword" type="password" required minlength="12" maxlength="128" autocomplete="current-password"></label>
+        <button id="authBtn" type="submit">登入</button>
+      </form>
+      <p id="employee-login-status" role="status"></p>
+      <nav class="login-links" aria-label="帳號選項">
+        <a id="forgotLink">忘記密碼</a>
+        <a id="authToggle">註冊帳號</a>
+      </nav>
+    </section>
+    <section id="signupSection" hidden>
+      <p class="eyebrow">新員工</p>
+      <h2>註冊帳號</h2>
+      <form id="employee-signup" class="fields" method="post" action="/api/account/signup">
+        <label id="nameField">姓名<input name="name" id="authName" required maxlength="30" autocomplete="name"></label>
+        <label>帳號<input name="username" id="signupAccount" required minlength="3" maxlength="32" autocomplete="username" autocapitalize="none"></label>
+        <label>密碼<input name="password" id="signupPassword" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+        <button id="signupBtn" type="submit">註冊</button>
+      </form>
+      <p id="employee-signup-status" role="status"></p>
+      <nav class="login-links" aria-label="帳號選項">
+        <a id="authToggleBack">已有帳號？登入</a>
+      </nav>
+    </section>
+  </div>
+  <footer class="no-print android-links" id="androidFooter"><a id="androidLink">Android 安裝檔・星拓</a></footer>
+
+  <div id="appWrap" hidden>
+    <div class="workspace-bar xingtu-quick-nav">
+      <button type="button" id="tools-open">工具</button>
+      <nav id="quickNav">
+        <a href="#entry-section" data-tab="report">報帳</a>
+        <a href="#records" data-tab="mine">我的申報</a>
+        <a href="#staff-admin" data-tab="review" id="reviewTabBtn">審核</a>
+        <a href="#daily-section" data-tab="daily">日報表</a>
+        <a href="#settings-section" data-tab="settings">設定</a>
+      </nav>
     </div>
-  </section>
 
-  <!-- 我的申報 -->
-  <section id="tab-mine" class="hidden"><div class="card"><h2>我的申報</h2><div id="myList"></div></div></section>
+    <section id="entry-section">
+      <div class="bar"><h2>員工報帳</h2></div>
+      <form id="entry-form">
+        <div class="fields">
+          <label>日期<input id="rDate" type="date" required></label>
+          <label>類型
+            <select id="rType">
+              <option value="income">收入</option><option value="expense">支出</option>
+              <option value="lend">借出</option><option value="returned">收回借款</option>
+              <option value="borrow">借入</option><option value="repay">償還借款</option>
+            </select></label>
+          <label>品項<input id="rItem" required placeholder="例：文具、餐費、貨款"></label>
+          <label>費用分類<input id="rCategory" placeholder="例：營運、進貨、其他"></label>
+          <label>金額<input id="rAmount" type="number" inputmode="numeric" min="1" required></label>
+          <label class="entry-memo">備註<input id="rNote"></label>
+        </div>
+        <div class="actions"><button type="submit" id="save">送出申報</button></div>
+      </form>
+      <p id="staff-status" role="status"></p>
+    </section>
 
-  <!-- 審核 -->
-  <section id="tab-review" class="hidden">
-    <div class="card"><h2>待審核申報</h2><div id="pendingList"></div></div>
-    <div class="card"><h2>員工核准</h2><div id="staffList"></div></div>
-  </section>
+    <section id="records">
+      <div class="bar"><h2>我的申報</h2></div>
+      <div id="myList"></div>
+    </section>
 
-  <!-- 日報表 -->
-  <section id="tab-daily" class="hidden">
-    <div class="card"><h2>日報表・熱感紙預覽</h2>
-      <label>日期</label><input id="dDate" type="date" onchange="loadDaily()">
-      <p class="muted">57 mm 連續紙。確認內容後點下方列印。</p>
-    </div>
-    <div class="receipt" id="receiptBox">載入中…</div>
-    <button class="btn btnTeal" onclick="printDaily()">🖨 列印日報表</button>
-    <p class="muted" id="printerLine" style="text-align:center">印表機：未連接（點右下角按鈕連接）</p>
-  </section>
+    <section id="pending-section" hidden>
+      <div class="bar"><h2>待審核申報</h2></div>
+      <div id="pendingList"></div>
+    </section>
 
-  <!-- 設定 -->
-  <section id="tab-settings" class="hidden">
-    <div class="card"><h2>設定</h2>
-      <div id="adminSettings" class="hidden">
-        <label>帳本名稱</label><input id="sLedger">
-        <label>期初現金（NT$）</label><input id="sOpening" type="number" inputmode="numeric">
-        <button class="btn" onclick="saveLedger()">儲存帳本設定</button>
+    <section id="staff-admin" hidden>
+      <div class="bar"><h2>員工管理</h2></div>
+      <div class="filter-fields">
+        <label>搜尋員工<input id="staff-search" type="search" placeholder="姓名或帳號"></label>
+        <label>狀態
+          <select id="staff-filter">
+            <option value="all">全部</option>
+            <option value="pending">待核准</option>
+            <option value="approved">已開通</option>
+            <option value="revoked">已停用</option>
+          </select></label>
       </div>
-      <label>舊密碼</label><input id="sOldPw" type="password">
-      <label>新密碼</label><input id="sNewPw" type="password">
-      <button class="btn2" style="width:100%;margin-top:12px" onclick="changePw()">更改密碼</button>
-      <label>後端網址</label><input id="sApi">
-      <button class="btn2" style="width:100%;margin-top:12px" onclick="saveApiFromSettings()">更新後端網址</button>
-      <button class="btnRed" style="width:100%;margin-top:12px" onclick="logout()">登出</button>
-    </div>
-  </section>
-</main>
+      <p class="muted" id="staff-count"></p>
+      <div id="staff-list"></div>
+      <div id="staff-report" hidden></div>
+    </section>
 
-<nav id="tabbar" class="hidden">
-  <button data-tab="report" onclick="showTab('report')">報帳</button>
-  <button data-tab="mine" onclick="showTab('mine')">我的申報</button>
-  <button data-tab="review" id="reviewTabBtn" onclick="showTab('review')">審核</button>
-  <button data-tab="daily" onclick="showTab('daily')">日報表</button>
-  <button data-tab="settings" onclick="showTab('settings')">設定</button>
-</nav>
+    <section id="daily-section" class="daily-print-page">
+      <h1>日報表・熱感紙預覽</h1>
+      <div class="paper-actions daily-print-controls">
+        <button type="button" onclick="goSection('records')">返回日報表</button>
+        <button type="button" id="paper57" aria-pressed="true" onclick="setPaper('57')">57 mm 連續紙</button>
+        <button type="button" id="paper5725" aria-pressed="false" onclick="setPaper('5725')">57 × 25 mm</button>
+        <button type="button" id="printPdfBtn" onclick="printDaily()">列印或儲存 PDF</button>
+      </div>
+      <p>整卷熱感紙選「57 mm 連續紙」。只有每張高 25 mm 的貼紙才選「57 × 25 mm」。列印時請選相同紙寬、100% 比例。</p>
+      <div class="filter-fields">
+        <label>日期<input id="dDate" type="date" onchange="loadDaily()"></label>
+      </div>
+      <div class="receipt" id="receiptBox">載入中…</div>
+      <p class="muted" id="printerLine" style="text-align:center">印表機：未連接（點右下角按鈕連接）</p>
+    </section>
+
+    <section id="settings-section">
+      <div class="bar"><h2>設定</h2></div>
+      <div id="adminSettings" hidden>
+        <div class="fields">
+          <label>帳本名稱<input id="sLedger"></label>
+          <label>期初現金（NT$）<input id="sOpening" type="number" inputmode="numeric"></label>
+        </div>
+        <div class="actions"><button type="button" onclick="saveLedger()">儲存帳本設定</button></div>
+      </div>
+      <div class="fields">
+        <label>舊密碼<input id="sOldPw" type="password"></label>
+        <label>新密碼<input id="sNewPw" type="password"></label>
+      </div>
+      <div class="actions"><button type="button" class="secondary" onclick="changePw()">更改密碼</button></div>
+      <div class="fields">
+        <label>後端網址<input id="sApi"></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="secondary" onclick="saveApiFromSettings()">更新後端網址</button>
+        <button type="button" class="secondary" onclick="logout()">登出</button>
+      </div>
+      <p class="muted">介面版本：<span id="uiVersion"></span></p>
+      <div class="actions"><button type="button" id="checkUpdateBtn" onclick="checkUpdate(true)">檢查更新</button></div>
+      <p class="muted" id="updateStatus" role="status"></p>
+    </section>
+  </div>
+</main>
 
 <div id="previewWrap">
   <div style="color:#fff;font-size:18px;font-weight:700;margin:8px 0 12px">列印預覽</div>
   <div id="previewScroll"><img id="previewImg" alt="列印預覽"></div>
-  <div class="row" style="margin-top:16px;width:min(92vw,384px)">
-    <button class="btn2" onclick="closePreview()">取消</button>
-    <button class="btnTeal" onclick="confirmPrint()">確認列印</button>
+  <div class="actions" style="margin-top:16px;width:min(92vw,384px);justify-content:space-between">
+    <button type="button" class="secondary" onclick="closePreview()">取消</button>
+    <button type="button" onclick="confirmPrint()">確認列印</button>
   </div>
 </div>
+<div id="pullRefresh" role="status"></div>
 <div id="msg"></div>
 
 <script>
 'use strict';
+var DEFAULT_API='https://script.google.com/macros/s/AKfycbx0tu_1gxi7ZYfD2GBQEohiP3FZIwsVMHJZtyJLB_N-cblSZCuuZS8uSqGH8AB3izZo/exec';
 var TYPE={income:'收入',expense:'支出',lend:'借出',returned:'收回借款',borrow:'借入',repay:'償還借款'};
-var STATUS={pending:'待審',booked:'已入帳',returned:'退回',approved:'已開通',revoked:'已停用'};
-var state={api:localStorage.getItem('apiUrl')||'https://script.google.com/macros/s/AKfycbx0tu_1gxi7ZYfD2GBQEohiP3FZIwsVMHJZtyJLB_N-cblSZCuuZS8uSqGH8AB3izZo/exec',token:localStorage.getItem('token')||'',
-  user:JSON.parse(localStorage.getItem('user')||'null'),daily:null,registering:false,canvas:null};
-
+var STATUS={pending:'待審',booked:'已入帳',returned:'退回'};
+var STAFF_LABELS={pending:'待核准',approved:'已開通',revoked:'已停用'};
+var JOBS=['員工','正職','工讀生','業務','合夥人','店長','會計','行政'];
+var state={api:localStorage.getItem('apiUrl')||DEFAULT_API,token:localStorage.getItem('token')||'',
+  user:JSON.parse(localStorage.getItem('user')||'null'),daily:null,registering:false,canvas:null,paper:'57',
+  roster:[],allReports:[],reportMember:null,reportMonth:'',reportAll:false};
 function $(id){return document.getElementById(id)}
 function msg(t){var m=$('msg');m.textContent=t;m.style.display='block';setTimeout(function(){m.style.display='none'},3600)}
+function staffStatus(t){var el=$('staff-status');if(el)el.textContent=t}
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function money(n){return 'NT$'+Number(n||0).toLocaleString('en-US')}
+function money(n){return 'NT$'+Number(n||0).toLocaleString('zh-TW')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-
 async function api(action,data){
-  if(!state.api) throw new Error('尚未設定後端網址');
   var body=Object.assign({action:action,token:state.token},data||{});
-  var res=await fetch(state.api,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},
-    body:JSON.stringify(body)});
+  var res=await fetch(state.api,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
   var json=await res.json();
-  if(!json.ok) throw new Error(json.error||'操作失敗');
+  if(!json.ok) throw new Error(json.error||'請稍後再試。');
   return json;
 }
-
-function saveApi(){
-  var u=$('apiUrl').value.trim();
+function saveApiFromSettings(){
+  var u=$('sApi').value.trim();
   if(!/^https:\/\/script\.google\.com\//.test(u)){msg('網址格式不對，需為 Apps Script /exec 網址');return}
-  state.api=u;localStorage.setItem('apiUrl',u);init();
+  state.api=u;localStorage.setItem('apiUrl',u);msg('後端網址已更新');init();
 }
-function saveApiFromSettings(){$('apiUrl').value=$('sApi').value;saveApi()}
-
 function toggleAuth(){
   state.registering=!state.registering;
-  $('authTitle').textContent=state.registering?'註冊':'登入';
-  $('authBtn').textContent=state.registering?'註冊':'登入';
-  $('authToggle').textContent=state.registering?'已有帳號？登入':'還沒有帳號？註冊';
-  $('nameField').classList.toggle('hidden',!state.registering);
+  $('loginSection').hidden=state.registering;
+  $('signupSection').hidden=!state.registering;
+  $('heroTitle').textContent=state.registering?'註冊帳號':'帳號登入';
+  $('employee-login-status').textContent='';
+  $('employee-signup-status').textContent='';
 }
-async function doAuth(){
+$('authToggle').addEventListener('click',toggleAuth);
+$('authToggleBack').addEventListener('click',toggleAuth);
+$('forgotLink').addEventListener('click',function(){msg('請聯絡管理員重設密碼')});
+$('androidLink').addEventListener('click',function(){msg('這就是星拓 Android 版')});
+$('employee-logout').addEventListener('click',function(){logout()});
+$('employee-login').addEventListener('submit',function(e){e.preventDefault();doAuth(false)});
+$('employee-signup').addEventListener('submit',function(e){e.preventDefault();doAuth(true)});
+$('entry-form').addEventListener('submit',function(e){e.preventDefault();submitReport()});
+async function doAuth(registering){
+  var btn=registering?$('signupBtn'):$('authBtn');btn.disabled=true;
+  var statusEl=registering?$('employee-signup-status'):$('employee-login-status');
   try{
-    var payload={account:$('authAccount').value.trim(),password:$('authPassword').value,
-      name:$('authName').value.trim()};
-    var r=await api(state.registering?'register':'login',payload);
-    if(r.message) msg(r.message);
+    var payload=registering
+      ?{account:$('signupAccount').value.trim(),password:$('signupPassword').value,name:$('authName').value.trim()}
+      :{account:$('authAccount').value.trim(),password:$('authPassword').value};
+    var r=await api(registering?'register':'login',payload);
     if(r.token){state.token=r.token;state.user=r.user;
       localStorage.setItem('token',r.token);localStorage.setItem('user',JSON.stringify(r.user));
-      if(r.ledgerName)$('ledgerTitle').textContent=r.ledgerName;
       enterApp();
-    }else if(state.registering){state.registering=false;toggleAuthBack()}
-  }catch(e){msg(e.message)}
+    }else{
+      var m=r.message||'註冊完成，請等管理員核准開通';
+      if(registering)toggleAuth();
+      $('employee-login-status').textContent=m;
+    }
+  }catch(e){statusEl.textContent=e.message}
+  finally{btn.disabled=false}
 }
-function toggleAuthBack(){state.registering=true;toggleAuth()}
-function logout(){state.token='';state.user=null;localStorage.removeItem('token');localStorage.removeItem('user');init()}
-
+function logout(){state.token='';state.user=null;localStorage.removeItem('token');localStorage.removeItem('user');if(state.registering)toggleAuth();$('authPassword').value='';$('employee-login-status').textContent='';init()}
 function enterApp(){
-  $('setupView').classList.add('hidden');$('authView').classList.add('hidden');
-  $('tabbar').classList.remove('hidden');
+  var admin=state.user.role==='admin';
+  document.body.dataset.role=admin?'owner':'staff';
+  document.body.setAttribute('data-ledger-page','');
+  $('authWrap').hidden=true;
+  $('androidFooter').hidden=true;
+  $('appWrap').hidden=false;
+  $('heroSub').hidden=true;
+  $('heroTitle').textContent='星拓會計系統';
+  $('accountGroup').hidden=false;
   $('userLine').textContent=state.user.name+'（'+(state.user.title||'')+'）';
-  $('reviewTabBtn').style.display=state.user.role==='admin'?'':'none';
-  $('adminSettings').classList.toggle('hidden',state.user.role!=='admin');
+  $('reviewTabBtn').style.display=admin?'':'none';
+  $('pending-section').hidden=!admin;
+  $('staff-admin').hidden=!admin;
+  $('adminSettings').hidden=!admin;
   $('sApi').value=state.api;
-  showTab('report');
+  loadMine();loadDaily();
+  if(admin)loadReview();
+}
+function goSection(id){
+  var el=$(id);if(el&&el.scrollIntoView)el.scrollIntoView();
+  document.querySelectorAll('#quickNav a').forEach(function(a){
+    if(a.getAttribute('href')==='#'+id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
 function showTab(name){
-  ['report','mine','review','daily','settings'].forEach(function(t){
-    $('tab-'+t).classList.toggle('hidden',t!==name)});
-  document.querySelectorAll('nav button').forEach(function(b){
-    b.classList.toggle('on',b.dataset.tab===name)});
+  var map={report:'entry-section',mine:'records',review:'staff-admin',daily:'daily-section',settings:'settings-section'};
+  goSection(map[name]||'entry-section');
   if(name==='mine')loadMine();
   if(name==='review')loadReview();
   if(name==='daily')loadDaily();
 }
-
+document.querySelectorAll('#quickNav a').forEach(function(a){
+  a.addEventListener('click',function(e){e.preventDefault();showTab(a.dataset.tab)});
+});
+$('tools-open').addEventListener('click',function(){goSection('settings-section')});
 async function submitReport(){
+  var btn=$('save');btn.disabled=true;
   try{
     await api('submitReport',{data:{type:$('rType').value,date:$('rDate').value,
       item:$('rItem').value.trim(),category:$('rCategory').value.trim()||'其他',
       amount:Number($('rAmount').value),note:$('rNote').value.trim()}});
-    msg('申報已送出，等待審核');
+    staffStatus('申報已送出，等待審核。');msg('申報已送出，等待審核');
     $('rItem').value='';$('rAmount').value='';$('rNote').value='';
-    showTab('mine');
-  }catch(e){msg(e.message)}
+    loadMine();if(state.user.role==='admin')loadReview();
+    goSection('records');
+  }catch(e){staffStatus(e.message);msg(e.message)}
+  finally{btn.disabled=false}
 }
-function reportHtml(r,actions){
-  return '<div class="item"><span class="amt">'+money(r.amount)+'</span>'
-    +'<b>'+esc(TYPE[r.type]||r.type)+'・'+esc(r.item)+'</b> '
-    +'<span class="tag '+r.status+'">'+(STATUS[r.status]||r.status)+'</span>'
-    +'<div class="muted">'+esc(r.date)+'｜'+esc(r.staffName)+'｜'+esc(r.category)
-    +(r.note?'｜'+esc(r.note):'')+'</div>'
-    +(r.returnReason?'<div class="muted" style="color:#991b1b">退回原因：'+esc(r.returnReason)+'</div>':'')
-    +(actions||'')+'</div>';
+function decisionActions(r){
+  if(r.status!=='pending')return '';
+  return '<div class="actions decision-actions">'
+    +'<button type="button" onclick="review(\''+r.id+'\',\'booked\',\''+esc(r.category||r.item)+'\')">確認入帳</button>'
+    +'<details><summary>退回</summary><form onsubmit="return submitReturn(event,\''+r.id+'\')">'
+    +'<label>退回原因<input required maxlength="200"></label>'
+    +'<button type="submit">送出退回</button></form></details></div>';
+}
+function reportTable(reports,actionsFn){
+  if(!reports.length)return '<div class="empty-state">沒有申報紀錄</div>';
+  var html='<div class="scroll"><table><thead><tr>'
+    +'<th scope="col">日期</th><th scope="col">類型</th><th scope="col">費用分類</th>'
+    +'<th scope="col">金額</th><th scope="col">備註</th><th scope="col">狀態／審核</th>'
+    +'</tr></thead><tbody>';
+  reports.forEach(function(r){
+    html+='<tr'+(r.status!=='booked'?' class="not-booked"':'')+'>'
+      +'<td class="record-date">'+esc(r.date)+'</td>'
+      +'<td>'+esc(TYPE[r.type]||r.type)+'</td>'
+      +'<td>'+esc(r.item)+'<small>'+esc(r.category)+'｜'+esc(r.staffName)+'</small></td>'
+      +'<td class="amount">'+money(r.amount)+'</td>'
+      +'<td>'+esc(r.note||'—')+'</td>'
+      +'<td><span class="pill '+r.status+'">'+(STATUS[r.status]||r.status)+'</span>'
+      +(r.returnReason?'<small>'+esc(r.returnReason)+'</small>':'')
+      +(actionsFn?actionsFn(r):'')+'</td></tr>';
+  });
+  return html+'</tbody></table></div>';
 }
 async function loadMine(){
   try{var r=await api('myReports');
-    $('myList').innerHTML=r.reports.length?r.reports.map(function(x){
-      return reportHtml(x,x.status!=='booked'
-        ?'<button class="btn2" style="margin-top:8px" onclick="delReport(\''+x.id+'\')">刪除</button>':'')
-    }).join(''):'<p class="muted">還沒有申報</p>';
+    $('myList').innerHTML=reportTable(r.reports,function(x){
+      return x.status!=='booked'?'<div class="row-actions"><button type="button" class="secondary" onclick="delReport(\''+x.id+'\')">刪除</button></div>':''});
   }catch(e){msg(e.message)}
 }
 async function delReport(id){
@@ -235,33 +669,167 @@ async function delReport(id){
 async function loadReview(){
   try{
     var r=await api('pendingReports');
-    $('pendingList').innerHTML=r.reports.length?r.reports.map(function(x){
-      return reportHtml(x,'<div class="row" style="margin-top:8px">'
-        +'<button class="btnTeal" onclick="review(\''+x.id+'\',\'booked\')">確認入帳</button>'
-        +'<button class="btnRed" onclick="review(\''+x.id+'\',\'returned\')">退回</button></div>')
-    }).join(''):'<p class="muted">沒有待審核申報</p>';
+    $('pendingList').innerHTML=r.reports.length
+      ?reportTable(r.reports,function(x){return decisionActions(x)})
+      :'<div class="empty-state">沒有待審核申報</div>';
     var s=await api('staffList');
-    $('staffList').innerHTML=s.staff.map(function(u){
-      var act='';
-      if(u.status==='pending')act='<button class="btnTeal" style="margin-top:8px" onclick="staffAct(\'approveStaff\',\''+u.id+'\')">核准開通</button>';
-      else if(u.status==='approved'&&u.id!==state.user.id)act='<button class="btn2" style="margin-top:8px" onclick="staffAct(\'revokeStaff\',\''+u.id+'\')">停用</button>';
-      else if(u.status==='revoked')act='<button class="btnTeal" style="margin-top:8px" onclick="staffAct(\'approveStaff\',\''+u.id+'\')">重新開通</button>';
-      return '<div class="item"><b>'+esc(u.name)+'</b> <span class="tag '+(u.status==='pending'?'pending':u.status)+'">'
-        +(u.status==='pending'?'待核准':STATUS[u.status])+'</span>'
-        +'<div class="muted">'+esc(u.account)+'｜'+esc(u.title)+'｜'+(u.role==='admin'?'管理員':'員工')+'</div>'+act+'</div>';
-    }).join('');
+    state.roster=s.staff;
+    renderRoster();
+    if(state.reportMember)renderStaffReport();
   }catch(e){msg(e.message)}
 }
-async function review(id,decision){
-  var reason='';
-  if(decision==='returned'){reason=prompt('退回原因');if(!reason)return}
-  try{await api('reviewReport',{id:id,decision:decision,reason:reason});
-    msg(decision==='booked'?'已入帳':'已退回');loadReview()}catch(e){msg(e.message)}
+function renderRoster(){
+  var q=($('staff-search').value||'').trim().toLocaleLowerCase();
+  var filter=$('staff-filter').value;
+  var visible=state.roster.filter(function(m){
+    return (filter==='all'||m.status===filter)
+      &&[m.name,m.account].some(function(x){return x&&x.toLocaleLowerCase().includes(q)})});
+  $('staff-count').textContent='顯示 '+visible.length+' 人｜待核准 '
+    +state.roster.filter(function(m){return m.status==='pending'}).length+' 人';
+  if(!visible.length){
+    $('staff-list').innerHTML='<p>'+(state.roster.length?'沒有符合這個篩選的員工。':'目前沒有員工申請。')+'</p>';
+    return;
+  }
+  $('staff-list').innerHTML=visible.map(function(m,i){
+    var assigned=!!(m.title&&m.title!=='未指派');
+    var next=m.status==='approved'?'revoked':'approved';
+    var actionLabel=next==='approved'?'核准':'停用';
+    var disabled=(next==='approved'&&!assigned)?' disabled':'';
+    var html='<div class="staff-line"><strong>'+esc(m.name)+'</strong>'
+      +'<span>'+esc(m.account)+'</span>'
+      +'<span>'+(STAFF_LABELS[m.status]||'未知')+'</span>'
+      +'<span>身分：未填身分資料</span>'
+      +'<details class="job-title-edit"><summary>職稱：'+(assigned?esc(m.title):'未指派')+'</summary>'
+      +'<form onsubmit="return saveTitle(event,\''+m.id+'\')">'
+      +'<label>職稱<input required maxlength="40" list="jobs-'+i+'" value="'+(assigned?esc(m.title):'')+'">'
+      +'<datalist id="jobs-'+i+'">'+JOBS.map(function(j){return '<option value="'+j+'">'}).join('')+'</datalist></label>'
+      +'<button type="submit">儲存職稱</button></form></details>';
+    if(next==='approved'&&!assigned)html+='<span>請先指派職稱</span>';
+    if(m.id!==state.user.id)
+      html+='<button type="button"'+disabled+' onclick="staffAct(\''+m.id+'\',\''+next+'\',\''+esc(m.name)+'\')">'+actionLabel+'</button>';
+    if(m.status!=='pending')
+      html+='<button type="button" class="secondary" onclick="showStaffReport(\''+m.id+'\')">查看申報</button>';
+    return html+'</div>';
+  }).join('');
 }
-async function staffAct(action,id){
-  try{await api(action,{id:id});msg('已更新');loadReview()}catch(e){msg(e.message)}
+$('staff-search').addEventListener('input',renderRoster);
+$('staff-filter').addEventListener('change',renderRoster);
+function saveTitle(e,id){
+  e.preventDefault();
+  var input=e.target.querySelector('input');
+  if(!input.value.trim())return false;
+  api('setTitle',{id:id,title:input.value.trim()})
+    .then(function(){staffStatus('已儲存職稱。管理員權限未變更。');loadReview()})
+    .catch(function(err){staffStatus(err.message)});
+  return false;
 }
-
+async function staffAct(id,next,name){
+  if(!confirm((next==='approved'?'核准':'停用')+'「'+name+'」的員工權限？'))return;
+  try{
+    await api(next==='approved'?'approveStaff':'revokeStaff',{id:id});
+    staffStatus('已變更權限。');loadReview();
+  }catch(e){staffStatus(e.message)}
+}
+async function showStaffReport(id){
+  state.reportMember=state.roster.filter(function(m){return m.id===id})[0]||null;
+  state.reportMonth=today().slice(0,7);state.reportAll=false;
+  try{
+    var r=await api('allReports');
+    state.allReports=r.reports;
+    renderStaffReport();
+    goSection('staff-admin');
+  }catch(e){staffStatus(e.message)}
+}
+function renderStaffReport(){
+  var m=state.reportMember,box=$('staff-report');
+  if(!m){box.hidden=true;box.innerHTML='';return}
+  var rows=state.allReports.filter(function(r){
+    return r.staffId===m.id&&(state.reportAll||r.date.startsWith(state.reportMonth))})
+    .sort(function(a,b){return b.date.localeCompare(a.date)});
+  var sum=function(k){return rows.filter(function(x){return x.type===k&&x.status==='booked'})
+    .reduce(function(n,x){return n+Number(x.amount||0)},0)};
+  var loans=sum('returned')+sum('borrow')-sum('lend')-sum('repay');
+  var summary=rows.length
+    ?rows.length+' 筆（待審 '+rows.filter(function(x){return x.status==='pending'}).length
+      +'）｜已入帳收入 '+money(sum('income'))+'｜已入帳支出 '+money(sum('expense'))
+      +'｜已入帳借還淨流入 '+money(loans)
+    :'這個範圍沒有申報。';
+  var reviewed=state.allReports.filter(function(r){
+    return r.staffId===m.id&&r.status!=='pending'});
+  var history=reviewed.length
+    ?'<ul>'+reviewed.map(function(r){
+        return '<li>'+esc(r.updatedAt||r.date)+'｜'+esc(r.category||r.item)+'｜'+STATUS[r.status]
+          +(r.returnReason?'：'+esc(r.returnReason):'')+'</li>'}).join('')+'</ul>'
+    :'<p>目前沒有審核紀錄。</p>';
+  box.innerHTML='<h3 class="staff-report-meta">'+esc(m.name)+'的申報明細</h3>'
+    +'<div class="actions review-controls">'
+    +'<label>申報月份<input type="month" id="reportMonth" value="'+state.reportMonth+'"'
+    +(state.reportAll?' disabled':'')+' onchange="state.reportMonth=this.value;renderStaffReport()"></label>'
+    +'<label>看全部月份 <input type="checkbox" id="reportAll"'+(state.reportAll?' checked':'')
+    +' onchange="state.reportAll=this.checked;renderStaffReport()"></label>'
+    +'<button type="button" onclick="closeStaffReport()">收起明細</button>'
+    +'<button type="button" onclick="downloadCsv()">下載已入帳明細</button>'
+    +'<button type="button" id="printMonthBtn"'+(state.reportAll?' disabled':'')
+    +' onclick="printMonthly()">列印已入帳月報</button></div>'
+    +'<p class="staff-print-period">期間：'+state.reportMonth+'｜僅列已入帳</p>'
+    +'<p role="status">'+esc(summary)+'</p>'
+    +(rows.length?reportTable(rows,function(x){return decisionActions(x)}):'')
+    +'<details class="review-history"><summary>最近審核紀錄</summary>'+history+'</details>';
+  box.hidden=false;
+}
+function closeStaffReport(){state.reportMember=null;renderStaffReport()}
+function approvedRows(){
+  return state.allReports.filter(function(r){
+    return state.reportMember&&r.staffId===state.reportMember.id
+      &&(state.reportAll||r.date.startsWith(state.reportMonth))&&r.status==='booked'})
+    .sort(function(a,b){return b.date.localeCompare(a.date)});
+}
+function downloadCsv(){
+  var cell=function(x){var s=String(x==null?'':x);
+    return '"'+(/^[\s\uFEFF]*[=+\-@]/.test(s)&&typeof x!=='number'?"'":"")+s.replaceAll('"','""')+'"'};
+  var rows=[['日期','類型','品項','費用分類','金額','備註']].concat(
+    approvedRows().map(function(r){return [r.date,TYPE[r.type],r.item,r.category,r.amount,r.note]}));
+  var u=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(function(r){return r.map(cell).join(',')}).join('\r\n')],
+    {type:'text/csv;charset=utf-8'}));
+  var a=document.createElement('a');a.href=u;
+  a.download='已入帳明細-'+(state.reportAll?'全部':state.reportMonth)+'.csv';
+  a.click();setTimeout(function(){URL.revokeObjectURL(u)},1000);
+}
+function printMonthly(){
+  var rows=approvedRows();
+  var lines=[state.reportMonth+' 已入帳月報','星拓會計系統','----------------'];
+  rows.forEach(function(r){
+    lines.push(r.date+' '+(TYPE[r.type]||r.type)+' '+r.item+'  '+money(r.amount));
+  });
+  if(!rows.length)lines.push('這個範圍沒有已入帳申報');
+  showCanvasPreview(lines);
+}
+async function review(id,decision,category){
+  if(decision==='booked'&&!confirm('確認將「'+(category||'')+'」正式入帳？確認後會鎖定。'))return;
+  try{
+    await api('reviewReport',{id:id,decision:decision,reason:''});
+    staffStatus(decision==='booked'?'已確認入帳。':'已退回。');
+    loadReview();loadMine();loadDaily();
+    if(state.reportMember)showStaffReport(state.reportMember.id);
+  }catch(e){staffStatus(e.message)}
+}
+function submitReturn(e,id){
+  e.preventDefault();
+  var input=e.target.querySelector('input');
+  var reason=input.value.trim();
+  if(!reason)return false;
+  var btn=e.target.querySelector('button');btn.disabled=true;
+  api('reviewReport',{id:id,decision:'returned',reason:reason})
+    .then(function(){staffStatus('已退回。');loadReview();loadMine();
+      if(state.reportMember)showStaffReport(state.reportMember.id)})
+    .catch(function(err){staffStatus(err.message);btn.disabled=false});
+  return false;
+}
+function setPaper(p){
+  state.paper=p;
+  $('paper57').setAttribute('aria-pressed',p==='57'?'true':'false');
+  $('paper5725').setAttribute('aria-pressed',p==='5725'?'true':'false');
+}
 async function loadDaily(){
   if(!$('dDate').value)$('dDate').value=today();
   try{
@@ -280,13 +848,14 @@ function receiptLines(){
     lines.push('  '+r.staffName+(r.note?' '+r.note:''));
   });
   if(!d.items.length)lines.push('這一天還沒有已入帳紀錄');
-  lines.push('----------------','剩餘現金        '+money(d.remainingCash),'','簽名','----------------');
+  lines.push('----------------','帳本：'+(d.ledgerName||'星拓會計系統'),
+    '剩餘現金        '+money(d.remainingCash),'','簽名','----------------');
   return lines;
 }
 function renderReceipt(){
   var d=state.daily;
-  var html='<div class="c">'+esc(d.date)+'</div><h2>星拓會計系統</h2>'
-    +'<div class="c"><b>日報表　'+d.count+' 筆</b></div><hr>'
+  var html='<div class="c">'+esc(d.date)+'</div><hr><h2>星拓會計系統</h2>'
+    +'<div class="c"><b>日報表　'+d.count+' 筆</b></div>'
     +'<div class="line"><span>當日收入</span><b>'+money(d.income)+'</b></div>'
     +'<div class="line"><span>當日支出</span><b>'+money(d.expense)+'</b></div>'
     +'<div class="line"><span>借還淨流入</span><b>'+money(d.borrowNet)+'</b></div><hr>';
@@ -295,15 +864,13 @@ function renderReceipt(){
       +'<div class="muted">'+esc(r.staffName)+(r.note?' '+esc(r.note):'')+'</div>';
   });
   if(!d.items.length)html+='<p class="muted">這一天還沒有已入帳紀錄</p>';
-  html+='<hr><div class="line"><span>剩餘現金</span><b>'+money(d.remainingCash)+'</b></div>'
-    +'<p>簽名</p><hr>';
+  html+='<hr><div class="line"><span>帳本：'+esc(d.ledgerName||'星拓會計系統')+'</span></div>'
+    +'<div class="line"><span>剩餘現金</span><b>'+money(d.remainingCash)+'</b></div>'
+    +'<div class="report-signature"><h2>簽名</h2><div class="report-signature-blank"></div></div>';
   $('receiptBox').innerHTML=html;
 }
-
-// ---- 列印：收據資料直接排版成 384 點寬圖，不刮畫面 ----
-function printDaily(){
-  if(!state.daily){showTab('daily');msg('先載入日報表');return}
-  var lines=receiptLines(),W=384,lineH=30,pad=10;
+function showCanvasPreview(lines){
+  var W=384,lineH=30,pad=10;
   var canvas=document.createElement('canvas');
   canvas.width=W;canvas.height=pad*2+lines.length*lineH+30;
   var ctx=canvas.getContext('2d');
@@ -319,6 +886,10 @@ function printDaily(){
   state.canvas=canvas;
   $('previewImg').src=canvas.toDataURL('image/png');
   $('previewWrap').style.display='flex';
+}
+function printDaily(){
+  if(!state.daily){showTab('daily');msg('先載入日報表');return}
+  showCanvasPreview(receiptLines());
 }
 window.__printDaily=function(){
   if(!state.user){msg('請先登入');return}
@@ -352,34 +923,119 @@ window.__bleEvent=function(type,text){
   else if(type==='disconnected')$('printerLine').textContent='印表機：未連接（點右下角按鈕連接）';
   else if(type==='error')msg('印表機：'+text);
 };
-
 async function saveLedger(){
-  try{var r=await api('setLedger',{ledgerName:$('sLedger').value.trim(),
-    openingCash:$('sOpening').value});
-    $('ledgerTitle').textContent=r.ledgerName;msg('已儲存')}catch(e){msg(e.message)}
+  try{await api('setLedger',{ledgerName:$('sLedger').value.trim(),openingCash:$('sOpening').value});
+    msg('已儲存')}catch(e){msg(e.message)}
 }
 async function changePw(){
   try{await api('changePassword',{oldPassword:$('sOldPw').value,newPassword:$('sNewPw').value});
     msg('密碼已更改，請重新登入');logout()}catch(e){msg(e.message)}
 }
-
 function init(){
   $('rDate').value=today();$('dDate').value=today();
-  if(!state.api){
-    $('setupView').classList.remove('hidden');
-    $('authView').classList.add('hidden');$('tabbar').classList.add('hidden');
-    return;
-  }
-  $('setupView').classList.add('hidden');
   if(state.token&&state.user){
     api('me').then(function(r){state.user=r.user;
-      localStorage.setItem('user',JSON.stringify(r.user));
-      $('ledgerTitle').textContent=r.ledgerName;enterApp()})
+      localStorage.setItem('user',JSON.stringify(r.user));enterApp()})
     .catch(function(){logout()});
   }else{
-    $('authView').classList.remove('hidden');$('tabbar').classList.add('hidden');
-    ['report','mine','review','daily','settings'].forEach(function(t){$('tab-'+t).classList.add('hidden')});
+    document.body.dataset.role='anonymous';
+    document.body.removeAttribute('data-ledger-page');
+    $('authWrap').hidden=false;
+    $('androidFooter').hidden=false;
+    $('appWrap').hidden=true;
+    $('heroSub').hidden=false;
+    $('accountGroup').hidden=true;
+    $('heroTitle').textContent=state.registering?'註冊帳號':'帳號登入';
   }
 }
+// ---- 下拉重新整理：頁面最上方往下拉，持續拉住滿 3 秒觸發 ----
+state.refreshCount=0;
+function refreshCurrent(){
+  state.refreshCount++;
+  var el=$('pullRefresh');el.textContent='重新整理中…';el.style.display='block';
+  var jobs=[];
+  if(state.token&&state.user){
+    jobs.push(loadMine());jobs.push(loadDaily());
+    if(state.user.role==='admin')jobs.push(loadReview());
+  }
+  checkUpdate(false);
+  return Promise.all(jobs).then(function(){
+    el.textContent='已重新整理';
+    setTimeout(function(){el.style.display='none'},900);
+  });
+}
+(function(){
+  var startY=null,holdStart=null,timer=null,triggered=false;
+  function holdMs(){return window.__PULL_HOLD_MS||3000}
+  function show(text){var el=$('pullRefresh');el.textContent=text;el.style.display='block'}
+  function cancel(){
+    startY=null;holdStart=null;triggered=false;
+    if(timer){clearInterval(timer);timer=null}
+    $('pullRefresh').style.display='none';
+  }
+  function tick(){
+    if(holdStart===null)return;
+    var elapsed=Date.now()-holdStart,need=holdMs();
+    if(elapsed>=need){
+      if(timer){clearInterval(timer);timer=null}
+      holdStart=null;triggered=true;
+      refreshCurrent();
+      return;
+    }
+    show('下拉重新整理… '+Math.round(elapsed/need*100)+'%（持續拉住 '
+      +Math.ceil((need-elapsed)/1000)+' 秒）');
+  }
+  document.addEventListener('touchstart',function(e){
+    if(window.scrollY<=0&&e.touches&&e.touches.length===1){
+      startY=e.touches[0].clientY;triggered=false;
+    }else startY=null;
+  },{passive:true});
+  document.addEventListener('touchmove',function(e){
+    if(startY===null||triggered||!e.touches||!e.touches.length)return;
+    var dy=e.touches[0].clientY-startY;
+    if(window.scrollY>0||dy<40){
+      if(holdStart!==null)cancel();
+      return;
+    }
+    if(dy>=70&&holdStart===null){
+      holdStart=Date.now();tick();
+      timer=setInterval(tick,100);
+    }
+  },{passive:true});
+  document.addEventListener('touchend',function(){
+    if(!triggered)cancel();else{startY=null;triggered=false}
+  },{passive:true});
+  document.addEventListener('touchcancel',function(){if(!triggered)cancel()},{passive:true});
+  window.__pullRefreshState=function(){
+    return {holding:holdStart!==null,triggered:triggered,refreshCount:state.refreshCount}};
+})();
+
+// ---- 線上更新：介面優先線上版，更新只需上傳 GitHub Pages app.html ----
+var UI_VERSION='4.1';
+var ONLINE_UI_URL='https://yy8324744-png.github.io/shop-accounting/app.html';
+function setVersionLabel(){var el=$('uiVersion');if(el)el.textContent=UI_VERSION}
+function checkUpdate(manual){
+  var st=$('updateStatus');
+  return fetch(ONLINE_UI_URL+'?v='+Date.now(),{cache:'no-store'})
+    .then(function(r){if(!r.ok)throw new Error('線上版讀取失敗');return r.text()})
+    .then(function(text){
+      var m=text.match(/UI_VERSION='([^']+)'/);
+      var online=m?m[1]:'';
+      if(online&&online!==UI_VERSION){
+        if(st)st.textContent='發現新版介面 '+online+'，載入中…';
+        location.href=ONLINE_UI_URL+'?v='+Date.now();
+        return true;
+      }
+      if(st)st.textContent='已是最新版介面（'+UI_VERSION+'）';
+      if(manual)msg('已是最新版介面（'+UI_VERSION+'）');
+      return false;
+    })
+    .catch(function(e){
+      if(st)st.textContent='檢查更新失敗：'+e.message+'（目前使用內建版 '+UI_VERSION+'）';
+      return false;
+    });
+}
+setVersionLabel();
+
 init();
 </script></body></html>
