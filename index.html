@@ -160,7 +160,7 @@ nav.tabs button.on{background:var(--teal-soft);color:var(--teal-dark)}
       </div>
       <div class="card">
         <h2>更改密碼</h2>
-        <div class="field"><label>新密碼（至少 6 碼）</label><input id="newPw" type="password" autocomplete="new-password"></div>
+        <div class="field"><label>新密碼（至少 4 碼）</label><input id="newPw" type="password" autocomplete="new-password"></div>
         <button class="btn" id="changePwBtn">更改密碼</button>
       </div>
       <div class="card">
@@ -530,7 +530,7 @@ $('saveShopBtn').onclick=function(){
 };
 $('changePwBtn').onclick=function(){
   var np=$('newPw').value.trim();
-  if(np.length<6){ toast('新密碼至少 6 碼'); return; }
+  if(np.length<4){ toast('新密碼至少 4 碼'); return; }
   api('changePassword',{newPassword:np}).then(function(){
     state.pw=np; sessionStorage.setItem('acctPw',np); $('newPw').value=''; toast('密碼已更改');
   }).catch(function(e){ toast('失敗：'+e.message); });

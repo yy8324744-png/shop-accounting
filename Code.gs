@@ -22,7 +22,7 @@ function doPost(e) {
 
     if (action === 'initPassword') {
       if (getCfg_('pwHash')) return json_({ ok: false, error: '密碼已設定' });
-      if (!body.password || String(body.password).length < 6) return json_({ ok: false, error: '密碼至少 6 碼' });
+      if (!body.password || String(body.password).length < 4) return json_({ ok: false, error: '密碼至少 4 碼' });
       setPassword_(String(body.password));
       return json_({ ok: true });
     }
@@ -42,7 +42,7 @@ function doPost(e) {
       case 'deleteBill': deleteRow_(BILL_SHEET, body.id); return json_({ ok: true });
       case 'setShopName': setCfg_('店名', String(body.shopName || '我的店').slice(0, 50)); return json_({ ok: true });
       case 'changePassword':
-        if (!body.newPassword || String(body.newPassword).length < 6) return json_({ ok: false, error: '新密碼至少 6 碼' });
+        if (!body.newPassword || String(body.newPassword).length < 4) return json_({ ok: false, error: '新密碼至少 4 碼' });
         setPassword_(String(body.newPassword));
         return json_({ ok: true });
       default:
