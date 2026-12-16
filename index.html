@@ -62,7 +62,7 @@ td.amt,th.amt{text-align:right;white-space:nowrap;font-weight:700}
 .bar-fill.out{background:#f87171}
 .bar-amt{text-align:right;font-weight:600}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
-nav.tabs button{flex:1;border:none;background:transparent;padding:8px 2px;border-radius:12px;font-size:13px;font-weight:600;color:var(--muted)}
+nav.tabs button{flex:1;border:none;background:transparent;padding:8px 1px;border-radius:12px;font-size:12.5px;font-weight:600;color:var(--muted)}
 nav.tabs button.on{background:var(--teal-soft);color:var(--teal-dark)}
 .fab{position:fixed;right:18px;bottom:86px;width:58px;height:58px;border-radius:50%;border:none;background:var(--teal);color:#fff;font-size:30px;line-height:1;box-shadow:0 6px 18px rgba(15,118,110,.4);z-index:21}
 .modal-bg{position:fixed;inset:0;background:rgba(20,35,32,.45);display:none;align-items:flex-end;justify-content:center;z-index:30}
@@ -81,6 +81,16 @@ nav.tabs button.on{background:var(--teal-soft);color:var(--teal-dark)}
 .filters input,.filters select{padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:#fbfdfc}
 .hidden{display:none!important}
 @media(max-width:560px){.grid3{grid-template-columns:1fr 1fr 1fr}.stat .num{font-size:17px}.bar-row{grid-template-columns:76px 1fr 84px}}
+.pos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.pos-item{border:1px solid var(--line);background:#fbfdfc;border-radius:14px;padding:12px;text-align:left}
+.pos-item:active{background:var(--teal-soft)}
+.pos-item .pname{font-weight:700;font-size:15px;margin-bottom:4px}
+.pos-item .pprice{color:var(--teal-dark);font-weight:700}
+.pos-item .pstock{color:var(--muted);font-size:12px;margin-top:3px}
+.pos-item.low .pstock{color:var(--out);font-weight:700}
+.pos-item:disabled{opacity:.45}
+.qty-btn{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:17px;line-height:1}
+.cart-total{font-size:20px;font-weight:800}
 @media print{nav.tabs,.fab,.no-print{display:none!important}body{background:#fff}.wrap{padding-bottom:16px}}
 </style>
 </head>
@@ -119,6 +129,10 @@ nav.tabs button.on{background:var(--teal-soft);color:var(--teal-dark)}
         <div class="stat"><div class="label">應收未收</div><div class="num" id="sumRecv">0</div></div>
         <div class="stat"><div class="label">應付未付</div><div class="num" id="sumPay">0</div></div>
       </div>
+      <div class="grid2" style="margin-bottom:14px">
+        <div class="stat"><div class="label">今日 POS 銷售</div><div class="num in" id="sumTodaySales">0</div></div>
+        <div class="stat"><div class="label">低庫存商品</div><div class="num" id="sumLowStock">0</div></div>
+      </div>
       <div class="card"><h2>本月支出分類</h2><div id="catBars"></div></div>
       <div class="card"><h2>最近紀錄</h2><div id="recentList"></div></div>
     </section>
@@ -130,6 +144,41 @@ nav.tabs button.on{background:var(--teal-soft);color:var(--teal-dark)}
         <input id="txSearch" placeholder="搜尋分類／對象／備註" class="grow">
       </div>
       <div class="card" style="padding:6px 10px"><div id="txList"></div></div>
+    </section>
+
+
+    <section id="view-pos" class="hidden">
+      <div class="filters">
+        <input id="posSearch" placeholder="搜尋品名／條碼編號" class="grow">
+      </div>
+      <div class="card"><h2>點商品加入購物車</h2><div id="posGrid" class="pos-grid"></div></div>
+      <div class="card">
+        <h2>購物車</h2>
+        <div id="cartList"></div>
+        <div class="grid2" style="margin-top:12px">
+          <div class="field"><label>折扣（元）</label><input type="number" id="cartDiscount" inputmode="decimal" min="0" value="0"></div>
+          <div class="field"><label>付款方式</label>
+            <select id="cartMethod"><option>現金</option><option>信用卡</option><option>行動支付</option><option>銀行轉帳</option><option>其他</option></select>
+          </div>
+        </div>
+        <div class="field" id="receivedWrap"><label>實收（元）</label><input type="number" id="cartReceived" inputmode="decimal" min="0" placeholder="客人付的金額"></div>
+        <div class="row between" style="margin:8px 0 14px">
+          <span class="muted" id="cartSummary"></span>
+          <span class="cart-total" id="cartTotal">NT$ 0</span>
+        </div>
+        <button class="btn" id="checkoutBtn" style="width:100%;padding:15px;font-size:17px">結帳</button>
+      </div>
+      <div class="card"><h2>最近銷售</h2><div id="salesList"></div></div>
+    </section>
+
+    <section id="view-stock" class="hidden">
+      <div class="row between" style="margin-bottom:12px">
+        <strong>商品庫存</strong>
+        <button class="btn small" id="addProductBtn">＋ 新增商品</button>
+      </div>
+      <div class="filters"><input id="stockSearch" placeholder="搜尋品名／條碼編號／分類" class="grow"></div>
+      <div class="card" style="padding:6px 10px"><div id="productList"></div></div>
+      <div class="card"><h2>最近庫存異動</h2><div id="movementList"></div></div>
     </section>
 
     <section id="view-bills" class="hidden">
@@ -150,6 +199,7 @@ nav.tabs button.on{background:var(--teal-soft);color:var(--teal-dark)}
       </div>
       <div class="card"><h2>每月收支</h2><div id="monthTable"></div></div>
       <div class="card"><h2 id="catTitle">分類彙總</h2><div id="catTable"></div></div>
+      <div class="card"><h2>POS 銷售彙總（本月）</h2><div id="salesReport"></div></div>
     </section>
 
     <section id="view-settings" class="hidden">
@@ -165,7 +215,7 @@ nav.tabs button.on{background:var(--teal-soft);color:var(--teal-dark)}
       </div>
       <div class="card">
         <h2>資料庫</h2>
-        <p class="muted" style="margin:0;line-height:1.7">所有紀錄存在你 Google 雲端硬碟的試算表「店家記帳-資料庫」，可直接開試算表查看或備份。網頁本身放在 GitHub Pages，不存任何帳務資料。</p>
+        <p class="muted" style="margin:0;line-height:1.7">所有紀錄存在你 Google 雲端硬碟的試算表「店家記帳-資料庫」（收支、應收應付、商品、銷售紀錄、庫存異動），可直接開試算表查看或備份。POS 結帳會自動扣庫存並記一筆銷售收入。網頁本身放在 GitHub Pages，不存任何帳務資料。</p>
       </div>
     </section>
   </div>
@@ -173,9 +223,11 @@ nav.tabs button.on{background:var(--teal-soft);color:var(--teal-dark)}
   <button class="fab" id="addTxBtn" title="新增收支">＋</button>
   <nav class="tabs">
     <button data-view="home" class="on">總覽</button>
+    <button data-view="pos">POS</button>
+    <button data-view="stock">庫存</button>
     <button data-view="tx">收支</button>
-    <button data-view="bills">應收應付</button>
-    <button data-view="report">月報表</button>
+    <button data-view="bills">應收付</button>
+    <button data-view="report">報表</button>
     <button data-view="settings">設定</button>
   </nav>
 </div>
@@ -236,6 +288,47 @@ nav.tabs button.on{background:var(--teal-soft);color:var(--teal-dark)}
   </div>
 </div>
 
+
+<div class="modal-bg" id="productModalBg">
+  <div class="modal">
+    <h2 id="productModalTitle">新增商品</h2>
+    <div class="field"><label>品名</label><input id="pName" placeholder="例如：招牌奶茶"></div>
+    <div class="grid2">
+      <div class="field"><label>條碼／編號</label><input id="pSku" placeholder="可留空"></div>
+      <div class="field"><label>分類</label><input id="pCategory" placeholder="例如：飲料"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>售價（元）</label><input type="number" id="pPrice" inputmode="decimal" min="0" placeholder="0"></div>
+      <div class="field"><label>成本（元）</label><input type="number" id="pCost" inputmode="decimal" min="0" placeholder="0"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>庫存數量</label><input type="number" id="pStock" inputmode="numeric" placeholder="0"></div>
+      <div class="field"><label>低庫存警示（低於此數提醒）</label><input type="number" id="pLow" inputmode="numeric" min="0" placeholder="0"></div>
+    </div>
+    <div class="row">
+      <button class="btn grow" id="saveProductBtn">儲存</button>
+      <button class="btn ghost" id="cancelProductBtn">取消</button>
+      <button class="btn danger hidden" id="deleteProductBtn">刪除</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="adjustModalBg">
+  <div class="modal">
+    <h2 id="adjustTitle">庫存調整</h2>
+    <div class="field"><div class="seg" id="adjustSeg">
+      <button type="button" data-t="in">入庫（增加）</button>
+      <button type="button" data-t="out">出庫／損耗（減少）</button>
+    </div></div>
+    <div class="field"><label>數量</label><input type="number" id="adjQty" inputmode="numeric" min="0" placeholder="0"></div>
+    <div class="field"><label>備註</label><input id="adjNote" placeholder="例如：進貨、盤點、過期報廢"></div>
+    <div class="row">
+      <button class="btn grow" id="saveAdjustBtn">儲存</button>
+      <button class="btn ghost" id="cancelAdjustBtn">取消</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <script>
 // 後端 API：Google Apps Script 網頁應用程式（資料庫為雲端硬碟試算表）
@@ -245,8 +338,9 @@ var CATS = {
   income: ['銷售收入','服務收入','其他收入'],
   expense: ['進貨成本','租金','薪資','水電瓦斯','廣告行銷','運費','耗材','稅費','維修','其他支出']
 };
-var state = { pw:'', shopName:'我的店', tx:[], bills:[], view:'home',
-              editTxId:null, txFormType:'expense', editBillId:null, billFormType:'receivable' };
+var state = { pw:'', shopName:'我的店', tx:[], bills:[], products:[], sales:[], movements:[], cart:{}, view:'home',
+              editTxId:null, txFormType:'expense', editBillId:null, billFormType:'receivable',
+              editProductId:null, adjustProductId:null, adjustType:'in' };
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
@@ -270,6 +364,7 @@ function login(pw){
     state.shopName = j.shopName; state.tx = j.tx||[]; state.bills = j.bills||[];
     state.tx.forEach(function(t){ t.date = String(t.date||'').slice(0,10); });
     state.bills.forEach(function(b){ b.dueDate = String(b.dueDate||'').slice(0,10); b.paidDate = String(b.paidDate||'').slice(0,10); });
+    state.products = j.products||[]; state.sales = j.sales||[]; state.movements = j.movements||[];
     $('login').classList.add('hidden'); $('app').classList.remove('hidden');
     $('homeMonth').value = monthStr(); $('txMonth').value = monthStr();
     renderAll();
@@ -286,7 +381,7 @@ document.querySelectorAll('nav.tabs button').forEach(function(b){
   b.onclick = function(){
     state.view = b.dataset.view;
     document.querySelectorAll('nav.tabs button').forEach(function(x){ x.classList.toggle('on', x===b); });
-    ['home','tx','bills','report','settings'].forEach(function(v){ $('view-'+v).classList.toggle('hidden', v!==state.view); });
+    ['home','pos','stock','tx','bills','report','settings'].forEach(function(v){ $('view-'+v).classList.toggle('hidden', v!==state.view); });
     $('addTxBtn').style.display = (state.view==='home'||state.view==='tx') ? '' : 'none';
     renderAll();
   };
@@ -302,7 +397,7 @@ function sums(list){
 function renderAll(){
   $('shopTitle').textContent = state.shopName;
   $('shopNameInput').value = state.shopName;
-  renderHome(); renderTx(); renderBills(); renderReport();
+  renderHome(); renderPos(); renderStock(); renderTx(); renderBills(); renderReport();
 }
 
 function renderHome(){
@@ -316,6 +411,12 @@ function renderHome(){
   var recv=0,pay=0;
   state.bills.forEach(function(b){ if(b.status!=='paid'){ if(b.type==='receivable') recv+=Number(b.amount)||0; else pay+=Number(b.amount)||0; } });
   $('sumRecv').textContent = fmt(recv); $('sumPay').textContent = fmt(pay);
+  var todaySales = 0;
+  state.sales.forEach(function(x){ if(x.status!=='voided' && String(x.createdAt).slice(0,10)===todayStr()) todaySales += Number(x.total)||0; });
+  $('sumTodaySales').textContent = fmt(todaySales);
+  var lowCount = state.products.filter(function(x){ return (Number(x.stock)||0) <= (Number(x.lowStock)||0); }).length;
+  $('sumLowStock').textContent = lowCount + ' 項';
+  $('sumLowStock').className = 'num ' + (lowCount ? 'out' : 'in');
 
   var byCat={};
   monthTx(m).filter(function(t){return t.type==='expense';}).forEach(function(t){ byCat[t.category]=(byCat[t.category]||0)+(Number(t.amount)||0); });
@@ -413,6 +514,24 @@ function renderReport(){
       + keys.map(function(k){ var p=k.split('|'); return '<tr><td><span class="tag '+(p[0]==='income'?'in':'out')+'">'+(p[0]==='income'?'收入':'支出')+'</span></td><td>'+esc(p[1])+'</td><td class="amt">'+fmt(byCat[k])+'</td></tr>'; }).join('')
       + '</tbody></table>'
     : '<div class="empty">這個月還沒有紀錄</div>';
+  renderSalesReport();
+}
+
+function renderSalesReport(){
+  var m=$('homeMonth').value||monthStr();
+  var list=state.sales.filter(function(x){ return x.status!=='voided' && String(x.createdAt).slice(0,7)===m; });
+  if(!list.length){ $('salesReport').innerHTML='<div class="empty">這個月還沒有 POS 銷售</div>'; return; }
+  var total=0, byItem={};
+  list.forEach(function(x){
+    total+=Number(x.total)||0;
+    var items=[]; try{ items=JSON.parse(x.items||'[]'); }catch(e){}
+    items.forEach(function(it){ byItem[it.name]=(byItem[it.name]||0)+(Number(it.qty)||0); });
+  });
+  var names=Object.keys(byItem).sort(function(a,b){return byItem[b]-byItem[a];}).slice(0,10);
+  $('salesReport').innerHTML='<div class="muted" style="margin-bottom:8px">共 '+list.length+' 筆・銷售額 '+fmt(total)+'</div>'
+    +'<table><thead><tr><th>熱銷商品</th><th class="amt">數量</th></tr></thead><tbody>'
+    +names.map(function(n){ return '<tr><td>'+esc(n)+'</td><td class="amt">'+byItem[n]+'</td></tr>'; }).join('')
+    +'</tbody></table>';
 }
 
 $('csvBtn').onclick=function(){
@@ -520,6 +639,228 @@ $('deleteBillBtn').onclick=function(){
     state.bills=state.bills.filter(function(b){return String(b.id)!==String(state.editBillId);});
     $('billModalBg').classList.remove('show'); renderAll(); toast('已刪除');
   }).catch(function(e){ toast('刪除失敗：'+e.message); });
+};
+
+
+// ---------- POS 與庫存 ----------
+function productById(id){ return state.products.find(function(x){ return String(x.id)===String(id); }); }
+
+function renderPos(){
+  var q=$('posSearch').value.trim();
+  var list=state.products.filter(function(x){
+    return !q || (x.name+' '+x.sku+' '+x.category).indexOf(q)>=0;
+  });
+  $('posGrid').innerHTML = list.length ? list.map(function(x){
+    var stock=Number(x.stock)||0, low=stock<=(Number(x.lowStock)||0);
+    return '<button class="pos-item'+(low?' low':'')+'" data-posid="'+esc(x.id)+'"'+(stock<=0?' disabled':'')+'>'
+      +'<div class="pname">'+esc(x.name)+'</div>'
+      +'<div class="pprice">'+fmt(x.price)+'</div>'
+      +'<div class="pstock">庫存 '+stock+(stock<=0?'（售完）':low?'（低庫存）':'')+'</div></button>';
+  }).join('') : '<div class="empty">還沒有商品，先到「庫存」新增商品</div>';
+  document.querySelectorAll('[data-posid]').forEach(function(b){
+    b.onclick=function(){
+      var id=b.dataset.posid, prod=productById(id);
+      var cur=state.cart[id]||0;
+      if(cur>=(Number(prod.stock)||0)){ toast('庫存不足'); return; }
+      state.cart[id]=cur+1; renderCart();
+    };
+  });
+  renderCart(); renderSales();
+}
+$('posSearch').addEventListener('input', renderPos);
+
+function cartLines(){
+  return Object.keys(state.cart).map(function(id){
+    var prod=productById(id);
+    return prod ? {product:prod, qty:state.cart[id]} : null;
+  }).filter(Boolean);
+}
+
+function renderCart(){
+  var lines=cartLines();
+  if(!lines.length){
+    $('cartList').innerHTML='<div class="empty">購物車是空的，點上方商品加入</div>';
+  } else {
+    $('cartList').innerHTML='<table><tbody>'+lines.map(function(l){
+      return '<tr><td><strong>'+esc(l.product.name)+'</strong><div class="muted">'+fmt(l.product.price)+'／件</div></td>'
+        +'<td style="white-space:nowrap"><button class="qty-btn" data-dec="'+esc(l.product.id)+'">−</button> <strong>'+l.qty+'</strong> <button class="qty-btn" data-inc="'+esc(l.product.id)+'">＋</button></td>'
+        +'<td class="amt">'+fmt(l.product.price*l.qty)+'</td></tr>';
+    }).join('')+'</tbody></table>';
+    document.querySelectorAll('[data-inc]').forEach(function(b){ b.onclick=function(){
+      var prod=productById(b.dataset.inc);
+      if((state.cart[b.dataset.inc]||0)>=(Number(prod.stock)||0)){ toast('庫存不足'); return; }
+      state.cart[b.dataset.inc]++; renderCart();
+    };});
+    document.querySelectorAll('[data-dec]').forEach(function(b){ b.onclick=function(){
+      state.cart[b.dataset.dec]--;
+      if(state.cart[b.dataset.dec]<=0) delete state.cart[b.dataset.dec];
+      renderCart();
+    };});
+  }
+  var subtotal=lines.reduce(function(a,l){ return a+l.product.price*l.qty; },0);
+  var discount=Math.min(Math.max(0,Number($('cartDiscount').value)||0), subtotal);
+  var total=subtotal-discount;
+  var method=$('cartMethod').value;
+  $('receivedWrap').style.display = method==='現金' ? '' : 'none';
+  var received=Number($('cartReceived').value)||0;
+  var changeTxt = method==='現金' && received>0 ? '・找零 '+fmt(received-total) : '';
+  $('cartSummary').textContent = lines.length ? ('小計 '+fmt(subtotal)+(discount?'・折扣 −'+fmt(discount):'')+changeTxt) : '';
+  $('cartTotal').textContent = fmt(total);
+  $('checkoutBtn').disabled = !lines.length;
+}
+['cartDiscount','cartReceived','cartMethod'].forEach(function(id){ $(id).addEventListener('input', renderCart); });
+
+$('checkoutBtn').onclick=function(){
+  var lines=cartLines();
+  if(!lines.length) return;
+  var data={ items:lines.map(function(l){ return {productId:l.product.id, qty:l.qty}; }),
+    discount:Number($('cartDiscount').value)||0, method:$('cartMethod').value,
+    received:Number($('cartReceived').value)||0 };
+  $('checkoutBtn').disabled=true;
+  api('checkout',{data:data}).then(function(j){
+    var sale=j.sale;
+    state.sales.push(sale);
+    if(sale.tx) state.tx.push(sale.tx);
+    (sale.products||[]).forEach(function(np){
+      var i=state.products.findIndex(function(x){ return String(x.id)===String(np.id); });
+      if(i>=0) state.products[i]=np;
+    });
+    state.cart={}; $('cartDiscount').value=0; $('cartReceived').value='';
+    renderAll();
+    toast('結帳完成 '+fmt(sale.total)+(sale.method==='現金'?'・找零 '+fmt(sale.change):''));
+  }).catch(function(e){ toast('結帳失敗：'+e.message); }).finally(function(){ $('checkoutBtn').disabled=false; renderCart(); });
+};
+
+function renderSales(){
+  var list=state.sales.slice().sort(function(a,b){ return String(b.createdAt).localeCompare(String(a.createdAt)); }).slice(0,20);
+  if(!list.length){ $('salesList').innerHTML='<div class="empty">還沒有銷售紀錄</div>'; return; }
+  $('salesList').innerHTML='<table><thead><tr><th>時間</th><th>品項</th><th class="amt">總額</th><th></th></tr></thead><tbody>'
+    +list.map(function(x){
+      var items=[]; try{ items=JSON.parse(x.items||'[]'); }catch(e){}
+      var voided=x.status==='voided';
+      return '<tr'+(voided?' style="opacity:.55"':'')+'><td style="white-space:nowrap">'+esc(String(x.createdAt).slice(5,16))+'</td>'
+        +'<td>'+items.map(function(it){ return esc(it.name)+'×'+it.qty; }).join('、')
+        +'<div class="muted">'+esc(x.method)+(Number(x.discount)?'・折扣 '+fmt(x.discount):'')+'</div></td>'
+        +'<td class="amt">'+fmt(x.total)+'</td>'
+        +'<td style="white-space:nowrap">'+(voided?'<span class="tag out">已作廢</span>'
+          :'<button class="btn danger small" data-void="'+esc(x.id)+'">作廢</button>')+'</td></tr>';
+    }).join('')+'</tbody></table>';
+  document.querySelectorAll('[data-void]').forEach(function(b){ b.onclick=function(){
+    if(!confirm('作廢這筆銷售？庫存會退回，銷售收入紀錄也會刪除。')) return;
+    api('voidSale',{id:b.dataset.void}).then(function(j){
+      var i=state.sales.findIndex(function(x){ return String(x.id)===String(j.sale.id); });
+      if(i>=0) state.sales[i]=j.sale;
+      if(j.sale.txId) state.tx=state.tx.filter(function(t){ return String(t.id)!==String(j.sale.txId); });
+      (j.sale.products||[]).forEach(function(np){
+        var k=state.products.findIndex(function(x){ return String(x.id)===String(np.id); });
+        if(k>=0) state.products[k]=np;
+      });
+      renderAll(); toast('已作廢，庫存已退回');
+    }).catch(function(e){ toast('作廢失敗：'+e.message); });
+  };});
+}
+
+function renderStock(){
+  var q=$('stockSearch').value.trim();
+  var list=state.products.filter(function(x){
+    return !q || (x.name+' '+x.sku+' '+x.category).indexOf(q)>=0;
+  }).sort(function(a,b){ return String(a.name).localeCompare(String(b.name),'zh-Hant'); });
+  $('productList').innerHTML = list.length
+    ? '<table><thead><tr><th>商品</th><th class="amt">售價</th><th class="amt">庫存</th><th></th></tr></thead><tbody>'
+      +list.map(function(x){
+        var stock=Number(x.stock)||0, low=stock<=(Number(x.lowStock)||0);
+        return '<tr><td><strong>'+esc(x.name)+'</strong>'
+          +'<div class="muted">'+esc(x.category||'')+(x.sku?'・'+esc(x.sku):'')+(Number(x.cost)?'・成本 '+fmt(x.cost):'')+'</div></td>'
+          +'<td class="amt">'+fmt(x.price)+'</td>'
+          +'<td class="amt" style="color:'+(low?'var(--out)':'inherit')+'">'+stock+(low?'<div class="muted" style="color:var(--out)">低庫存</div>':'')+'</td>'
+          +'<td style="white-space:nowrap"><button class="btn ghost small" data-adj="'+esc(x.id)+'">入庫／調整</button> '
+          +'<button class="btn ghost small" data-editp="'+esc(x.id)+'">編輯</button></td></tr>';
+      }).join('')+'</tbody></table>'
+    : '<div class="empty">還沒有商品，點右上角新增</div>';
+  document.querySelectorAll('[data-editp]').forEach(function(b){ b.onclick=function(){ openProductModal(productById(b.dataset.editp)); }; });
+  document.querySelectorAll('[data-adj]').forEach(function(b){ b.onclick=function(){ openAdjustModal(productById(b.dataset.adj)); }; });
+
+  var moves=state.movements.slice().reverse().slice(0,20);
+  $('movementList').innerHTML = moves.length
+    ? '<table><thead><tr><th>時間</th><th>商品</th><th class="amt">異動</th><th class="amt">庫存</th></tr></thead><tbody>'
+      +moves.map(function(m){
+        return '<tr><td style="white-space:nowrap">'+esc(String(m.createdAt).slice(5,16))+'</td>'
+          +'<td>'+esc(m.productName)+'<div class="muted">'+esc(m.reason||'')+(m.note?'・'+esc(m.note):'')+'</div></td>'
+          +'<td class="amt" style="color:'+(Number(m.delta)>=0?'var(--in)':'var(--out)')+'">'+(Number(m.delta)>0?'+':'')+m.delta+'</td>'
+          +'<td class="amt">'+m.stockAfter+'</td></tr>';
+      }).join('')+'</tbody></table>'
+    : '<div class="empty">還沒有庫存異動</div>';
+}
+$('stockSearch').addEventListener('input', renderStock);
+
+function openProductModal(prod){
+  state.editProductId = prod ? prod.id : null;
+  $('productModalTitle').textContent = prod ? '編輯商品' : '新增商品';
+  $('deleteProductBtn').classList.toggle('hidden', !prod);
+  $('pName').value=prod?(prod.name||''):'';
+  $('pSku').value=prod?(prod.sku||''):'';
+  $('pCategory').value=prod?(prod.category||''):'';
+  $('pPrice').value=prod?prod.price:'';
+  $('pCost').value=prod?prod.cost:'';
+  $('pStock').value=prod?prod.stock:'';
+  $('pLow').value=prod?prod.lowStock:'';
+  $('productModalBg').classList.add('show');
+}
+$('addProductBtn').onclick=function(){ openProductModal(null); };
+$('cancelProductBtn').onclick=function(){ $('productModalBg').classList.remove('show'); };
+$('saveProductBtn').onclick=function(){
+  var data={ id:state.editProductId, name:$('pName').value.trim(), sku:$('pSku').value.trim(),
+    category:$('pCategory').value.trim()||'一般', price:Number($('pPrice').value)||0,
+    cost:Number($('pCost').value)||0, stock:Number($('pStock').value)||0,
+    lowStock:Number($('pLow').value)||0 };
+  if(!data.name){ toast('請填品名'); return; }
+  $('saveProductBtn').disabled=true;
+  api(state.editProductId?'updateProduct':'addProduct',{data:data}).then(function(j){
+    if(state.editProductId){
+      var i=state.products.findIndex(function(x){ return String(x.id)===String(data.id); });
+      if(i>=0) state.products[i]=Object.assign({}, state.products[i], data);
+    } else state.products.push(j.row);
+    $('productModalBg').classList.remove('show'); renderAll(); toast('商品已儲存');
+  }).catch(function(e){ toast('儲存失敗：'+e.message); }).finally(function(){ $('saveProductBtn').disabled=false; });
+};
+$('deleteProductBtn').onclick=function(){
+  if(!confirm('確定刪除這個商品？銷售紀錄會保留。')) return;
+  api('deleteProduct',{id:state.editProductId}).then(function(){
+    state.products=state.products.filter(function(x){ return String(x.id)!==String(state.editProductId); });
+    delete state.cart[state.editProductId];
+    $('productModalBg').classList.remove('show'); renderAll(); toast('商品已刪除');
+  }).catch(function(e){ toast('刪除失敗：'+e.message); });
+};
+
+function setAdjustType(t){
+  state.adjustType=t;
+  document.querySelectorAll('#adjustSeg button').forEach(function(b){
+    b.className = b.dataset.t===t ? (t==='in'?'on-in':'on-out') : '';
+  });
+}
+document.querySelectorAll('#adjustSeg button').forEach(function(b){ b.onclick=function(){ setAdjustType(b.dataset.t); }; });
+function openAdjustModal(prod){
+  if(!prod) return;
+  state.adjustProductId=prod.id;
+  $('adjustTitle').textContent='庫存調整：'+prod.name+'（目前 '+prod.stock+'）';
+  $('adjQty').value=''; $('adjNote').value='';
+  setAdjustType('in');
+  $('adjustModalBg').classList.add('show');
+}
+$('cancelAdjustBtn').onclick=function(){ $('adjustModalBg').classList.remove('show'); };
+$('saveAdjustBtn').onclick=function(){
+  var qty=Math.abs(Number($('adjQty').value)||0);
+  if(!qty){ toast('請填數量'); return; }
+  var delta = state.adjustType==='in' ? qty : -qty;
+  $('saveAdjustBtn').disabled=true;
+  api('adjustStock',{data:{productId:state.adjustProductId, delta:delta,
+    reason:state.adjustType==='in'?'入庫':'出庫／損耗', note:$('adjNote').value.trim()}}).then(function(j){
+    var i=state.products.findIndex(function(x){ return String(x.id)===String(j.product.id); });
+    if(i>=0) state.products[i]=j.product;
+    state.movements.push({createdAt:'', productName:j.product.name, delta:delta,
+      stockAfter:j.product.stock, reason:state.adjustType==='in'?'入庫':'出庫／損耗', note:$('adjNote').value.trim()});
+    $('adjustModalBg').classList.remove('show'); renderAll(); toast('庫存已更新：'+j.product.stock);
+  }).catch(function(e){ toast('調整失敗：'+e.message); }).finally(function(){ $('saveAdjustBtn').disabled=false; });
 };
 
 // ---------- 設定 ----------
