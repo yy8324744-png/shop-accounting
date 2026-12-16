@@ -148,6 +148,19 @@ nav.tabs button.on{background:var(--teal-soft);color:var(--teal-dark)}
 
 
     <section id="view-pos" class="hidden">
+      <div class="card">
+        <div class="row between">
+          <div><strong>藍牙印表機（BLE）</strong><div class="muted" id="bleStatus">尚未連接</div></div>
+          <span class="row">
+            <button class="btn ghost small" id="bleTestBtn">測試列印</button>
+            <button class="btn small" id="bleConnectBtn">連接印表機</button>
+          </span>
+        </div>
+        <label class="muted" style="display:block;margin-top:10px">
+          <input type="checkbox" id="bleAutoPrint" checked> 結帳後自動列印收據
+        </label>
+        <div class="muted" style="margin-top:6px">用 Android Chrome 開啟本頁，點「連接印表機」選你的迷你印表機（例如 Fun Print 相容機）。iPhone Safari 不支援網頁藍牙。</div>
+      </div>
       <div class="filters">
         <input id="posSearch" placeholder="搜尋品名／條碼編號" class="grow">
       </div>
@@ -728,6 +741,9 @@ $('checkoutBtn').onclick=function(){
     state.cart={}; $('cartDiscount').value=0; $('cartReceived').value='';
     renderAll();
     toast('結帳完成 '+fmt(sale.total)+(sale.method==='現金'?'・找零 '+fmt(sale.change):''));
+    if($('bleAutoPrint').checked && BlePrinter.connected()){
+      BlePrinter.printReceipt(sale).catch(function(e){ toast('收據列印失敗：'+e.message); });
+    }
   }).catch(function(e){ toast('結帳失敗：'+e.message); }).finally(function(){ $('checkoutBtn').disabled=false; renderCart(); });
 };
 
@@ -742,9 +758,14 @@ function renderSales(){
         +'<td>'+items.map(function(it){ return esc(it.name)+'×'+it.qty; }).join('、')
         +'<div class="muted">'+esc(x.method)+(Number(x.discount)?'・折扣 '+fmt(x.discount):'')+'</div></td>'
         +'<td class="amt">'+fmt(x.total)+'</td>'
-        +'<td style="white-space:nowrap">'+(voided?'<span class="tag out">已作廢</span>'
+        +'<td style="white-space:nowrap"><button class="btn ghost small" data-reprint="'+esc(x.id)+'">補印</button> '
+        +(voided?'<span class="tag out">已作廢</span>'
           :'<button class="btn danger small" data-void="'+esc(x.id)+'">作廢</button>')+'</td></tr>';
     }).join('')+'</tbody></table>';
+  document.querySelectorAll('[data-reprint]').forEach(function(b){ b.onclick=function(){
+    var sale=state.sales.find(function(x){ return String(x.id)===b.dataset.reprint; });
+    if(sale) BlePrinter.printReceipt(sale).catch(function(e){ toast('列印失敗：'+e.message); });
+  };});
   document.querySelectorAll('[data-void]').forEach(function(b){ b.onclick=function(){
     if(!confirm('作廢這筆銷售？庫存會退回，銷售收入紀錄也會刪除。')) return;
     api('voidSale',{id:b.dataset.void}).then(function(j){
@@ -862,6 +883,197 @@ $('saveAdjustBtn').onclick=function(){
     $('adjustModalBg').classList.remove('show'); renderAll(); toast('庫存已更新：'+j.product.stock);
   }).catch(function(e){ toast('調整失敗：'+e.message); }).finally(function(){ $('saveAdjustBtn').disabled=false; });
 };
+
+
+// ---------- BLE 藍牙印表機串接器（Web Bluetooth） ----------
+// 設計：瀏覽器直接連低功耗藍牙（BLE）熱感印表機，不經伺服器。
+// 連接後自動掃描 GATT 服務，挑可寫入的 characteristic（優先常見印表機 UUID）。
+// 收據先畫成 384 點寬圖片再以 ESC/POS 點陣指令送出，中文不會亂碼。
+var BlePrinter = (function(){
+  var device=null, characteristic=null;
+  var KNOWN_SERVICES=[0x18F0,0xFF00,0xFFE0,0xFFF0,0x1800,0x1801,
+    '6e400001-b5a3-f393-e0a9-e50e24dcca9e'];
+  var PREFERRED_CHARS=['00002af1','0000ff02','0000ffe1','0000fff1','6e400002'];
+
+  function supported(){ return !!(navigator.bluetooth && navigator.bluetooth.requestDevice); }
+  function connected(){ return !!(device && device.gatt && device.gatt.connected && characteristic); }
+  function setStatus(msg){ var el=$('bleStatus'); if(el) el.textContent=msg; }
+  function refreshBtn(){
+    var b=$('bleConnectBtn'); if(!b) return;
+    b.textContent = connected() ? '中斷連接' : '連接印表機';
+    if(!connected()) setStatus(supported() ? '尚未連接' : '此瀏覽器不支援網頁藍牙，請用 Android Chrome');
+  }
+
+  function pickCharacteristic(services){
+    var candidates=[];
+    return Promise.all(services.map(function(svc){
+      return svc.getCharacteristics().then(function(chars){
+        chars.forEach(function(c){
+          if(c.properties.write || c.properties.writeWithoutResponse) candidates.push(c);
+        });
+      }).catch(function(){});
+    })).then(function(){
+      if(!candidates.length) throw new Error('找不到可寫入的藍牙通道，這台可能不是 BLE 印表機');
+      candidates.sort(function(a,b){
+        function rank(c){
+          for(var i=0;i<PREFERRED_CHARS.length;i++) if(c.uuid.indexOf(PREFERRED_CHARS[i])===0) return i;
+          return 99;
+        }
+        return rank(a)-rank(b);
+      });
+      return candidates[0];
+    });
+  }
+
+  function connect(){
+    if(!supported()) return Promise.reject(new Error('此瀏覽器不支援網頁藍牙，請用 Android Chrome'));
+    setStatus('搜尋藍牙裝置中…');
+    return navigator.bluetooth.requestDevice({
+      acceptAllDevices:true, optionalServices:KNOWN_SERVICES
+    }).then(function(dev){
+      device=dev;
+      device.addEventListener('gattserverdisconnected', function(){
+        characteristic=null; setStatus('已中斷連接'); refreshBtn();
+      });
+      setStatus('連接中：'+(dev.name||'藍牙裝置'));
+      return dev.gatt.connect();
+    }).then(function(server){
+      return server.getPrimaryServices();
+    }).then(pickCharacteristic).then(function(c){
+      characteristic=c;
+      localStorage.setItem('blePrinterName', device.name||'');
+      setStatus('已連接：'+(device.name||'藍牙印表機'));
+      refreshBtn();
+      return device;
+    }).catch(function(e){
+      characteristic=null; refreshBtn();
+      if(e && e.name==='NotFoundError') throw new Error('已取消選擇裝置');
+      throw e;
+    });
+  }
+
+  function disconnect(){
+    if(device && device.gatt && device.gatt.connected) device.gatt.disconnect();
+    characteristic=null; refreshBtn();
+  }
+
+  function writeChunk(bytes){
+    if(characteristic.properties.writeWithoutResponse && characteristic.writeValueWithoutResponse)
+      return characteristic.writeValueWithoutResponse(bytes);
+    if(characteristic.writeValueWithResponse) return characteristic.writeValueWithResponse(bytes);
+    return characteristic.writeValue(bytes);
+  }
+
+  function writeBytes(data){
+    if(!connected()) return Promise.reject(new Error('印表機尚未連接'));
+    var CHUNK=180, offset=0;
+    function next(){
+      if(offset>=data.length) return Promise.resolve();
+      var slice=data.slice(offset, offset+CHUNK);
+      offset+=slice.length;
+      return writeChunk(slice).then(function(){
+        return new Promise(function(r){ setTimeout(r,12); });
+      }).then(next);
+    }
+    return next();
+  }
+
+  // 把 canvas 轉成 ESC/POS 點陣（GS v 0），分段送出避免印表機緩衝溢位
+  function canvasToEscPos(canvas){
+    var W=canvas.width, H=canvas.height, bytesPerRow=Math.ceil(W/8);
+    var ctx=canvas.getContext('2d');
+    var img=ctx.getImageData(0,0,W,H).data;
+    var out=[0x1B,0x40]; // ESC @ 初始化
+    var BAND=128;
+    for(var y0=0;y0<H;y0+=BAND){
+      var bandH=Math.min(BAND,H-y0);
+      out.push(0x1D,0x76,0x30,0x00, bytesPerRow&0xFF,(bytesPerRow>>8)&0xFF, bandH&0xFF,(bandH>>8)&0xFF);
+      for(var y=y0;y<y0+bandH;y++){
+        for(var bx=0;bx<bytesPerRow;bx++){
+          var byte=0;
+          for(var bit=0;bit<8;bit++){
+            var x=bx*8+bit;
+            if(x<W){
+              var i=(y*W+x)*4;
+              var dark=(img[i]+img[i+1]+img[i+2])/3<160 && img[i+3]>40;
+              if(dark) byte|=(0x80>>bit);
+            }
+          }
+          out.push(byte);
+        }
+      }
+    }
+    out.push(0x0A,0x0A,0x0A,0x0A); // 走紙
+    return new Uint8Array(out);
+  }
+
+  function receiptCanvas(title, lines){
+    var W=384, lineH=34, H=90+lines.length*lineH+70;
+    var canvas=document.createElement('canvas'); canvas.width=W; canvas.height=H;
+    var ctx=canvas.getContext('2d');
+    ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#000'; ctx.textBaseline='top';
+    ctx.font='bold 34px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(title, W/2, 16);
+    ctx.font='24px sans-serif';
+    var y=76;
+    lines.forEach(function(l){
+      if(l==='---'){ ctx.fillRect(8,y+14,W-16,2); y+=lineH; return; }
+      if(l.right!==undefined){
+        ctx.textAlign='left'; ctx.fillText(l.left, 8, y);
+        ctx.textAlign='right'; ctx.fillText(l.right, W-8, y);
+      } else {
+        ctx.textAlign=l.center?'center':'left';
+        ctx.fillText(l.text, l.center?W/2:8, y);
+      }
+      y+=lineH;
+    });
+    ctx.textAlign='center'; ctx.font='22px sans-serif';
+    ctx.fillText('謝謝惠顧', W/2, y+8);
+    return canvas;
+  }
+
+  function printReceipt(sale){
+    if(!connected()) return Promise.reject(new Error('印表機尚未連接'));
+    var items=[]; try{ items=JSON.parse(sale.items||'[]'); }catch(e){}
+    var lines=[{text:String(sale.createdAt||''),center:true},'---'];
+    items.forEach(function(it){
+      lines.push({left:it.name+' x'+it.qty, right:'$'+Number(it.lineTotal||it.price*it.qty).toLocaleString()});
+    });
+    lines.push('---');
+    if(Number(sale.discount)) lines.push({left:'折扣', right:'-$'+Number(sale.discount).toLocaleString()});
+    lines.push({left:'總計', right:'$'+Number(sale.total).toLocaleString()});
+    lines.push({left:'付款', right:String(sale.method||'現金')});
+    if(sale.method==='現金'){
+      lines.push({left:'實收', right:'$'+Number(sale.received).toLocaleString()});
+      lines.push({left:'找零', right:'$'+Number(sale.change).toLocaleString()});
+    }
+    if(sale.status==='voided') lines.push({text:'（已作廢）',center:true});
+    return writeBytes(canvasToEscPos(receiptCanvas(state.shopName, lines)));
+  }
+
+  function testPrint(){
+    if(!connected()) return Promise.reject(new Error('印表機尚未連接'));
+    var lines=[{text:'藍牙印表機測試',center:true},'---',
+      {left:'店名',right:state.shopName},
+      {left:'時間',right:new Date().toLocaleString('zh-TW',{hour12:false})}];
+    return writeBytes(canvasToEscPos(receiptCanvas('測試列印', lines)));
+  }
+
+  return { supported:supported, connected:connected, connect:connect, disconnect:disconnect,
+           printReceipt:printReceipt, testPrint:testPrint, refreshBtn:refreshBtn };
+})();
+
+$('bleConnectBtn').onclick=function(){
+  if(BlePrinter.connected()){ BlePrinter.disconnect(); toast('已中斷印表機連接'); return; }
+  BlePrinter.connect().then(function(dev){ toast('已連接 '+(dev.name||'藍牙印表機')); })
+    .catch(function(e){ toast(e.message); });
+};
+$('bleTestBtn').onclick=function(){
+  BlePrinter.testPrint().then(function(){ toast('測試列印已送出'); })
+    .catch(function(e){ toast('列印失敗：'+e.message); });
+};
+BlePrinter.refreshBtn();
 
 // ---------- 設定 ----------
 $('saveShopBtn').onclick=function(){
