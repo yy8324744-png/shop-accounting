@@ -528,10 +528,15 @@ dialog::backdrop{background:rgba(9,38,76,.5)}
   <section id="page-leave" class="hidden">
     <p class="eyebrow">EMPLOYEE RECORDS</p><h1>員工資料、年資與特休</h1>
     <p>正職與工讀的資料及特休試算。</p>
-    <div class="card"><h3>特休天數設定</h3>
+    <div class="card"><h3>特休設定（週年制法定試算）</h3>
+    <p>法定天數依到職日自動計算（滿6個月3日、1年7日、2年10日、3年14日、5年15日、10年起每年+1至30日），不可改小；額外給假為公司福利加項。</p>
     <label>員工</label><select id="leaveStaff"></select>
     <label>到職日</label><input id="leaveHire" type="date">
-    <label>特休天數</label><input id="leaveDays" type="number" min="0" step="0.5">
+    <label>額外給假（公司福利假）天數</label><input id="leaveDays" type="number" min="0" step="0.5" value="0">
+    <label>每週工時（部分工時比例用，0=全職40小時）</label><input id="leaveWeeklyHours" type="number" min="0" max="60" step="0.5" value="0">
+    <label>遞延日數（勞雇協商遞延至次一年度）</label><input id="leaveDeferredDays" type="number" min="0" step="0.5" value="0">
+    <label>遞延一日工資基準（原年度終結時）</label><input id="leaveDeferredWage" type="number" min="0" step="1" value="0">
+    <label>遞延到期日</label><input id="leaveDeferredExpiry" type="date">
     <button class="big" style="margin-top:12px" onclick="saveLeaveSetting()">儲存特休設定</button></div>
     <div class="card"><h3>請假紀錄</h3>
     <label>員工</label><select id="leaveRecStaff"></select>
@@ -540,7 +545,9 @@ dialog::backdrop{background:rgba(9,38,76,.5)}
     <label>假別</label><select id="leaveType"><option>特休</option><option>事假</option><option>病假</option><option>其他</option></select>
     <label>備註</label><input id="leaveNote">
     <button class="big" style="margin-top:12px" onclick="saveLeave()">新增請假紀錄</button></div>
-    <div class="card"><h3>特休剩餘天數</h3><div id="leaveSummary"></div>
+    <div class="card"><h3>特休法定試算與未休結算清單</h3>
+    <button onclick="exportLeaveCsv()">匯出結算 CSV</button>
+    <div id="leaveSummary"></div>
     <h3>請假明細</h3><div id="leaveList"></div></div>
   </section>
 
@@ -1465,12 +1472,72 @@ function localPayrollCalc(month){
       pay:st.type==='monthly'?st.amount:0};
   });
 }
-// 特休
+// 特休（週年制法定試算，勞基法第38條；後端未部署時本機同邏輯計算）
+function leaveAddMonths(dt,n){var y=dt.getFullYear(),m=dt.getMonth()+n;
+  y+=Math.floor(m/12);m=((m%12)+12)%12;
+  var last=new Date(y,m+1,0).getDate();
+  return new Date(y,m,Math.min(dt.getDate(),last))}
+function leaveFmt(dt){return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')
+  +'-'+String(dt.getDate()).padStart(2,'0')}
+function statutoryTierDays(y){if(y<1)return 0;if(y<2)return 7;if(y<3)return 10;
+  if(y<5)return 14;if(y<10)return 15;return Math.min(30,15+(y-9))}
+function statutoryLeave(hireDate,asOf){
+  if(!hireDate)return null;
+  var hire=new Date(hireDate+'T00:00:00'),at=new Date((asOf||today())+'T00:00:00');
+  if(isNaN(hire)||isNaN(at))return null;
+  var years=0;while(leaveAddMonths(hire,(years+1)*12)<=at)years++;
+  if(years>=1)return{days:statutoryTierDays(years),years:years,tier:'滿 '+years+' 年',
+    periodStart:leaveFmt(leaveAddMonths(hire,years*12)),
+    periodEnd:leaveFmt(new Date(leaveAddMonths(hire,(years+1)*12)-86400000)),
+    nextDate:leaveFmt(leaveAddMonths(hire,(years+1)*12)),
+    nextDays:statutoryTierDays(years+1)};
+  if(leaveAddMonths(hire,6)<=at)return{days:3,years:0,tier:'滿 6 個月',
+    periodStart:leaveFmt(leaveAddMonths(hire,6)),
+    periodEnd:leaveFmt(new Date(leaveAddMonths(hire,12)-86400000)),
+    nextDate:leaveFmt(leaveAddMonths(hire,12)),nextDays:7};
+  return{days:0,years:0,tier:at<hire?'未到職':'未滿 6 個月',
+    periodStart:hireDate,
+    periodEnd:leaveFmt(new Date(leaveAddMonths(hire,6)-86400000)),
+    nextDate:leaveFmt(leaveAddMonths(hire,6)),nextDays:3};
+}
+function prorateDays(days,weekly){var wh=Number(weekly)||0;
+  if(!wh||wh>=40)return days;return Math.ceil(days*wh/40*2)/2}
+function leaveCalcLocal(settings,records,asOf){
+  var at=asOf||today();
+  return settings.map(function(st){
+    var stat=st.hireDate?statutoryLeave(st.hireDate,at):null;
+    var statutory=stat?prorateDays(stat.days,st.weeklyHours):0;
+    var extra=Math.max(0,Number(st.extraDays!=null&&st.extraDays!==''?st.extraDays:st.days)||0);
+    var deferred=Math.max(0,Number(st.deferredDays)||0);
+    var defActive=deferred&&(!st.deferredExpiry||st.deferredExpiry>=at)?deferred:0;
+    var used=records.filter(function(x){return String(x.staffId)===String(st.staffId)
+      &&x.type==='特休'&&(!stat||(x.date>=stat.periodStart&&x.date<=stat.periodEnd))})
+      .reduce(function(sum,x){return sum+(Number(x.days)||0)},0);
+    var total=statutory+extra+defActive;
+    return{staffId:st.staffId,staffName:st.staffName,hireDate:st.hireDate||'',asOf:at,
+      tier:stat?stat.tier:'未設定到職日',statutoryDays:statutory,extraDays:extra,
+      deferredDays:defActive,deferredExpiredDays:deferred-defActive,
+      deferredWageBase:Number(st.deferredWageBase)||0,
+      totalDays:total,usedDays:used,
+      remainingDays:Math.max(0,Math.round((total-used)*100)/100),
+      periodStart:stat?stat.periodStart:'',periodEnd:stat?stat.periodEnd:'',
+      nextDate:stat?stat.nextDate:'',nextDays:stat?stat.nextDays:0,
+      dailyWage:0,unusedPay:0,
+      deferredExpiredPay:Math.round((deferred-defActive)*(Number(st.deferredWageBase)||0))};
+  });
+}
+var leaveCalcRows=[];
 async function saveLeaveSetting(){
   var sel=$('leaveStaff');
   var data={staffId:sel.value,staffName:staffNameOf(sel),
-    days:Number($('leaveDays').value),hireDate:$('leaveHire').value};
-  if(!isFinite(data.days)||data.days<0){msg('特休天數不可為負數');return}
+    extraDays:Number($('leaveDays').value),days:Number($('leaveDays').value),
+    hireDate:$('leaveHire').value,
+    weeklyHours:Number($('leaveWeeklyHours').value)||0,
+    deferredDays:Number($('leaveDeferredDays').value)||0,
+    deferredWageBase:Number($('leaveDeferredWage').value)||0,
+    deferredExpiry:$('leaveDeferredExpiry').value};
+  if(!isFinite(data.extraDays)||data.extraDays<0){msg('額外給假天數不可為負數');return}
+  if(data.hireDate&&data.hireDate>today()){msg('到職日不可為未來日期');return}
   try{await api('saveLeaveSetting',{data:data});msg('特休設定已儲存')}
   catch(e){if(!isUnknownAction(e)){msg(e.message);return}
     var list=lsGet('posLeaveSettings').filter(function(x){return x.staffId!==data.staffId});
@@ -1486,6 +1553,13 @@ async function saveLeave(){
   if(!data.date||!data.days||data.days<=0){msg('請填請假日期與正確天數');return}
   try{await api('saveLeave',{data:data});msg('請假紀錄已新增')}
   catch(e){if(!isUnknownAction(e)){msg(e.message);return}
+    if(data.type==='特休'){
+      var calc=leaveCalcLocal(lsGet('posLeaveSettings'),lsGet('posLeaveRecords'),data.date)
+        .filter(function(x){return String(x.staffId)===String(data.staffId)})[0];
+      if(!calc){msg('請先設定該員工到職日與特休');return}
+      if(data.days>calc.remainingDays){
+        msg('特休剩餘 '+calc.remainingDays+' 天，不足請假 '+data.days+' 天');return}
+    }
     var list=lsGet('posLeaveRecords');
     list.unshift(Object.assign({id:'local-'+Date.now()},data));
     lsSet('posLeaveRecords',list);msg('後端尚未部署特休，已存本機');
@@ -1498,19 +1572,38 @@ async function deleteLeave(id){
     lsSet('posLeaveRecords',lsGet('posLeaveRecords').filter(function(x){return x.id!==id}))}
   loadLeave();
 }
+function exportLeaveCsv(){
+  var head='員工,到職日,年資級距,本期起,本期迄,法定天數,額外給假,遞延,已休,剩餘,一日工資,未休折算,遞延到期折算,下一級距日期,下一級距天數';
+  var lines=leaveCalcRows.map(function(c){return[c.staffName,c.hireDate,c.tier,
+    c.periodStart,c.periodEnd,c.statutoryDays,c.extraDays,c.deferredDays,c.usedDays,
+    c.remainingDays,c.dailyWage,c.unusedPay,c.deferredExpiredPay,c.nextDate,c.nextDays]
+    .map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')});
+  var blob=new Blob(['\ufeff'+head+'\n'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='特休未休結算-'+today()+'.csv';a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+}
 async function loadLeave(){
-  var settings,records;
-  try{var r=await api('leaveData');settings=r.settings;records=r.records}
+  var settings,records,calc=null;
+  try{var r=await api('leaveData');settings=r.settings;records=r.records;calc=r.calc}
   catch(e){settings=lsGet('posLeaveSettings');records=lsGet('posLeaveRecords')}
-  $('leaveSummary').innerHTML=settings.length?'<div class="table-scroll"><table><tr><th>員工</th><th>到職日</th>'
-    +'<th>特休天數</th><th>已休（特休）</th><th>剩餘天數</th></tr>'
-    +settings.map(function(st){
-      var used=records.filter(function(x){
-        return String(x.staffId)===String(st.staffId)&&x.type==='特休'})
-        .reduce(function(s,x){return s+(Number(x.days)||0)},0);
-      return '<tr><td>'+esc(st.staffName)+'</td><td>'+esc(st.hireDate||'')
-        +'</td><td>'+st.days+'</td><td>'+used+'</td><td>'
-        +(Number(st.days)-used)+'</td></tr>'}).join('')+'</table></div>'
+  if(!calc)calc=leaveCalcLocal(settings,records);
+  leaveCalcRows=calc;
+  $('leaveSummary').innerHTML=calc.length?'<div class="table-scroll"><table><tr><th>員工</th><th>到職日</th>'
+    +'<th>年資級距</th><th>本期</th><th>法定天數</th><th>額外給假</th><th>遞延</th>'
+    +'<th>已休（特休）</th><th>剩餘天數</th><th>未休折算</th><th>下一級距</th></tr>'
+    +calc.map(function(c){
+      var pay=c.dailyWage?('NT$'+Number(c.unusedPay).toLocaleString()
+        +'（一日工資 '+Number(c.dailyWage).toLocaleString()+'）'):'未設定薪資';
+      if(c.deferredExpiredPay)pay+='；遞延到期折算 NT$'
+        +Number(c.deferredExpiredPay).toLocaleString();
+      return '<tr><td>'+esc(c.staffName)+'</td><td>'+esc(c.hireDate||'未設定')
+        +'</td><td>'+esc(c.tier)+'</td><td>'+esc(c.periodStart)+'～'+esc(c.periodEnd)
+        +'</td><td>'+c.statutoryDays+'</td><td>'+c.extraDays+'</td><td>'+c.deferredDays
+        +'</td><td>'+c.usedDays+'</td><td>'+c.remainingDays+'</td><td>'+pay
+        +'</td><td>'+esc(c.nextDate)+' 起 '+c.nextDays+' 天</td></tr>'}).join('')
+    +'</table></div>'
+    +'<p>未休折算＝剩餘天數×一日工資（月薪÷30；時薪×每日正常工時），年度終結或離職時發給；遞延到期未休按原年度工資基準折算。</p>'
     :'<p>尚無特休設定</p>';
   $('leaveList').innerHTML=records.length?'<div class="table-scroll"><table><tr><th>日期</th><th>員工</th>'
     +'<th>假別</th><th>天數</th><th>備註</th><th></th></tr>'

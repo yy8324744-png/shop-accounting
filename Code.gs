@@ -42,7 +42,9 @@ var HEADERS = {
            'staffId', 'staffName', 'createdAt',
            'parkName', 'memberId', 'discountReason', 'pointsUsed', 'noPoints'],
   '薪資設定': ['id', 'staffId', 'staffName', 'type', 'amount', 'fromMonth', 'createdAt'],
-  '特休設定': ['id', 'staffId', 'staffName', 'days', 'hireDate', 'note', 'updatedAt'],
+  '特休設定': ['id', 'staffId', 'staffName', 'days', 'hireDate', 'note', 'updatedAt',
+               'extraDays', 'weeklyHours', 'deferredDays', 'deferredWageBase',
+               'deferredExpiry'],
   '請假紀錄': ['id', 'staffId', 'staffName', 'date', 'days', 'type', 'note', 'createdAt'],
   '公告': ['id', 'title', 'content', 'staffId', 'staffName', 'createdAt']
 };
@@ -179,7 +181,10 @@ function doPost(e) {
         return json_({ ok: true, payroll: payrollCalc_(body.month) });
       case 'leaveData':
         return json_({ ok: true, settings: readRows_(LEAVE_SHEET),
-                       records: readRows_(LEAVE_RECORD_SHEET).reverse() });
+                       records: readRows_(LEAVE_RECORD_SHEET).reverse(),
+                       calc: leaveCalc_(body.asOf) });
+      case 'leaveCalc':
+        return json_({ ok: true, calc: leaveCalc_(body.asOf) });
       case 'saveLeaveSetting':
         requireAdmin_(me);
         return json_({ ok: true, setting: saveLeaveSetting_(body.data || {}) });
@@ -881,15 +886,159 @@ function payrollCalc_(month) {
   });
 }
 
+// ---------- 特休法定試算（週年制，勞基法第 38 條） ----------
+// 舊欄位 days 為手動天數，改制後視為「額外給假（公司福利假）」加項，
+// 法定天數依到職日自動計算、不可被改小。extraDays 為新欄位，days 同步寫入相容舊版。
+function parseDate_(d) {
+  if (!validDate_(d)) return null;
+  var p = String(d).split('-');
+  return new Date(+p[0], +p[1] - 1, +p[2]);
+}
+function fmtDate_(dt) {
+  function z(n) { return (n < 10 ? '0' : '') + n; }
+  return dt.getFullYear() + '-' + z(dt.getMonth() + 1) + '-' + z(dt.getDate());
+}
+function todayStr_() {
+  return Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
+}
+// 到職日加 n 個月；月底/閏年 2/29 夾到該月最後一天（如 2/29 滿一年為隔年 2/28）
+function addMonths_(dt, n) {
+  var y = dt.getFullYear(), m = dt.getMonth() + n;
+  y += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+  var last = new Date(y, m + 1, 0).getDate();
+  return new Date(y, m, Math.min(dt.getDate(), last));
+}
+function statutoryTierDays_(years) { // 滿 years 年（>=1）該年度法定天數
+  if (years < 1) return 0;
+  if (years < 2) return 7;
+  if (years < 3) return 10;
+  if (years < 5) return 14;
+  if (years < 10) return 15;
+  return Math.min(30, 15 + (years - 9)); // 滿10年16日，滿24年起30日封頂
+}
+// 週年制：回傳 asOf 當下本期法定天數、期間、下一級距
+function statutoryLeave_(hireDate, asOf) {
+  var hire = parseDate_(hireDate), at = parseDate_(asOf) || parseDate_(todayStr_());
+  if (!hire) return null;
+  if (at < hire) return { days: 0, years: 0, tier: '未到職',
+    periodStart: hireDate, periodEnd: fmtDate_(addMonths_(hire, 6)),
+    nextDate: fmtDate_(addMonths_(hire, 6)), nextDays: 3 };
+  var years = 0;
+  while (addMonths_(hire, (years + 1) * 12) <= at) years++;
+  if (years >= 1) {
+    return { days: statutoryTierDays_(years), years: years,
+      tier: '滿 ' + years + ' 年',
+      periodStart: fmtDate_(addMonths_(hire, years * 12)),
+      periodEnd: fmtDate_(new Date(addMonths_(hire, (years + 1) * 12).getTime() - 86400000)),
+      nextDate: fmtDate_(addMonths_(hire, (years + 1) * 12)),
+      nextDays: statutoryTierDays_(years + 1) };
+  }
+  if (addMonths_(hire, 6) <= at) {
+    return { days: 3, years: 0, tier: '滿 6 個月',
+      periodStart: fmtDate_(addMonths_(hire, 6)),
+      periodEnd: fmtDate_(new Date(addMonths_(hire, 12).getTime() - 86400000)),
+      nextDate: fmtDate_(addMonths_(hire, 12)), nextDays: 7 };
+  }
+  return { days: 0, years: 0, tier: '未滿 6 個月',
+    periodStart: hireDate,
+    periodEnd: fmtDate_(new Date(addMonths_(hire, 6).getTime() - 86400000)),
+    nextDate: fmtDate_(addMonths_(hire, 6)), nextDays: 3 };
+}
+function extraDaysOf_(st) {
+  var v = (st.extraDays === '' || st.extraDays == null) ? st.days : st.extraDays;
+  return Math.max(0, Number(v) || 0);
+}
+// 部分工時比例：每週工時/40，不足 0.5 日進位（不得低於法定標準）
+function prorateDays_(days, weeklyHours) {
+  var wh = Number(weeklyHours) || 0;
+  if (!wh || wh >= 40) return days;
+  return Math.ceil(days * wh / 40 * 2) / 2;
+}
+function dailyWageOf_(staffId, asOf, weeklyHours) {
+  var month = String(asOf || todayStr_()).slice(0, 7);
+  var setting = readRows_(PAYROLL_SHEET).filter(function (x) {
+    return x.staffId === staffId && (!x.fromMonth || String(x.fromMonth) <= month);
+  }).sort(function (a, b) {
+    return String(a.fromMonth) < String(b.fromMonth) ? -1 : 1; }).pop();
+  if (!setting) return 0;
+  var amount = Number(setting.amount) || 0;
+  if (setting.type === 'hourly') {
+    var wh = Number(weeklyHours) || 0;
+    var perDay = wh ? Math.min(8, wh / 5) : 8; // 前一日正常工時估算
+    return Math.round(amount * perDay * 100) / 100;
+  }
+  return Math.round(amount / 30 * 100) / 100; // 月薪 ÷ 30
+}
+function leaveCalc_(asOf) {
+  var at = validDate_(asOf) ? asOf : todayStr_();
+  var records = readRows_(LEAVE_RECORD_SHEET);
+  return readRows_(LEAVE_SHEET).map(function (st) {
+    var stat = st.hireDate ? statutoryLeave_(st.hireDate, at) : null;
+    var statutory = stat ? prorateDays_(stat.days, st.weeklyHours) : 0;
+    var extra = extraDaysOf_(st);
+    var deferred = Math.max(0, Number(st.deferredDays) || 0);
+    var deferredActive = deferred && (!st.deferredExpiry || st.deferredExpiry >= at)
+      ? deferred : 0;
+    var deferredExpired = deferred - deferredActive;
+    var used = records.filter(function (x) {
+      return x.staffId === st.staffId && x.type === '特休' && stat
+        && x.date >= stat.periodStart && x.date <= stat.periodEnd;
+    }).reduce(function (sum, x) { return sum + (Number(x.days) || 0); }, 0);
+    if (!stat) used = records.filter(function (x) {
+      return x.staffId === st.staffId && x.type === '特休';
+    }).reduce(function (sum, x) { return sum + (Number(x.days) || 0); }, 0);
+    var total = statutory + extra + deferredActive;
+    var remaining = Math.max(0, Math.round((total - used) * 100) / 100);
+    var dailyWage = dailyWageOf_(st.staffId, at, st.weeklyHours);
+    return { staffId: st.staffId, staffName: st.staffName,
+      hireDate: st.hireDate || '', asOf: at,
+      tier: stat ? stat.tier : '未設定到職日',
+      years: stat ? stat.years : 0,
+      statutoryDays: statutory, extraDays: extra,
+      deferredDays: deferredActive, deferredExpiredDays: deferredExpired,
+      deferredWageBase: Number(st.deferredWageBase) || 0,
+      deferredExpiry: st.deferredExpiry || '',
+      totalDays: total, usedDays: used, remainingDays: remaining,
+      periodStart: stat ? stat.periodStart : '',
+      periodEnd: stat ? stat.periodEnd : '',
+      nextDate: stat ? stat.nextDate : '', nextDays: stat ? stat.nextDays : 0,
+      weeklyHours: Number(st.weeklyHours) || 0,
+      dailyWage: dailyWage,
+      unusedPay: Math.round(remaining * dailyWage),
+      deferredExpiredPay: Math.round(deferredExpired
+        * (Number(st.deferredWageBase) || 0)) };
+  });
+}
+
 function saveLeaveSetting_(d) {
   if (!d.staffId) throw new Error('請選員工');
   var old = readRows_(LEAVE_SHEET).filter(function (x) {
     return x.staffId === d.staffId; })[0];
-  if (Number(d.days) < 0 || !isFinite(Number(d.days))) throw new Error('特休天數錯誤');
+  var extra = (d.extraDays !== undefined && d.extraDays !== '')
+    ? Number(d.extraDays) : Number(d.days);
+  if (!isFinite(extra) || extra < 0) throw new Error('額外給假天數錯誤');
+  var hireDate = String(d.hireDate || (old ? old.hireDate : '') || '');
+  if (hireDate && !validDate_(hireDate)) throw new Error('到職日錯誤');
+  if (hireDate && hireDate > todayStr_()) throw new Error('到職日不可為未來日期');
+  var weekly = (d.weeklyHours !== undefined && d.weeklyHours !== '')
+    ? Number(d.weeklyHours) : (old ? Number(old.weeklyHours) || 0 : 0);
+  if (!isFinite(weekly) || weekly < 0 || weekly > 60)
+    throw new Error('每週工時錯誤（0-60，0 表示全職）');
+  var deferred = (d.deferredDays !== undefined && d.deferredDays !== '')
+    ? Number(d.deferredDays) : (old ? Number(old.deferredDays) || 0 : 0);
+  var defWage = (d.deferredWageBase !== undefined && d.deferredWageBase !== '')
+    ? Number(d.deferredWageBase) : (old ? Number(old.deferredWageBase) || 0 : 0);
+  var defExpiry = String(d.deferredExpiry !== undefined
+    ? d.deferredExpiry : (old ? old.deferredExpiry || '' : ''));
+  if (!isFinite(deferred) || deferred < 0) throw new Error('遞延日數錯誤');
+  if (!isFinite(defWage) || defWage < 0) throw new Error('遞延工資基準錯誤');
+  if (defExpiry && !validDate_(defExpiry)) throw new Error('遞延到期日錯誤');
   var lStaff = staffById_(d.staffId); if (!lStaff) throw new Error('找不到員工');
   var row = { id: old ? old.id : Utilities.getUuid(), staffId: d.staffId,
-    staffName: lStaff.name, days: Math.max(0, Number(d.days) || 0),
-    hireDate: String(d.hireDate || (old ? old.hireDate : '')),
+    staffName: lStaff.name, days: extra, extraDays: extra,
+    hireDate: hireDate, weeklyHours: weekly,
+    deferredDays: deferred, deferredWageBase: defWage,
+    deferredExpiry: defExpiry,
     note: d.note !== undefined ? String(d.note || '') : (old ? old.note : ''),
     updatedAt: now_() };
   if (old) updateRow_(LEAVE_SHEET, old.id, row); else addRow_(LEAVE_SHEET, row);
@@ -900,9 +1049,21 @@ function saveLeave_(d) {
   if (!d.staffId || !validDate_(d.date)) throw new Error('請選員工與請假日期');
   if (!(Number(d.days) > 0)) throw new Error('請假天數須大於 0');
   var rStaff = staffById_(d.staffId); if (!rStaff) throw new Error('找不到員工');
+  var type = String(d.type || '特休');
+  if (type === '特休') {
+    // 已休超過本期應給（法定＋額外＋遞延）擋下，不可出現負剩餘
+    var st = readRows_(LEAVE_SHEET).filter(function (x) {
+      return x.staffId === d.staffId; })[0];
+    if (!st) throw new Error('請先設定該員工到職日與特休');
+    var calc = leaveCalc_(d.date).filter(function (x) {
+      return x.staffId === d.staffId; })[0];
+    if (calc && Number(d.days) > calc.remainingDays)
+      throw new Error('特休剩餘 ' + calc.remainingDays + ' 天，不足請假 '
+        + Number(d.days) + ' 天');
+  }
   var row = { id: Utilities.getUuid(), staffId: d.staffId,
     staffName: rStaff.name, date: d.date,
-    days: Number(d.days), type: String(d.type || '特休'),
+    days: Number(d.days), type: type,
     note: String(d.note || ''), createdAt: now_() };
   addRow_(LEAVE_RECORD_SHEET, row);
   return row;
