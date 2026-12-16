@@ -237,9 +237,73 @@ dialog::backdrop{background:rgba(0,0,0,.8)}
 #previewScroll img{background:#fff}
 #comboWrap{background:rgba(0,0,0,.85)!important}
 #comboWrap .card{border-color:#c9a45c;background:#111}
+
+/* ===== 設計大改版：精品黑金（hero 圖＋玻璃擬態＋圖示卡；功能文字不變） ===== */
+:root{--gold:#c9a45c;--gold2:#e3c67e;--ink:#0a0906;--panel:rgba(24,20,12,.72);--line2:rgba(201,164,92,.35)}
+body{background:#070605 url('assets/hero.webp') center top/cover fixed no-repeat;color:#efe3c8;font-family:"Noto Sans TC",system-ui,sans-serif}
+body::before{content:'';position:fixed;inset:0;background:linear-gradient(180deg,rgba(5,4,2,.55),rgba(5,4,2,.88) 45%,#070605 85%);pointer-events:none;z-index:0}
+header,main,footer{position:relative;z-index:1}
+h1,h2{font-family:"Noto Serif TC","Songti TC",serif;letter-spacing:.14em;color:#f3e6c4}
+.eyebrow{color:var(--gold);letter-spacing:.42em;font-size:10px}
+header{background:rgba(8,7,4,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--line2);box-shadow:0 10px 40px rgba(0,0,0,.55)}
+.brand-logo{width:52px;height:52px;object-fit:cover;border-radius:50%;border:1px solid var(--gold);box-shadow:0 0 0 3px rgba(201,164,92,.18),0 6px 18px rgba(0,0,0,.6)}
+.account button{border-radius:999px;border:1px solid rgba(201,164,92,.28);background:rgba(255,255,255,.03);color:#e9dcc0;transition:.25s}
+.account button:hover{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#141005;border-color:var(--gold)}
+.card{background:var(--panel);backdrop-filter:blur(16px);border:1px solid var(--line2);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,235,190,.08);padding:26px}
+button{border-radius:12px;transition:.22s}
+button:active{transform:scale(.98)}
+.big{background:linear-gradient(180deg,#f0d79a,var(--gold2) 45%,#b18c45);color:#171106;border:1px solid #d9ba77;border-radius:14px;box-shadow:0 12px 30px rgba(201,164,92,.28);letter-spacing:.18em;font-weight:700}
+.big:hover{filter:brightness(1.07)}
+input,select,textarea{background:rgba(0,0,0,.45);border:1px solid rgba(201,164,92,.35);border-radius:12px;color:#f3e6c4;padding:13px 14px}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,164,92,.22);outline:none}
+label{color:#cbbd97;letter-spacing:.08em}
+/* 登入 hero＋玻璃卡 */
+#loginView{max-width:560px!important;padding:0;overflow:hidden;border-radius:26px}
+.login-hero{position:relative;height:230px;background:url('assets/hero.webp') center 38%/cover}
+.login-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(10,8,4,.92))}
+.login-hero img{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:96px;height:96px;object-fit:cover;border-radius:50%;border:2px solid var(--gold);box-shadow:0 14px 40px rgba(0,0,0,.7);z-index:1}
+.login-body{padding:8px 34px 34px;text-align:left}
+.login-body h1{text-align:center;font-size:30px}
+.login-body .eyebrow{text-align:center}
+.login-body>p{text-align:center;color:#c9b98f;line-height:1.9}
+/* 工作台圖示卡 */
+#page-home .pos-grid{gap:18px}
+#page-home .product{position:relative;padding:30px 24px;border-radius:20px;background:linear-gradient(160deg,rgba(38,31,17,.9),rgba(14,12,7,.92));border:1px solid var(--line2);box-shadow:0 18px 44px rgba(0,0,0,.5);line-height:1.85;color:#c9b98f;overflow:hidden}
+#page-home .product::before{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(227,198,126,.14),transparent 70%);transform:translateX(-100%);transition:.6s}
+#page-home .product:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 26px 54px rgba(0,0,0,.6),0 0 0 1px rgba(201,164,92,.25)}
+#page-home .product:hover::before{transform:translateX(100%)}
+#page-home .product b{font-family:"Noto Serif TC",serif;font-size:21px;letter-spacing:.16em;color:#f3e6c4}
+.card-icon{display:grid;place-items:center;width:58px;height:58px;margin-bottom:16px;font-size:27px;border-radius:17px;background:radial-gradient(circle at 30% 25%,rgba(240,215,154,.35),rgba(201,164,92,.1));border:1px solid var(--line2);box-shadow:inset 0 1px 0 rgba(255,240,200,.25)}
+/* POS 商品格 */
+.stepbar button{border-radius:999px;padding:12px 20px}
+.stepbar button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#171106;font-weight:700;box-shadow:0 10px 26px rgba(201,164,92,.3)}
+.mode button{border-radius:18px;padding:26px;font-size:19px;background:linear-gradient(160deg,rgba(38,31,17,.9),rgba(14,12,7,.92))}
+.mode button.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 16px 36px rgba(0,0,0,.55)}
+#productGrid{gap:14px}
+#productGrid .product{position:relative;padding:22px 18px 18px;border-radius:17px;background:linear-gradient(165deg,#211b10,#100d07);border:1px solid rgba(201,164,92,.3);box-shadow:0 14px 32px rgba(0,0,0,.48);overflow:hidden;line-height:1.7}
+#productGrid .product::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+#productGrid .product:hover{transform:translateY(-3px);border-color:var(--gold)}
+#productGrid .product b{font-size:17px;color:#f6ead0}
+.cat-chip{display:inline-block;margin:4px 0 8px;padding:2px 11px;border-radius:999px;font-size:11px;letter-spacing:.14em;color:#171106;background:linear-gradient(180deg,var(--gold2),var(--gold));font-weight:700}
+.price-tag{display:block;font-size:19px;font-weight:800;color:var(--gold2);letter-spacing:.04em}
+/* 購物車 */
+.cartline{padding:14px 4px;border-bottom:1px dashed rgba(201,164,92,.28)}
+.cartline button{border-radius:999px;min-width:38px}
+#cartSubtotal,#coTotal,#changeLine{color:var(--gold2)}
+table th{background:rgba(201,164,92,.12);color:var(--gold2);letter-spacing:.12em}
+dialog{background:rgba(18,15,9,.96);border:1px solid var(--line2);border-radius:22px;color:#efe3c8;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+#toast{background:linear-gradient(180deg,#2a2213,#171208);border:1px solid var(--gold);color:#f3e6c4;border-radius:999px}
+@media(max-width:640px){
+ body{background-attachment:scroll}
+ .login-hero{height:180px}.login-body{padding:4px 22px 26px}
+ .card{padding:20px;border-radius:17px}
+ #page-home .product{padding:24px 20px}
+ .brand-logo{width:42px;height:42px}
+ button{min-height:46px}
+}
 </style></head><body>
 <header>
-  <div class="brand"><span class="mark">✦</span><div>星拓<small>STARO · POS</small></div></div>
+  <div class="brand"><img class="brand-logo" src="assets/logo.webp" alt="STARO"><div>星拓<small>STARO · POS</small></div></div>
   <nav class="account">
     <button onclick="showPage('home')">工作台</button>
     <button onclick="showPage('pos')">POS 收銀台</button>
@@ -257,11 +321,14 @@ dialog::backdrop{background:rgba(0,0,0,.8)}
 <main>
   <!-- 登入（共用會計系統帳號） -->
   <section id="loginView" class="card" style="max-width:520px;margin:auto">
+    <div class="login-hero"><img src="assets/logo.webp" alt="STARO"></div>
+    <div class="login-body">
     <p class="eyebrow">STARO ACCESS</p><h1>店家登入</h1>
     <p>使用星拓會計系統帳號登入，POS 結帳收入會直接進會計系統。</p>
     <label>帳號</label><input id="loginAccount" autocomplete="username" autocapitalize="none" style="width:100%">
     <label>密碼</label><input id="loginPassword" type="password" autocomplete="current-password" style="width:100%">
     <button class="big" style="width:100%;margin-top:16px;background:#1d324d;color:#fff" onclick="doLogin()">登入店家系統</button>
+    </div>
   </section>
 
   <div id="appView" class="hidden">
@@ -269,13 +336,13 @@ dialog::backdrop{background:rgba(0,0,0,.8)}
   <section id="page-home">
     <p class="eyebrow">STARO WORKSPACE</p><h1>門市工作台</h1><p>選擇要使用的系統。</p>
     <div class="pos-grid">
-      <button class="product" onclick="showPage('pos')"><b>POS 系統</b>點餐、收款、出單、查訂單與門市營業統計。<br><br>前往 POS 收銀台</button>
-      <button class="product" onclick="showPage('attendance')"><b>員工打卡</b>打卡、排班與員工資料，和收銀分開。</button>
-      <button class="product" onclick="showPage('schedule')"><b>排班</b>員工排班與班表。</button>
-      <button class="product" onclick="showPage('access')"><b>員工入口管理</b>員工資料與入口開通。</button>
-      <button class="product" onclick="showPage('payroll')"><b>薪資與加班</b>薪資設定、工時與加班費試算。</button>
-      <button class="product" onclick="showPage('leave')"><b>員工資料與特休</b>特休天數、請假紀錄與剩餘天數。</button>
-      <button class="product" onclick="showPage('notices')"><b>員工公告</b>公告收發。</button>
+      <button class="product" onclick="showPage('pos')"><span class="card-icon">🧾</span><b>POS 系統</b>點餐、收款、出單、查訂單與門市營業統計。<br><br>前往 POS 收銀台</button>
+      <button class="product" onclick="showPage('attendance')"><span class="card-icon">🕐</span><b>員工打卡</b>打卡、排班與員工資料，和收銀分開。</button>
+      <button class="product" onclick="showPage('schedule')"><span class="card-icon">🗓️</span><b>排班</b>員工排班與班表。</button>
+      <button class="product" onclick="showPage('access')"><span class="card-icon">👥</span><b>員工入口管理</b>員工資料與入口開通。</button>
+      <button class="product" onclick="showPage('payroll')"><span class="card-icon">💰</span><b>薪資與加班</b>薪資設定、工時與加班費試算。</button>
+      <button class="product" onclick="showPage('leave')"><span class="card-icon">🌴</span><b>員工資料與特休</b>特休天數、請假紀錄與剩餘天數。</button>
+      <button class="product" onclick="showPage('notices')"><span class="card-icon">📢</span><b>員工公告</b>公告收發。</button>
     </div>
   </section>
 
@@ -555,7 +622,7 @@ async function loadProducts(){
 function renderProducts(){
   $('productGrid').innerHTML=state.products.length?state.products.map(function(p){
     return '<button class="product" onclick="addToCart(\''+p.id+'\')"><b>'+esc(p.name)+'</b>'
-      +(String(p.isCombo)==='1'?'（套餐）':'')+esc(p.category||'一般')+'<br>'+money(p.price)+'</button>'}).join('')
+      +(String(p.isCombo)==='1'?'（套餐）':'')+'<br><span class="cat-chip">'+esc(p.category||'一般')+'</span><span class="price-tag">'+money(p.price)+'</span></button>'}).join('')
     :'<p>尚無商品，請先＋新增商品</p>';
   $('productAdminList').innerHTML=state.products.map(function(p){
     return '<div class="cartline"><span>'+esc(p.name)+(String(p.isCombo)==='1'?'（套餐）':'')+' '+money(p.price)+'</span>'
