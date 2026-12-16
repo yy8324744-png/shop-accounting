@@ -108,6 +108,135 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 #previewScroll img{background:#fff;width:min(92vw,384px);height:auto;display:block}
 input,select{padding:11px;border:1px solid #d8dde4;border-radius:9px;font:inherit}
 label{display:block;margin:10px 0 4px;color:var(--muted);font-size:13px}
+
+/* ===== 高級黑金（使用者選定風格，覆蓋原版視覺；功能與文字不變） ===== */
+:root{--green:#c9a45c;--line:#3a3220;--muted:#b3a37f;background:#0a0a0a;color:#e9dcc0;color-scheme:dark}
+html{background:#0a0a0a}
+body{background:radial-gradient(1200px 600px at 50% -10%,#1c1810 0%,#0a0a0a 55%);color:#e9dcc0}
+::selection{background:#c9a45c;color:#000}
+a{color:#c9a45c}
+hr{border-top:1px solid #3a3220}
+small{color:#b3a37f}
+
+/* 頁首 */
+header{background:#000;border-bottom:1px solid #c9a45c;box-shadow:0 6px 24px rgba(0,0,0,.6)}
+.brand{color:#c9a45c;letter-spacing:.25em;font-weight:600}
+.brand small{color:#8f7f57;letter-spacing:.3em}
+.mark{background:#000;color:#c9a45c;border:1px solid #c9a45c;border-radius:6px}
+.account{color:#b3a37f}
+.online{color:#c9a45c;background:#141109;border:1px solid #55482a;border-radius:2px;letter-spacing:.1em}
+footer{color:#8f7f57}
+
+/* 標題 */
+h1,h2,h3{color:#e9dcc0;letter-spacing:.08em;font-weight:600}
+h1{letter-spacing:.12em}
+.eyebrow{color:#c9a45c;letter-spacing:.35em}
+.subtitle,.helper{color:#b3a37f}
+.field-label{color:#cbbd97;letter-spacing:.1em}
+p{color:#d8c9a6}
+
+/* 卡片與區塊 */
+.card,.records,.auth-card,.slim-module{background:#111;border:1px solid #3a3220;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+#loginView{border-color:#c9a45c;background:linear-gradient(180deg,#141109,#0d0d0d)}
+.stats article{background:#141414;border:1px solid #3a3220;border-radius:8px;box-shadow:none}
+.stats article:nth-child(2n),.stats article:nth-child(3n){background:#141414;border-color:#3a3220}
+.stats p{color:#b3a37f;letter-spacing:.1em}
+.stats strong,.stats .accent strong,.stats article:nth-child(3n) strong{color:#c9a45c}
+.stats small{color:#8f7f57}
+.stats .accent{background:#191510;border-color:#55482a}
+.notice,.admin-bar,.live-total{background:#141109;border:1px solid #55482a;color:#e9dcc0;border-radius:6px}
+.live-total strong{color:#c9a45c}
+.badge{background:#191510;color:#c9a45c;border:1px solid #55482a;border-radius:2px}
+.status{background:#241d0e;color:#e3c67e;border-radius:2px}
+.settled{background:#12241a;color:#7fc98f}
+.over{background:#2a140f;color:#e08a6d}
+.error{background:#2a140f;border:1px solid #7a3b26;color:#f0b49b;border-radius:6px}
+.empty{color:#8f7f57}
+.explanation{color:#b3a37f}
+.audit-item{border-bottom:1px solid #2a2517}
+.audit-item small{color:#8f7f57}
+.member-line{border-bottom:1px solid #2a2517}
+.member-line small{color:#b3a37f}
+.new-member-code{color:#c9a45c}
+.employee-entry-link{background:#141109;border:1px solid #55482a;color:#e9dcc0;border-radius:6px}
+.employee-entry-link small{color:#b3a37f}
+.employee-entry-link:hover{background:#1c1810}
+
+/* 按鈕 */
+button,.button-link{background:#1a1a1a;border:1px solid #55482a;color:#e9dcc0;border-radius:4px;letter-spacing:.06em}
+button:hover,.button-link:hover{background:#23200f;border-color:#c9a45c;color:#e3c67e}
+button:focus-visible,a:focus-visible{outline:2px solid #c9a45c;outline-offset:2px}
+button:disabled{opacity:.45}
+.primary,.slim-module a.primary{background:linear-gradient(180deg,#e3c67e,#c9a45c);border-color:#c9a45c;color:#000;font-weight:700;letter-spacing:.15em;box-shadow:none}
+.primary:hover{background:linear-gradient(180deg,#eed49a,#d4b06a);color:#000}
+button.big{background:linear-gradient(180deg,#e3c67e,#c9a45c);border:1px solid #c9a45c;color:#000;font-weight:700;letter-spacing:.2em;border-radius:4px}
+button.big:hover{background:linear-gradient(180deg,#eed49a,#d4b06a);color:#000;border-color:#e3c67e}
+button[style*="#1d324d"],button[style*="#0d9488"]{background:linear-gradient(180deg,#e3c67e,#c9a45c)!important;color:#000!important;border:1px solid #c9a45c;letter-spacing:.25em}
+#save,#productSubmit,.dialog-actions .primary{background:linear-gradient(180deg,#e3c67e,#c9a45c);border-color:#c9a45c;color:#000}
+#save:hover,#productSubmit:hover{background:linear-gradient(180deg,#eed49a,#d4b06a)}
+#cancel{background:#1a1a1a;color:#b3a37f;border-color:#55482a}
+#voidSubmit,.dialog-actions .danger{background:#3a1710;border-color:#7a3b26;color:#f0b49b}
+#voidSubmit:hover,.dialog-actions .danger:hover{background:#4a1d13;border-color:#a0502f}
+button[aria-pressed=true],.ledger-member-choices button[aria-pressed=true],.date-button-grid button[aria-pressed=true],.month-button-grid button[aria-pressed=true]{background:#c9a45c;border-color:#c9a45c;color:#000;font-weight:700;box-shadow:none}
+.auth-tabs{background:#141109;border:1px solid #3a3220;border-radius:4px}
+.auth-tabs button{background:transparent;border:0;color:#b3a37f}
+.auth-tabs button.active{background:#c9a45c;color:#000;box-shadow:none;font-weight:700}
+.business-entry{background:#141414;border:1px solid #3a3220;color:#e9dcc0;border-radius:8px}
+.business-entry small{color:#b3a37f}
+.business-entry:hover{border-color:#c9a45c}
+.business-entry.active{background:linear-gradient(180deg,#e3c67e,#c9a45c);color:#000;border-color:#c9a45c;box-shadow:none}
+.business-entry.active small{color:#3a3220}
+.business-entry.active:hover{background:linear-gradient(180deg,#eed49a,#d4b06a)}
+.entry-keypad button{background:#1a1a1a;border:1px solid #55482a;color:#e3c67e;border-radius:6px;box-shadow:none}
+.entry-keypad button:active{transform:translateY(2px)}
+.entry-display{background:#000;border:1px solid #55482a;color:#c9a45c}
+.button-date-trigger,.ledger-amount-button{background:#141109;border:1px solid #55482a;color:#e9dcc0;box-shadow:none}
+.admin-bar select{background:#0a0a0a;color:#e9dcc0;border:1px solid #55482a}
+
+/* 工作台與商品 */
+.product{background:#1a1a1a;border:1px solid #3a3220;border-radius:6px;color:#cbbd97;text-align:left}
+.product b{color:#e9dcc0;letter-spacing:.08em;font-weight:600}
+.product:hover{background:#201c11;border-color:#c9a45c;color:#e9dcc0}
+.stepbar button{border-radius:2px;letter-spacing:.1em}
+.stepbar button.on{background:#c9a45c;border-color:#c9a45c;color:#000;font-weight:700}
+.mode button{background:#1a1a1a;border:1px solid #55482a;color:#e9dcc0;border-radius:6px;letter-spacing:.15em}
+.mode button:hover{border-color:#c9a45c;color:#e3c67e}
+.mode button.on{background:#c9a45c;border-color:#c9a45c;color:#000;font-weight:700}
+.cartline{border-bottom:1px solid #2a2517;color:#e9dcc0}
+.qty button{background:#1a1a1a;border:1px solid #55482a;color:#c9a45c;border-radius:4px}
+p.big,.big{color:#e9dcc0}
+p.big span{color:#c9a45c}
+
+/* 表單 */
+label{color:#cbbd97;letter-spacing:.06em}
+input,select,textarea{background:#0a0a0a;border:1px solid #55482a;color:#e9dcc0;border-radius:4px}
+input:focus,select:focus,textarea:focus{border-color:#c9a45c;box-shadow:0 0 0 3px rgba(201,164,92,.25);outline:none}
+input::placeholder,textarea::placeholder{color:#6f6247}
+input[type="checkbox"],input[type="radio"]{accent-color:#c9a45c}
+.auth-card input:focus{border-color:#c9a45c;box-shadow:0 0 0 3px rgba(201,164,92,.25)}
+.toolbar label{color:#cbbd97}
+.tools>span{color:#8f7f57}
+
+/* 表格 */
+table{color:#e9dcc0}
+th{background:#000;color:#c9a45c;letter-spacing:.15em;border-top:1px solid #55482a;border-bottom:1px solid #55482a}
+td{border-bottom:1px solid #2a2517}
+tbody tr:nth-child(even){background:#161410}
+tbody tr:hover{background:#1c1810}
+.updated{color:#8f7f57}
+.note{color:#d8c9a6}
+
+/* 對話框、提示、列印預覽（收據圖維持黑白） */
+dialog{background:#111;border:1px solid #c9a45c;color:#e9dcc0;border-radius:10px;box-shadow:0 25px 100px rgba(0,0,0,.8)}
+dialog::backdrop{background:rgba(0,0,0,.8)}
+#toast{background:#000;color:#e3c67e;border:1px solid #c9a45c;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.7)}
+#msg{background:#000;color:#e3c67e;border:1px solid #c9a45c;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.7)}
+#previewWrap{background:rgba(0,0,0,.9)}
+#previewWrap>div:first-child{color:#c9a45c!important;letter-spacing:.3em}
+#previewScroll{border:1px solid #55482a;border-radius:4px}
+#previewScroll img{background:#fff}
+#comboWrap{background:rgba(0,0,0,.85)!important}
+#comboWrap .card{border-color:#c9a45c;background:#111}
 </style></head><body>
 <header>
   <div class="brand"><span class="mark">✦</span><div>星拓<small>STARO · POS</small></div></div>
