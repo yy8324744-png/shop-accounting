@@ -1,0 +1,559 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>店家 POS 收銀台 · 星拓</title>
+<style>:root{font-family:Inter,"Noto Sans TC",system-ui,sans-serif;color:#1e2936;background:#f6f7f3;font-synthesis:none;--green:#213a5b;--muted:#727881;--line:#dee3e8}*{box-sizing:border-box}body{margin:0}button,input,textarea{font:inherit}button,a,input,textarea{-webkit-tap-highlight-color:transparent}button{border:1px solid #d8dde4;background:white;color:#2f3a48;padding:11px 16px;border-radius:9px;cursor:pointer;font-size:14px;white-space:nowrap}button:hover{background:#e8edf2}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visible{outline:3px solid #b49a55;outline-offset:3px}a{color:inherit;text-decoration:none}header{height:93px;padding:0 5%;background:#fff;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:650}.brand small{display:block;font-size:9px;letter-spacing:2.5px;color:#8a8f95;margin-top:4px}.mark{display:grid;place-items:center;width:43px;height:43px;background:#1d324d;color:#f8f1d9;border-radius:12px;font-size:23px}.account{display:flex;align-items:center;gap:18px;font-size:12px;color:var(--muted)}.online{color:#3f5571;background:#e8edf4;border-radius:20px;padding:7px 12px}.account a{text-decoration:underline}main{max-width:1450px;margin:auto;padding:45px 5% 20px}.heading{display:flex;align-items:center;justify-content:space-between;gap:20px}.eyebrow{font-size:10px;letter-spacing:2.3px;color:#7a828c;margin:0 0 12px;font-weight:600}h1{font-size:34px;letter-spacing:-1px;font-weight:650;margin:0}h2{font-size:18px;margin:0}.subtitle{color:var(--muted);font-size:14px;margin:12px 0}.primary{background:var(--green);color:white;border-color:var(--green);padding:13px 20px}.primary:hover{background:#172d49}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:33px 0 23px}.toolbar label{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600}.toolbar input{width:auto;padding:9px 12px}.tools{display:flex;align-items:center;gap:10px}.tools>span{font-size:11px;color:#7f8690;margin-right:6px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin-bottom:30px}.stats article{background:white;border:1px solid var(--line);border-radius:13px;padding:24px 22px;min-height:163px}.stats p{font-size:13px;color:#727881;margin:0 0 16px}.stats strong{font-size:clamp(22px,2.5vw,33px);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.5px;display:block;overflow-wrap:anywhere}.stats small{display:block;color:#888e95;font-size:11px;margin-top:13px}.stats .accent{background:#e1e7ef;border-color:#c8d3e0}.stats .accent strong{color:#32435a}.records{border-radius:14px;border:1px solid var(--line);background:white;overflow:hidden}.section-title{padding:24px;display:flex;justify-content:space-between;align-items:center;gap:15px}.section-title p{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.7}.badge{border-radius:20px;padding:6px 11px;background:#f2f5ed;font-size:11px;color:#717a86;white-space:nowrap}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;background:#f8faf6;font-size:11px;color:#797f88;font-weight:500;padding:15px 19px;border-top:1px solid #e3e8ee;border-bottom:1px solid #e3e8ee;white-space:nowrap}td{padding:20px 19px;border-bottom:1px solid #f0f2ec;vertical-align:middle}td:first-child{white-space:nowrap;font-weight:600}.number{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}tr:last-child td{border-bottom:0}.status{display:inline-block;padding:5px 9px;border-radius:5px;background:#f9f0dc;color:#9a7223;font-size:11px;white-space:nowrap}.settled{background:#eaf3e6;color:#487440}.over{background:#f8e9e3;color:#ab6145}.note{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;min-width:160px;max-width:260px}.updated{font-size:10px;display:block;color:#8a8f96;margin-top:5px;line-height:1.5;overflow-wrap:anywhere}.row-actions{display:flex;gap:8px}.row-actions button{padding:6px 9px;font-size:11px}.empty{padding:58px 20px;text-align:center;font-weight:400!important;color:#888e97;line-height:2}.explanation{display:flex;gap:10px;font-size:12px;color:#7b8189;margin-top:20px;line-height:1.9}.explanation span{padding-top:10px}.explanation p{margin:8px 0}footer{display:flex;justify-content:space-between;font-size:10px;color:#8a919b;margin:40px 0 15px}footer a{text-decoration:underline}input,textarea{display:block;width:100%;border:1px solid #d2d9e2;border-radius:8px;padding:12px 13px;background:#fff;color:#242f3e;outline:none}input:focus,textarea:focus{border-color:#50637b;box-shadow:0 0 0 3px #ced8e5}textarea{resize:vertical}label{font-size:13px;font-weight:550}dialog label input,dialog label textarea{margin-top:9px}dialog{border:1px solid #d1d8e1;border-radius:18px;padding:29px;width:min(570px,calc(100vw - 28px));max-height:90vh;color:#242f3e;box-shadow:0 25px 100px #121f3130}dialog::backdrop{background:#111e2e80;backdrop-filter:blur(3px)}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:15px}.dialog-head button{border:0;padding:8px}.dialog-head .eyebrow{margin-bottom:8px}.helper{color:#7e8691;font-size:12px;line-height:1.8}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}.live-total{display:flex;justify-content:space-between;padding:17px;background:#e6ecf3;border-radius:8px;margin:18px 0;font-size:13px;align-items:center}.live-total strong{font-size:22px}.optional{font-size:11px;color:#8e96a0;font-weight:400}.dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:23px}.error{background:#fff0e9;border:1px solid #f0d5c6;color:#985239;border-radius:8px;padding:12px 15px;font-size:13px;line-height:1.7}.hidden{display:none!important}#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#22344b;color:white;border-radius:12px;padding:15px 23px;max-width:90%;box-shadow:0 10px 40px #1b2b4033;font-size:14px}.audit-item{padding:18px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.8}.audit-item p{margin:6px 0}.audit-item small{color:var(--muted)}@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.account .online{display:none}.tools>span{display:none}}@media(max-width:600px){header{height:auto;min-height:80px;padding:16px 20px;gap:15px}.brand{font-size:16px}.mark{width:36px;height:36px}.account{display:grid;gap:5px;font-size:10px;max-width:150px;overflow-wrap:anywhere}.account a{justify-self:end}main{padding:30px 17px 15px}h1{font-size:27px}.heading{align-items:flex-start;flex-direction:column}.heading .primary{width:100%}.toolbar{flex-wrap:wrap;margin-top:25px}.tools{width:100%;justify-content:flex-end}.stats{gap:10px}.stats article{padding:18px 14px;min-height:145px}.stats strong{font-size:24px}.stats small{line-height:1.6}.section-title{padding:19px}.section-title p{max-width:220px}.stats p{font-size:11px}dialog{padding:22px}.form-grid{grid-template-columns:1fr}th,td{padding:15px}.explanation{font-size:11px}}
+.auth-view{padding:60px 20px;display:grid;place-items:center}.auth-card{width:min(440px,100%);padding:35px;background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 14px 65px #1e293808}.auth-card h1{font-size:27px}.auth-card label{display:block;margin-top:20px}.auth-card input{margin-top:8px}.wide{display:block;width:100%;margin-top:22px}.notice{font-size:13px;background:#e4eaf3;border-radius:8px;padding:13px;line-height:1.8}.admin-bar{display:flex;align-items:center;justify-content:space-between;padding:17px 20px;background:#e2e8f0;border:1px solid #ccd7e5;border-radius:12px;margin-top:26px;gap:15px}.admin-bar>div{display:flex;align-items:center;gap:15px}.admin-bar select{font:inherit;font-size:14px;padding:10px 12px;border:1px solid #bdcadb;border-radius:8px;background:white;color:#273548;max-width:350px}#passwordForm label,#memberForm label{display:block;margin-top:18px}#membersDialog{width:min(630px,calc(100vw - 28px))}.member-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--line);font-size:13px}.member-line button{font-size:11px;padding:7px 10px}.member-line small{display:block;color:var(--muted);margin-top:4px}hr{border:0;border-top:1px solid var(--line);margin:25px 0}#account{max-width:170px;overflow-wrap:anywhere}.account button{font-size:11px;padding:7px 10px}@media(max-width:600px){.auth-view{padding-top:30px}.auth-card{padding:26px}.admin-bar{padding:14px;align-items:flex-end}.admin-bar>div{display:grid;gap:8px}.admin-bar select{max-width:180px}.account{max-width:170px;grid-template-columns:1fr 1fr;gap:5px}.account #account{grid-column:1/-1}.account button{font-size:10px;padding:6px}.account .online{display:none}}
+.heading-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.button-link{display:inline-block;padding:13px 17px;border:1px solid #c6d1de;border-radius:9px;font-size:13px;background:white;color:#334964}.button-link:hover{background:#e5ebf3}@media(max-width:600px){.heading-actions{width:100%}.heading-actions>*{flex:1;text-align:center}}
+.auth-tabs{display:flex;gap:6px;padding:5px;background:#eaeff4;border-radius:10px;margin:24px 0}.auth-tabs button{flex:1;border:0;background:transparent;color:#737e8b}.auth-tabs button.active{background:white;color:#2e4159;box-shadow:0 2px 9px #222e3e10}.new-member-code{display:block;text-align:center;font-size:56px;letter-spacing:9px;color:#263c57;margin:20px 0;font-variant-numeric:tabular-nums}
+
+.new-member-code{font-size:28px;letter-spacing:1px;overflow-wrap:anywhere}.member-line>div{min-width:0;overflow-wrap:anywhere}
+
+.ledger-member-choices{display:flex;gap:9px;flex-wrap:wrap}.ledger-member-choices button{min-height:54px;white-space:normal;font-size:14px}.ledger-member-choices button[aria-pressed=true]{background:#294160;color:white;border-color:#294160}.admin-bar>div{flex-wrap:wrap}.admin-bar>div>label{width:100%}
+
+.button-date-trigger{min-height:54px;padding:13px 18px;font-size:17px;margin:5px 0;background:#eef3fa}.button-date-dialog{width:min(460px,calc(100vw - 20px));padding:23px}.date-navigation{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:20px 0}.date-navigation button{min-height:52px;font-size:15px}.date-button-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}.month-button-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.date-button-grid button,.month-button-grid button{min-height:58px;padding:10px 4px;font-size:19px}.date-button-grid button[aria-pressed=true],.month-button-grid button[aria-pressed=true]{background:#334c6d;color:white}.button-date-dialog .dialog-head button{min-width:48px;min-height:48px}.button-date-dialog .wide{min-height:54px}
+
+.ledger-amount-button{width:100%;min-height:64px;font-size:22px;text-align:left;background:#ebf1f8;border:2px solid #cbd7e7;margin-top:9px;padding:16px}.entry-display{display:block;font-size:36px;text-align:right;background:#e3eaf4;padding:23px 15px;border-radius:12px;margin:19px 0;overflow-wrap:anywhere}.entry-keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.entry-keypad button{min-height:68px;font-size:28px;font-weight:600;background:#e7edf5;border:1px solid #c9d5e5;border-radius:12px}.entry-keypad .entry-wide{grid-column:span 2}#ledgerNumberDialog{width:min(430px,calc(100vw - 18px))}#ledgerNumberDialog .wide{min-height:58px}.dialog-head button{min-width:46px;min-height:46px}@media(max-width:600px){#ledgerNumberDialog{margin:auto 0 0;width:100%;max-width:none;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}.entry-keypad button{min-height:70px;font-size:30px}}
+:root{--green:#0873de;--line:#d9e6f5;background:#f3f7fd;color:#193451}body{background:#f3f7fd}.brand{gap:9px;color:#123c76;letter-spacing:2px}.brand small{letter-spacing:2.1px;color:#5e82b2}.brand-emblem{width:66px;height:46px;object-fit:contain;flex-shrink:0}.primary{background:linear-gradient(120deg,#078aee,#075bc9);border-color:#0872d9;box-shadow:0 3px 8px #0570d016}.primary:hover{background:#095cc1}.online{color:#1d6ab9;background:#eaf4ff}.auth-view{display:grid;grid-template-columns:minmax(380px,1.1fr) minmax(400px,.9fr);max-width:1160px;margin:45px auto 60px;padding:0;border:1px solid #dce7f7;border-radius:23px;overflow:hidden;background:white;box-shadow:0 20px 60px #0c3c7c12;align-items:stretch}.auth-brand-panel{display:flex;flex-direction:column;justify-content:space-between;background:#073775 url('/assets/staro-login.svg') center/cover;min-height:730px;padding:48px 43px;color:white;position:relative}.auth-brand-identity{display:flex;align-items:center;gap:7px}.auth-brand-identity img{width:175px;height:117px;object-fit:contain;filter:drop-shadow(0 6px 24px #023d8d40)}.auth-brand-name{font-size:42px;font-weight:750;letter-spacing:8px;white-space:nowrap;line-height:1.25}.auth-brand-name small{display:block;font-size:13px;letter-spacing:4px;font-weight:500;margin-top:8px}.auth-brand-eyebrow{font-size:10px;letter-spacing:2.4px;color:#a3d8ff}.auth-brand-copy{margin-top:60px}.auth-brand-copy h2{font-size:39px;font-weight:600;line-height:1.5;letter-spacing:2px;margin:16px 0}.auth-brand-copy p{font-size:13px;line-height:2.1;color:#c4e3ff}.brand-feature-row{display:flex;gap:25px;margin-top:65px;padding-top:25px;border-top:1px solid #6ac1ff40}.brand-feature-row>div{display:flex;align-items:center;gap:8px;font-size:11px;color:#d4eaff}.brand-feature-row svg{width:27px;height:27px;color:#a4d9ff;flex-shrink:0}.auth-card{width:auto;max-width:none;border:0;border-radius:0;padding:53px 47px;box-shadow:none;align-self:center}.auth-card .eyebrow{color:#688ab1}.auth-card h1{color:#123f79}.auth-card input:focus{border-color:#2588eb;box-shadow:0 0 0 3px #e2efff}.auth-tabs{background:#edf4fc}.auth-tabs button.active{color:#0968ce;box-shadow:0 2px 9px #083e8a0c}.auth-card .notice{background:#edf5ff;color:#34618e}.brand-feature-row+div{display:none}footer{border-bottom:0;position:relative;padding-bottom:25px}footer:after{content:'';display:block;height:45px;width:230px;background:url('/assets/staro-wave.svg') center/100% 100% no-repeat;position:absolute;right:0;bottom:-20px;opacity:.85;pointer-events:none}.stats .accent{background:linear-gradient(135deg,#eef7ff,#e2efff);border-color:#c5dcfa}.stats .accent strong{color:#075fb8}.new-member-code{color:#075ec1}.button-date-trigger,.ledger-amount-button{border-color:#cadef3;background:#f4f9ff;color:#235b97}.auth-card .primary{min-height:52px}.ledger-member-choices button[aria-pressed=true]{background:linear-gradient(120deg,#0b8be9,#0966c9);border-color:#0976db}.date-button-grid button[aria-pressed=true],.month-button-grid button[aria-pressed=true]{background:#0879da}.entry-display{background:#eaf4ff;color:#154f90}.entry-keypad button{color:#174d8b;background:linear-gradient(#fff,#edf5ff);border-color:#c8daf1;box-shadow:0 3px 0 #cadaef}.entry-keypad button:active{transform:translateY(2px);box-shadow:none}.ledger-amount-button{box-shadow:inset 0 -3px 0 #d8e9ff}.admin-bar{background:#eaf3ff;border-color:#cadff8}.notice{background:#edf5ff}.button-link{border-color:#c6dff8;color:#1468b4;background:#f8fbff}.button-link:hover{background:#e9f4ff}@media(min-width:641px) and (max-width:1180px){.auth-view{margin:30px 24px;grid-template-columns:minmax(270px,.85fr) minmax(350px,1fr)}.auth-brand-panel{padding:38px 25px;min-height:700px}.auth-brand-identity{flex-direction:column;align-items:flex-start;gap:3px}.auth-brand-identity img{width:160px;height:107px;margin-left:-13px}.auth-brand-name{font-size:34px}.auth-brand-copy h2{font-size:31px}.brand-feature-row{flex-direction:column;gap:15px;margin-top:35px}.auth-card{padding:40px 32px}}@media(max-width:640px){header{background:white;border-bottom:3px solid #e4effc}.brand-emblem{width:53px;height:38px}.brand{font-size:18px}.auth-view{display:flex;flex-direction:column;margin:16px 14px 45px;border-radius:18px;box-shadow:0 10px 35px #0c3c7c0a}.auth-brand-panel{min-height:0;padding:22px 25px 25px;display:block;background-position:center 35%}.auth-brand-identity{gap:0;align-items:center}.auth-brand-identity img{width:116px;height:78px;margin-left:-10px}.auth-brand-name{font-size:31px;letter-spacing:6px}.auth-brand-name small{font-size:9px;letter-spacing:3px;margin-top:5px}.auth-brand-copy{margin-top:15px}.auth-brand-eyebrow{display:none}.auth-brand-copy h2{font-size:24px;letter-spacing:1px;margin:6px 0}.auth-brand-copy h2 br{display:none}.auth-brand-copy p{font-size:11px;line-height:1.8;margin:9px 0 0}.brand-feature-row{display:none}.auth-card{padding:28px 23px}.auth-card h1{font-size:25px}.auth-card .subtitle{font-size:12px}.auth-tabs{margin-top:20px}.auth-tabs button{min-height:48px}footer:after{width:170px;height:35px;bottom:-15px}.brand small{font-size:8px;letter-spacing:1.6px}}
+#save,#productSubmit{background:linear-gradient(120deg,#16c7a4,#06a68b);border-color:#08aa8d}#save:hover,#productSubmit:hover{background:#089b82}#cancel{background:#edf0f4;color:#738299;border-color:#e0e6ee}#voidSubmit{background:linear-gradient(120deg,#ff735e,#eb483b);border-color:#ed5a4c}
+
+/* Phone typography: compact text with touch targets independent of font size. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media(max-width:640px){
+ body{font-size:14px;line-height:1.5}header{padding:12px 14px;gap:10px;flex-wrap:wrap;min-height:68px}.brand{font-size:17px}.brand-emblem{width:46px;height:34px}.brand small{font-size:8px}main{padding:22px 14px 18px}h1{font-size:24px;line-height:1.3;letter-spacing:0}h2{font-size:18px;line-height:1.4}h3{font-size:16px}.subtitle{font-size:12px;line-height:1.65;margin:9px 0}.eyebrow{font-size:9px;margin-bottom:8px}.helper,.notice{font-size:12px;line-height:1.65}.heading{gap:12px}button,.primary,.button-link{font-size:13px;min-height:44px;padding:10px 12px;white-space:normal}label,.field-label{font-size:12px}input,textarea{font-size:16px;padding:10px 12px}.dialog-head h2{font-size:18px}dialog{padding:18px;border-radius:14px;max-height:90dvh}.dialog-actions{gap:8px;flex-wrap:wrap}.entry-keypad{gap:8px;margin:12px 0}.entry-keypad button{font-size:24px;min-height:56px;padding:10px 4px}.entry-keypad .entry-action{font-size:15px}.entry-display{font-size:24px;padding:14px}.stats strong{font-size:22px}.stats article{min-height:128px;padding:16px 13px}.stats p{margin-bottom:10px}.stats small{font-size:10px}.auth-card h1{font-size:23px}.auth-brand-copy h2{font-size:21px}.auth-brand-name{font-size:27px}.auth-card{padding:24px 20px}.toolbar,.tools{gap:8px}footer{font-size:10px}.button-date-trigger{font-size:13px}
+}
+.employee-entry-link{display:block;border:1px solid #bdd9f7;background:#f1f8ff;padding:16px 18px;border-radius:12px;margin:20px 0;color:#095faf}.employee-entry-link strong{font-size:15px}.employee-entry-link small{display:block;font-size:11px;line-height:1.8;margin-top:6px;color:#6a86a4}.employee-entry-link:hover{background:#e6f2ff}@media(max-width:640px){.employee-entry-link{padding:14px;margin:16px 0}.employee-entry-link strong{font-size:14px}}
+/* Keep intrinsic control widths inside touch layouts; preserve manual pinch zoom. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}main,section,aside,form,fieldset,dialog{min-width:0}input,textarea{max-width:100%}.entry-keypad{grid-template-columns:repeat(4,minmax(0,1fr));max-width:100%;min-width:0}.entry-keypad button,.employee-code-pad button{min-width:0;padding-inline:6px;white-space:normal}.entry-display{max-width:100%;min-width:0;overflow-wrap:anywhere}dialog{max-width:calc(100vw - 24px)}@media(max-width:600px){header{height:auto;min-height:78px;gap:12px;flex-wrap:wrap;padding:16px}header nav{max-width:100%;display:flex;gap:10px;flex-wrap:wrap}.entry-keypad{gap:8px}}
+
+.business-entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}.business-entry{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;text-align:left;min-width:0;min-height:110px;padding:18px 14px;border:1px solid #c8dcf5;border-radius:12px;background:#f6faff;color:#15558f;white-space:normal}.business-entry strong{font-size:17px}.business-entry small{font-size:11px;line-height:1.7;color:#6281a0}.business-entry.active{background:linear-gradient(130deg,#087fea,#075cc4);color:white;border-color:#0873de;box-shadow:inset 0 -3px 0 #ffad46}.business-entry.active small{color:#e2f2ff}.business-entry:hover{border-color:#1688ef}.business-entry.active:hover{background:#0963c6}.staff-entry-area{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}.staff-entry-area>.field-label{font-size:11px;letter-spacing:1px;color:#6a819c;margin:0 0 9px}.staff-entry-area .employee-entry-link{margin:0}.auth-card .auth-tabs{margin-top:22px}@media(max-width:640px){.business-entry-grid{gap:9px;margin:18px 0}.business-entry{padding:14px 11px;min-height:102px}.business-entry strong{font-size:15px}.business-entry small{font-size:10px}.staff-entry-area .employee-entry-link{margin:0}}
+
+/* Shared gesture policy: rapid keypad taps are clicks; panning and pinch zoom stay available.
+   Apply to controls and their scrolling containers, including modal dialogs and generated keys. */
+html,body,dialog,button,a,input,textarea,label,[role="button"],.entry-keypad,.employee-code-pad,.date-button-grid,.month-button-grid,.date-navigation{touch-action:manipulation}
+button,.entry-keypad,.employee-code-pad{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* iOS focus zoom depends on the computed font size, including wide tablets with a mouse. */
+input:not([type="hidden"]),textarea{font-size:16px!important;font-size:max(16px,1em)!important}
+
+.member-line-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}.member-line>div:first-child{min-width:0;overflow-wrap:anywhere}.member-line small{line-height:1.8}.store-contact-fields label{display:block;margin-top:18px}.store-contact-fields textarea{margin-top:8px}@media(max-width:600px){.member-line{align-items:flex-start;flex-wrap:wrap}.member-line-actions{width:100%;justify-content:flex-start}}
+.dialog-actions .danger{background:#c83c3c;border-color:#c83c3c;color:#fff}.dialog-actions .danger:hover{background:#a92d2d;border-color:#a92d2d}
+
+/* Vivid STARO system palette shared by ledger, HR, scheduling and commerce. */
+:root{--green:#087ff5;--line:#acd5ff;--muted:#557391;background:#edf6ff;color:#123253}
+body{background:linear-gradient(145deg,#eaf5ff 0%,#f6faff 58%,#fff3df 100%);color:#123253}
+header{border-bottom:3px solid #49a7ff;box-shadow:0 3px 14px #1679d518}
+.primary{background:linear-gradient(135deg,#079cff,#0758d8);border-color:#0877e8;box-shadow:0 5px 14px #0874e82a}
+.primary:hover{background:linear-gradient(135deg,#0089ef,#064dbf)}
+button,.button-link{border-color:#9fcaf6;color:#174a7e;background:linear-gradient(#fff,#edf6ff)}
+button:hover,.button-link:hover{background:#dff0ff;border-color:#67b3f8}
+.stats article,.records,.auth-card,dialog{border-color:#a9d3ff;box-shadow:0 8px 22px #1677c915}
+.stats article{background:linear-gradient(145deg,#fff,#eef7ff)}
+.stats article:nth-child(2n){background:linear-gradient(145deg,#fff,#fff5e3);border-color:#ffd08a}
+.stats .accent{background:linear-gradient(135deg,#dff2ff,#fff0d2);border-color:#7fc2ff}
+.notice,.admin-bar,.live-total{background:linear-gradient(90deg,#e2f3ff,#fff3da);border-color:#9dccff;color:#205b92}
+.badge,.status{background:#fff0d5;color:#b76000}
+.settled{background:#dcf7e9;color:#08764b}.over{background:#ffe4df;color:#b43829}
+th{background:#eaf5ff;color:#275e91;border-color:#bcdcff}
+input:focus,textarea:focus{border-color:#168cf0;box-shadow:0 0 0 3px #d9edff}
+.button-date-trigger,.ledger-amount-button{background:linear-gradient(135deg,#e7f5ff,#fff2da);border-color:#85c4fa;color:#175e9f}
+.entry-keypad button{background:linear-gradient(#fff,#e6f3ff);border-color:#8fc4fa;color:#0755a2}
+.auth-tabs{background:#dfefff}.auth-tabs button.active{color:#075fbd;box-shadow:inset 0 -3px 0 #ff9f1c}
+.business-entry{background:linear-gradient(145deg,#fff,#eaf5ff);border-color:#8fc5fa}.business-entry.active{background:linear-gradient(135deg,#079cff,#0758d8);box-shadow:inset 0 -4px 0 #ff9f1c}
+
+/* Larger brand marks on every STARO surface, plus a stronger blue-green palette. */
+header{height:112px;min-height:112px}
+header .brand{font-size:29px!important;font-weight:900!important;gap:14px!important;line-height:1!important}
+header .brand-emblem{width:104px!important;height:74px!important;object-fit:contain}
+header .brand small{font-size:14px!important;font-weight:800!important;letter-spacing:2.5px!important;margin-top:6px!important}
+.auth-brand-identity img{width:230px!important;height:154px!important}
+.employee-welcome img{width:240px!important;height:156px!important}
+.stats article:nth-child(3n){background:linear-gradient(145deg,#fff,#ddfaec);border-color:#69d7a7}
+.stats article:nth-child(3n) strong{color:#087a50}
+.records,.auth-card,dialog{box-shadow:0 10px 28px #058b7718}
+.notice,.admin-bar,.live-total{background:linear-gradient(90deg,#dcf7ff,#def9e9 55%,#fff0ce);border-color:#64d5aa}
+button[aria-pressed=true],.ledger-member-choices button[aria-pressed=true],.date-button-grid button[aria-pressed=true],.month-button-grid button[aria-pressed=true]{background:linear-gradient(135deg,#08a9e8,#08a86f);border-color:#079c78;color:#fff;box-shadow:inset 0 -4px 0 #ff9f1c}
+#save,#productSubmit,.dialog-actions .primary{background:linear-gradient(135deg,#19cf9f,#079b68);border-color:#08a875;color:#fff}
+.online,.badge{background:#dff9ec;color:#08784f}
+tbody tr:nth-child(even){background:#f0fbf6}
+@media(max-width:640px){header{min-height:94px;height:auto}.brand-emblem,header .brand-emblem{width:76px!important;height:54px!important}header .brand{font-size:22px!important;gap:9px!important}header .brand small{font-size:10px!important;letter-spacing:1.6px!important}.auth-brand-identity img{width:150px!important;height:100px!important}.employee-welcome img{width:145px!important;height:94px!important}}
+
+/* STARO workspaces */
+.slim-workspace{width:min(960px,100%);margin-inline:auto}
+.slim-module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.slim-module{min-width:0;padding:clamp(18px,4vw,28px);background:#fff;border:1px solid var(--line);border-radius:20px}
+.slim-module h2{margin:0;font-size:1.25rem}
+.slim-module p{margin:10px 0 18px;color:#3d5877;font-size:1rem;line-height:1.55}
+.slim-module-links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.slim-module-links.hidden,#systemEntries.hidden{display:none}
+.slim-module a,.slim-module button{font-size:.9rem;min-height:42px}
+.slim-module a.primary{background:#155da7;color:#fff;text-decoration:none}
+@media(max-width:620px){.slim-module-grid{grid-template-columns:1fr;gap:12px}}
+
+.hidden{display:none!important}
+.pos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.product{padding:18px;text-align:left;background:#fff}
+.product b{display:block;font-size:17px;margin-bottom:6px}
+.stepbar{display:flex;gap:10px;margin:16px 0;flex-wrap:wrap}
+.stepbar button.on{background:#1d324d;color:#fff}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.cartline{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.qty button{padding:4px 12px}
+.big{font-size:20px;font-weight:800}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mode button{padding:34px;font-size:22px}
+.mode button.on{background:#1d324d;color:#fff}
+table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+#msg{position:fixed;left:14px;right:14px;bottom:20px;background:#1d324d;color:#fff;padding:14px 18px;border-radius:12px;display:none;z-index:99}
+#previewWrap{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:none;flex-direction:column;align-items:center;padding:16px}
+#previewScroll{overflow-y:auto;max-height:70vh;border-radius:8px}
+#previewScroll img{background:#fff;width:min(92vw,384px);height:auto;display:block}
+input,select{padding:11px;border:1px solid #d8dde4;border-radius:9px;font:inherit}
+label{display:block;margin:10px 0 4px;color:var(--muted);font-size:13px}
+</style></head><body>
+<header>
+  <div class="brand"><span class="mark">✦</span><div>星拓<small>STARO · POS</small></div></div>
+  <nav class="account">
+    <button onclick="showPage('home')">工作台</button>
+    <button onclick="showPage('pos')">POS 收銀台</button>
+    <button onclick="showPage('attendance')">員工打卡</button>
+    <button onclick="showPage('schedule')">員工排班</button>
+    <button onclick="showPage('access')">員工入口</button>
+    <span class="online">● 雲端共用</span>
+    <span id="userLine">確認店家中…</span>
+    <button id="logoutBtn" class="hidden" onclick="logout()">登出</button>
+  </nav>
+</header>
+<main>
+  <!-- 登入（共用會計系統帳號） -->
+  <section id="loginView" class="card" style="max-width:520px;margin:auto">
+    <p class="eyebrow">STARO ACCESS</p><h1>店家登入</h1>
+    <p>使用星拓會計系統帳號登入，POS 結帳收入會直接進會計系統。</p>
+    <label>帳號</label><input id="loginAccount" autocomplete="username" autocapitalize="none" style="width:100%">
+    <label>密碼</label><input id="loginPassword" type="password" autocomplete="current-password" style="width:100%">
+    <button class="big" style="width:100%;margin-top:16px;background:#1d324d;color:#fff" onclick="doLogin()">登入店家系統</button>
+  </section>
+
+  <div id="appView" class="hidden">
+  <!-- 工作台 -->
+  <section id="page-home">
+    <p class="eyebrow">STARO WORKSPACE</p><h1>門市工作台</h1><p>選擇要使用的系統。</p>
+    <div class="pos-grid">
+      <button class="product" onclick="showPage('pos')"><b>POS 系統</b>點餐、收款、出單、查訂單與門市營業統計。<br><br>前往 POS 收銀台</button>
+      <button class="product" onclick="showPage('attendance')"><b>員工打卡</b>打卡、排班與員工資料，和收銀分開。</button>
+      <button class="product" onclick="showPage('schedule')"><b>排班</b>員工排班與班表。</button>
+      <button class="product" onclick="showPage('access')"><b>員工入口管理</b>員工資料與入口開通。</button>
+    </div>
+  </section>
+
+  <!-- POS -->
+  <section id="page-pos" class="hidden">
+    <div class="heading"><div><p class="eyebrow">POINT OF SALE</p><h1>店家收銀台</h1>
+    <p>點餐、結帳與出單都在這裡。</p></div>
+    <div><button onclick="toggleProductAdmin()">＋ 新增商品</button>
+    <button onclick="loadProducts()">↻ 重新讀取商品</button></div></div>
+    <p>營業日期 <input id="posDate" type="date"></p>
+    <div class="stepbar">
+      <button id="stepBtn1" class="on" onclick="showStep(1)">1 用餐方式</button>
+      <button id="stepBtn2" onclick="showStep(2)">2 點餐</button>
+      <button id="stepBtn3" onclick="showStep(3)">3 結帳</button>
+      <button onclick="showOrders()">訂單紀錄</button>
+    </div>
+
+    <div id="step1" class="card">
+      <p class="eyebrow">STEP 01</p><h2>這位客人要怎麼用餐？</h2>
+      <p>選好內用或外帶後，再前往點餐。</p>
+      <div class="mode">
+        <button id="modeDine" onclick="setMode('dine')">🍽 內用<br><small>可填桌號</small></button>
+        <button id="modeTakeout" onclick="setMode('takeout')">🥡 外帶<br><small>歸入現場銷售</small></button>
+      </div>
+      <label>桌號／號碼牌（選填）</label><input id="tableNo">
+      <button class="big" style="margin-top:16px" onclick="showStep(2)">下一步：點餐 →</button>
+    </div>
+
+    <div id="step2" class="hidden">
+      <div class="card"><p class="eyebrow">STEP 02</p><h2>先把餐點選好</h2>
+      <p>點選菜單加入訂單，數量可用大按鍵調整；這一步不會結帳。</p>
+      <div id="productGrid" class="pos-grid">正在讀取商品…</div></div>
+      <div class="card"><h3>已選餐點 <button onclick="clearCart()" style="float:right">清空餐點</button></h3>
+      <div id="cartLines"><p>從菜單選擇餐點</p></div>
+      <p class="big">餐點小計 <span id="cartSubtotal">—</span></p>
+      <p>確認好餐點後，點「結帳」進入收款頁面。</p>
+      <button onclick="showStep(1)">上一步</button>
+      <button class="big" onclick="showStep(3)">結帳 →</button></div>
+    </div>
+
+    <div id="step3" class="card hidden">
+      <p class="eyebrow">STEP 03</p><h2>確認訂單，再收款</h2>
+      <p>餐點需修改時，回上一步調整；此頁只處理優惠與收款。</p>
+      <div id="checkoutLines"></div>
+      <label>訂單備註（選填）</label><input id="orderNote" style="width:100%">
+      <p>商品小計 <b id="coSubtotal">—</b></p>
+      <label>優惠金額</label><input id="discount" type="number" min="0" value="0" oninput="renderCheckout()">
+      <label>優惠原因</label><input id="discountReason">
+      <p class="big">優惠後應收 <span id="coTotal">NT$0</span></p>
+      <label>收款方式</label>
+      <select id="payMethod"><option>現金</option><option>信用卡</option><option>電子支付</option><option>行動支付</option></select>
+      <label>實收現金</label><input id="cashReceived" type="number" min="0" oninput="renderCheckout()">
+      <p class="big" id="changeLine">找零 —</p>
+      <button onclick="showStep(2)">← 返回點餐修改</button>
+      <button class="big" style="background:#1d324d;color:#fff" onclick="checkout()">確認已收款並結帳</button>
+      <p>按此按鈕才會儲存訂單與業績，並把收入進會計系統。系統不會實際扣款。</p>
+    </div>
+
+    <div id="productAdmin" class="card hidden">
+      <h3>店家商品管理</h3>
+      <label>商品名稱</label><input id="pName">
+      <label>單價</label><input id="pPrice" type="number" min="0">
+      <label>分類</label><input id="pCategory" value="一般">
+      <label>顯示排序（較小數字在前）</label><input id="pSort" type="number" value="0">
+      <button class="big" style="margin-top:12px" onclick="saveProduct()">儲存商品</button>
+      <div id="productAdminList"></div>
+    </div>
+
+    <div id="ordersView" class="card hidden">
+      <h3>訂單紀錄</h3>
+      <p>有效訂單 <b id="statCount">—</b>｜現場銷售 <b id="statSales">—</b>｜當日 POS 業績 <b id="statTotal">—</b></p>
+      <p>作廢訂單不計入業績。</p>
+      <div id="orderList"></div>
+    </div>
+  </section>
+
+  <!-- 打卡 -->
+  <section id="page-attendance" class="hidden">
+    <p class="eyebrow">STAFF ATTENDANCE</p><h1>員工打卡</h1>
+    <div class="card"><h3>員工編號打卡</h3>
+    <p>採台灣時間，以伺服器時間判斷。</p>
+    <label>選擇員工</label><select id="punchStaff"></select>
+    <div style="margin-top:14px;display:flex;gap:12px">
+      <button class="big" onclick="punch('in')">上班打卡</button>
+      <button class="big" onclick="punch('out')">下班打卡</button>
+    </div></div>
+    <div class="card"><h3>店家出勤紀錄</h3>
+    <label>選擇月份</label><input id="attMonth" type="month" onchange="loadAttendance()">
+    <button onclick="loadAttendance()">重新整理</button>
+    <div id="attendanceList"></div></div>
+  </section>
+
+  <!-- 排班 -->
+  <section id="page-schedule" class="hidden">
+    <p class="eyebrow">STAFF SCHEDULING</p><h1>員工排班</h1>
+    <div class="card"><h3>新增班次</h3>
+    <label>員工</label><select id="schStaff"></select>
+    <label>日期</label><input id="schDate" type="date">
+    <label>上班時間</label><input id="schStart" type="time" value="09:00">
+    <label>下班時間</label><input id="schEnd" type="time" value="17:00">
+    <label>休息時間（不計工時）</label><input id="schRest">
+    <label>備註（選填）</label><input id="schNote">
+    <button class="big" style="margin-top:12px" onclick="saveSchedule()">儲存班次</button></div>
+    <div class="card"><h3>班表</h3><div id="scheduleList"></div></div>
+  </section>
+
+  <!-- 員工入口 -->
+  <section id="page-access" class="hidden">
+    <p class="eyebrow">EMPLOYEE ACCESS</p><h1>員工入口管理</h1>
+    <p>員工使用會計系統帳號登入，只能查看自己的班表與薪資預估。停用入口只會關閉個人查詢，不會刪除員工、排班或打卡資料。</p>
+    <div class="card"><div id="accessList"></div></div>
+  </section>
+  </div>
+</main>
+
+<div id="previewWrap">
+  <div style="color:#fff;font-size:18px;font-weight:700;margin:8px 0 12px">列印預覽</div>
+  <div id="previewScroll"><img id="previewImg" alt="列印預覽"></div>
+  <div style="display:flex;gap:12px;margin-top:16px">
+    <button onclick="closePreview()">取消</button>
+    <button style="background:#0d9488;color:#fff" onclick="confirmPrint()">確認列印</button>
+  </div>
+</div>
+<div id="msg"></div>
+
+<script>
+'use strict';
+var API_URL='https://script.google.com/macros/s/AKfycbx0tu_1gxi7ZYfD2GBQEohiP3FZIwsVMHJZtyJLB_N-cblSZCuuZS8uSqGH8AB3izZo/exec';
+var state={token:localStorage.getItem('token')||'',user:JSON.parse(localStorage.getItem('user')||'null'),
+  mode:'',products:[],cart:{},staff:[],orders:[],canvas:null,lastSale:null};
+function $(id){return document.getElementById(id)}
+function msg(t){var m=$('msg');m.textContent=t;m.style.display='block';setTimeout(function(){m.style.display='none'},3600)}
+function money(n){return 'NT$'+Number(n||0).toLocaleString('en-US')}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+async function api(action,data){
+  var body=Object.assign({action:action,token:state.token},data||{});
+  var res=await fetch(API_URL,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+  var json=await res.json();
+  if(!json.ok)throw new Error(json.error||'操作失敗');
+  return json;
+}
+async function doLogin(){
+  try{
+    var r=await api('login',{account:$('loginAccount').value.trim(),password:$('loginPassword').value});
+    state.token=r.token;state.user=r.user;
+    localStorage.setItem('token',r.token);localStorage.setItem('user',JSON.stringify(r.user));
+    enterApp();
+  }catch(e){msg(e.message)}
+}
+function logout(){state.token='';state.user=null;localStorage.removeItem('token');localStorage.removeItem('user');location.reload()}
+function enterApp(){
+  $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
+  $('logoutBtn').classList.remove('hidden');
+  $('userLine').textContent=state.user.name+'（'+(state.user.title||state.user.role)+'）';
+  $('posDate').value=today();$('schDate').value=today();
+  $('attMonth').value=today().slice(0,7);
+  loadProducts();loadStaff();
+}
+function showPage(name){
+  ['home','pos','attendance','schedule','access'].forEach(function(p){
+    $('page-'+p).classList.toggle('hidden',p!==name)});
+  if(name==='attendance')loadAttendance();
+  if(name==='schedule')loadSchedule();
+  if(name==='access')renderAccess();
+  window.scrollTo(0,0);
+}
+function showStep(n){
+  if(n>1&&!state.mode){msg('請先選內用／外帶');return}
+  if(n===3&&!cartItems().length){msg('尚未選餐點');return}
+  [1,2,3].forEach(function(i){
+    $('step'+i).classList.toggle('hidden',i!==n);
+    $('stepBtn'+i).classList.toggle('on',i===n)});
+  if(n===3)renderCheckout();
+}
+function setMode(m){
+  state.mode=m;
+  $('modeDine').classList.toggle('on',m==='dine');
+  $('modeTakeout').classList.toggle('on',m==='takeout');
+}
+async function loadProducts(){
+  try{
+    var r=await api('posProducts');state.products=r.products;
+  }catch(e){
+    state.products=JSON.parse(localStorage.getItem('posProducts')||'[]');
+  }
+  renderProducts();
+}
+function renderProducts(){
+  $('productGrid').innerHTML=state.products.length?state.products.map(function(p){
+    return '<button class="product" onclick="addToCart(\''+p.id+'\')"><b>'+esc(p.name)+'</b>'
+      +esc(p.category||'一般')+'<br>'+money(p.price)+'</button>'}).join('')
+    :'<p>尚無商品，請先＋新增商品</p>';
+  $('productAdminList').innerHTML=state.products.map(function(p){
+    return '<div class="cartline"><span>'+esc(p.name)+' '+money(p.price)+'</span>'
+      +'<button onclick="deleteProduct(\''+p.id+'\')">刪除</button></div>'}).join('');
+}
+function toggleProductAdmin(){$('productAdmin').classList.toggle('hidden')}
+async function saveProduct(){
+  var data={name:$('pName').value.trim(),price:Number($('pPrice').value),
+    category:$('pCategory').value.trim()||'一般',sort:Number($('pSort').value)||0};
+  if(!data.name){msg('請填商品名稱');return}
+  try{await api('saveProduct',{data:data});msg('商品已儲存')}
+  catch(e){
+    data.id='local-'+Date.now();
+    var list=JSON.parse(localStorage.getItem('posProducts')||'[]');
+    list.push(data);localStorage.setItem('posProducts',JSON.stringify(list));
+    msg('後端尚未部署 POS 商品，已存本機');
+  }
+  $('pName').value='';$('pPrice').value='';loadProducts();
+}
+async function deleteProduct(id){
+  try{await api('deleteProduct',{id:id})}catch(e){
+    var list=JSON.parse(localStorage.getItem('posProducts')||'[]')
+      .filter(function(p){return p.id!==id});
+    localStorage.setItem('posProducts',JSON.stringify(list));
+  }
+  loadProducts();
+}
+function addToCart(id){state.cart[id]=(state.cart[id]||0)+1;renderCart()}
+function changeQty(id,d){
+  state.cart[id]=(state.cart[id]||0)+d;
+  if(state.cart[id]<=0)delete state.cart[id];
+  renderCart();
+}
+function clearCart(){state.cart={};renderCart()}
+function cartItems(){
+  return Object.keys(state.cart).map(function(id){
+    var p=state.products.filter(function(x){return x.id===id})[0];
+    return p?{id:id,name:p.name,price:Number(p.price)||0,qty:state.cart[id]}:null;
+  }).filter(Boolean);
+}
+function cartSubtotal(){return cartItems().reduce(function(s,i){return s+i.price*i.qty},0)}
+function renderCart(){
+  var items=cartItems();
+  $('cartLines').innerHTML=items.length?items.map(function(i){
+    return '<div class="cartline"><span><b>'+esc(i.name)+'</b> '+money(i.price)+'</span>'
+      +'<span class="qty"><button onclick="changeQty(\''+i.id+'\',-1)">−</button> '+i.qty
+      +' <button onclick="changeQty(\''+i.id+'\',1)">＋</button></span>'
+      +'<b>'+money(i.price*i.qty)+'</b></div>'}).join(''):'<p>從菜單選擇餐點</p>';
+  $('cartSubtotal').textContent=items.length?money(cartSubtotal()):'—';
+}
+function renderCheckout(){
+  var sub=cartSubtotal(),discount=Math.min(Number($('discount').value)||0,sub);
+  var total=sub-discount,cash=Number($('cashReceived').value)||0;
+  $('checkoutLines').innerHTML=cartItems().map(function(i){
+    return '<div class="cartline"><span>'+esc(i.name)+' x'+i.qty+'</span><b>'+money(i.price*i.qty)+'</b></div>'}).join('');
+  $('coSubtotal').textContent=money(sub);
+  $('coTotal').textContent=money(total);
+  $('changeLine').textContent=cash?'找零 '+money(Math.max(0,cash-total)):'找零 —';
+  return{ subtotal:sub,discount:discount,total:total,cash:cash };
+}
+async function checkout(){
+  var c=renderCheckout();
+  var data={date:$('posDate').value||today(),mode:state.mode,tableNo:$('tableNo').value.trim(),
+    items:cartItems(),discount:c.discount,payMethod:$('payMethod').value,
+    cashReceived:c.cash,note:$('orderNote').value.trim()};
+  try{
+    var r=await api('posCheckout',{data:data});
+    state.lastSale=r.sale;
+    msg('結帳成功，收入已進會計系統');
+  }catch(e){
+    // 後端未部署 POS 時：以收入申報進會計系統
+    await api('submitReport',{data:{type:'income',date:data.date,
+      item:'POS銷售 '+data.items.map(function(i){return i.name+'x'+i.qty}).join('、'),
+      category:'POS銷售',amount:c.total,
+      note:(data.mode==='dine'?'內用':'外帶')+'｜'+data.payMethod}});
+    state.lastSale={date:data.date,mode:data.mode,tableNo:data.tableNo,
+      items:JSON.stringify(data.items),subtotal:c.subtotal,discount:c.discount,
+      total:c.total,payMethod:data.payMethod,cashReceived:c.cash,
+      change:Math.max(0,c.cash-c.total),status:'booked'};
+    msg('結帳成功，收入已送會計系統待審核');
+  }
+  printReceipt(state.lastSale);
+  clearCart();state.mode='';setMode('');
+  $('modeDine').classList.remove('on');$('modeTakeout').classList.remove('on');
+  showStep(1);
+}
+async function showOrders(){
+  $('ordersView').classList.remove('hidden');
+  try{
+    var r=await api('posOrders',{date:$('posDate').value||today()});
+    state.orders=r.orders;
+  }catch(e){state.orders=[];msg('後端尚未部署 POS 訂單')}
+  var valid=state.orders.filter(function(o){return o.status!=='voided'});
+  $('statCount').textContent=valid.length;
+  $('statSales').textContent=money(valid.reduce(function(s,o){return s+(Number(o.total)||0)},0));
+  $('statTotal').textContent=$('statSales').textContent;
+  $('orderList').innerHTML=state.orders.length?state.orders.map(function(o){
+    return '<div class="cartline"><span>'+esc(o.createdAt||o.date)+' '
+      +(o.mode==='dine'?'內用':'外帶')+' '+esc(o.tableNo||'')+' '+esc(o.payMethod)
+      +(o.status==='voided'?'（已作廢）':'')+'</span><b>'+money(o.total)+'</b>'
+      +(o.status!=='voided'?'<button onclick="voidOrder(\''+o.id+'\')">作廢</button>':'')
+      +'<button onclick="reprintOrder(\''+o.id+'\')">補印</button></div>'}).join('')
+    :'<p>尚無訂單</p>';
+}
+async function voidOrder(id){
+  var reason=prompt('作廢原因');if(reason===null)return;
+  try{await api('voidOrder',{id:id,reason:reason});msg('訂單已作廢，會計收入已扣除');showOrders()}
+  catch(e){msg(e.message)}
+}
+function reprintOrder(id){
+  var o=state.orders.filter(function(x){return x.id===id})[0];
+  if(o)printReceipt(o);
+}
+function receiptLines(sale){
+  var items=[];try{items=JSON.parse(sale.items||'[]')}catch(e){}
+  var lines=[sale.date,'星拓會計系統','POS 收銀台',
+    (sale.mode==='dine'?'內用':'外帶')+(sale.tableNo?' '+sale.tableNo:''),'----------------'];
+  items.forEach(function(i){lines.push(i.name+' x'+i.qty+'  '+money(i.price*i.qty))});
+  lines.push('----------------','小計        '+money(sale.subtotal));
+  if(Number(sale.discount))lines.push('優惠        -'+money(sale.discount));
+  lines.push('應收        '+money(sale.total),'收款方式    '+sale.payMethod);
+  if(Number(sale.cashReceived))lines.push('實收現金    '+money(sale.cashReceived),
+    '找零        '+money(sale.change));
+  if(sale.status==='voided')lines.push('** 已作廢 **');
+  lines.push('','謝謝惠顧','----------------');
+  return lines;
+}
+function printReceipt(sale){
+  var lines=receiptLines(sale),W=384,lineH=30,pad=10;
+  var canvas=document.createElement('canvas');
+  canvas.width=W;canvas.height=pad*2+lines.length*lineH+30;
+  var ctx=canvas.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,canvas.height);
+  ctx.fillStyle='#000';ctx.textBaseline='top';
+  lines.forEach(function(line,i){
+    var bold=line.indexOf('星拓會計系統')>=0||line.indexOf('POS')>=0;
+    ctx.font=(bold?'bold 28px':'24px')+' sans-serif';
+    var t=line;
+    while(ctx.measureText(t).width>W-pad*2&&t.length>1)t=t.slice(0,-1);
+    ctx.fillText(t,bold?(W-ctx.measureText(t).width)/2:pad,pad+i*lineH);
+  });
+  state.canvas=canvas;
+  $('previewImg').src=canvas.toDataURL('image/png');
+  $('previewWrap').style.display='flex';
+}
+function closePreview(){$('previewWrap').style.display='none'}
+function confirmPrint(){
+  closePreview();
+  if(!window.AndroidPrinter||!window.AndroidPrinter.printBitmapBase64){
+    msg('請用星拓會計 App 開啟才能藍牙列印');return}
+  var canvas=state.canvas,W=canvas.width,H=canvas.height,bpr=Math.ceil(W/8);
+  var img=canvas.getContext('2d').getImageData(0,0,W,H).data;
+  var out=new Uint8Array(bpr*H);
+  for(var y=0;y<H;y++)for(var bx=0;bx<bpr;bx++){
+    var byte=0;
+    for(var bit=0;bit<8;bit++){
+      var x=bx*8+bit;
+      if(x<W){var i=(y*W+x)*4;
+        if((img[i]+img[i+1]+img[i+2])/3<160&&img[i+3]>40)byte|=(0x80>>bit);}
+    }
+    out[y*bpr+bx]=byte;
+  }
+  var bin='';
+  for(var j=0;j<out.length;j+=8192)
+    bin+=String.fromCharCode.apply(null,out.subarray(j,Math.min(j+8192,out.length)));
+  if(!window.AndroidPrinter.printBitmapBase64(btoa(bin),H))
+    msg('列印送出失敗，請確認印表機已連接');
+}
+async function loadStaff(){
+  try{var r=await api('staffList');state.staff=r.staff}
+  catch(e){state.staff=state.user?[state.user]:[]}
+  var opts=state.staff.map(function(u){
+    return '<option value="'+u.id+'">'+esc(u.name)+'（'+esc(u.account)+'）</option>'}).join('');
+  $('punchStaff').innerHTML=opts;$('schStaff').innerHTML=opts;
+}
+async function punch(type){
+  try{
+    var r=await api('punch',{staffId:$('punchStaff').value,type:type});
+    msg(r.punch.staffName+' '+(type==='in'?'上班':'下班')+'打卡 '+r.punch.time);
+    loadAttendance();
+  }catch(e){msg('後端尚未部署打卡：'+e.message)}
+}
+async function loadAttendance(){
+  try{
+    var r=await api('attendanceList',{month:$('attMonth').value});
+    $('attendanceList').innerHTML=r.records.length?'<table><tr><th>日期</th><th>員工</th><th>類型</th><th>時間</th></tr>'
+      +r.records.map(function(x){return '<tr><td>'+esc(x.date)+'</td><td>'+esc(x.staffName)
+        +'</td><td>'+(x.type==='in'?'上班':'下班')+'</td><td>'+esc(x.time)+'</td></tr>'}).join('')+'</table>'
+      :'<p>本月尚無打卡紀錄</p>';
+  }catch(e){$('attendanceList').innerHTML='<p>後端尚未部署打卡</p>'}
+}
+async function saveSchedule(){
+  var sel=$('schStaff');
+  var data={staffId:sel.value,staffName:sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].textContent:'',
+    date:$('schDate').value,start:$('schStart').value,end:$('schEnd').value,
+    rest:$('schRest').value,note:$('schNote').value};
+  try{await api('saveSchedule',{data:data});msg('班次已儲存');loadSchedule()}
+  catch(e){msg('後端尚未部署排班：'+e.message)}
+}
+async function loadSchedule(){
+  try{
+    var r=await api('scheduleList',{});
+    $('scheduleList').innerHTML=r.schedules.length?'<table><tr><th>日期</th><th>員工</th><th>上班</th><th>下班</th><th>休息</th><th>備註</th><th></th></tr>'
+      +r.schedules.map(function(x){return '<tr><td>'+esc(x.date)+'</td><td>'+esc(x.staffName)
+        +'</td><td>'+esc(x.start)+'</td><td>'+esc(x.end)+'</td><td>'+esc(x.rest||'')
+        +'</td><td>'+esc(x.note||'')+'</td><td><button onclick="deleteSchedule(\''+x.id+'\')">刪除</button></td></tr>'}).join('')+'</table>'
+      :'<p>尚無班表</p>';
+  }catch(e){$('scheduleList').innerHTML='<p>後端尚未部署排班</p>'}
+}
+async function deleteSchedule(id){
+  try{await api('deleteSchedule',{id:id});loadSchedule()}catch(e){msg(e.message)}
+}
+function renderAccess(){
+  $('accessList').innerHTML=state.staff.length?state.staff.map(function(u){
+    return '<div class="cartline"><span><b>'+esc(u.name)+'</b> '+esc(u.account)
+      +'｜'+esc(u.title||'')+'｜'+(u.role==='admin'?'管理員':'員工')+'</span>'
+      +'<span>'+(u.status==='approved'?'已開通':u.status==='pending'?'待核准':'已停用')+'</span></div>'}).join('')
+    :'<p>尚無員工資料（需管理員登入）</p>';
+}
+if(state.token&&state.user){
+  api('me').then(function(r){state.user=r.user;enterApp()})
+    .catch(function(){logout()});
+}
+</script></body></html>

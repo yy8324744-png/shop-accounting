@@ -10,11 +10,21 @@ var SPREADSHEET_ID = ''; // 綁定試算表建立時留空即可；獨立專案�
 var STAFF_SHEET = '員工';
 var REPORT_SHEET = '申報';
 var CFG_SHEET = '設定';
+var PRODUCT_SHEET = 'POS商品';
+var SALE_SHEET = 'POS銷售';
+var PUNCH_SHEET = '打卡';
+var SCHEDULE_SHEET = '排班';
 
 var HEADERS = {
   '員工': ['id', 'account', 'name', 'title', 'role', 'status', 'pwHash', 'salt', 'createdAt'],
   '申報': ['id', 'staffId', 'staffName', 'date', 'type', 'item', 'category', 'amount',
-           'note', 'status', 'returnReason', 'reviewer', 'createdAt', 'updatedAt']
+           'note', 'status', 'returnReason', 'reviewer', 'createdAt', 'updatedAt'],
+  'POS商品': ['id', 'name', 'price', 'category', 'sort', 'active', 'createdAt'],
+  'POS銷售': ['id', 'date', 'mode', 'tableNo', 'items', 'subtotal', 'discount',
+              'total', 'payMethod', 'cashReceived', 'change', 'note', 'status',
+              'reportId', 'staffId', 'staffName', 'createdAt'],
+  '打卡': ['id', 'staffId', 'staffName', 'date', 'type', 'time', 'createdAt'],
+  '排班': ['id', 'staffId', 'staffName', 'date', 'start', 'end', 'rest', 'note', 'createdAt']
 };
 var REPORT_TYPES = ['income', 'expense', 'lend', 'returned', 'borrow', 'repay'];
 
@@ -82,6 +92,41 @@ function doPost(e) {
           setCfg_('openingCash', String(Number(body.openingCash) || 0));
         return json_({ ok: true, ledgerName: getCfg_('ledgerName') || '星拓會計系統',
                        openingCash: Number(getCfg_('openingCash')) || 0 });
+      case 'posProducts':
+        return json_({ ok: true, products: readRows_(PRODUCT_SHEET)
+          .filter(function (x) { return String(x.active) !== '0'; })
+          .sort(function (a, b) { return (Number(a.sort) || 0) - (Number(b.sort) || 0); }) });
+      case 'saveProduct':
+        requireAdmin_(me);
+        return json_({ ok: true, product: saveProduct_(body.data || {}) });
+      case 'deleteProduct':
+        requireAdmin_(me);
+        deleteRow_(PRODUCT_SHEET, body.id);
+        return json_({ ok: true });
+      case 'posCheckout':
+        return json_({ ok: true, sale: posCheckout_(me, body.data || {}) });
+      case 'posOrders':
+        return json_({ ok: true, orders: readRows_(SALE_SHEET)
+          .filter(function (x) { return !body.date || x.date === body.date; }).reverse().slice(0, 300) });
+      case 'voidOrder':
+        requireAdmin_(me);
+        return json_({ ok: true, sale: voidOrder_(me, body.id, body.reason) });
+      case 'punch':
+        return json_({ ok: true, punch: punch_(me, body) });
+      case 'attendanceList':
+        return json_({ ok: true, records: readRows_(PUNCH_SHEET)
+          .filter(function (x) { return !body.month || String(x.date).indexOf(body.month) === 0; })
+          .reverse().slice(0, 1000) });
+      case 'scheduleList':
+        return json_({ ok: true, schedules: readRows_(SCHEDULE_SHEET)
+          .filter(function (x) { return (!body.from || x.date >= body.from) && (!body.to || x.date <= body.to); }) });
+      case 'saveSchedule':
+        requireAdmin_(me);
+        return json_({ ok: true, schedule: saveSchedule_(body.data || {}) });
+      case 'deleteSchedule':
+        requireAdmin_(me);
+        deleteRow_(SCHEDULE_SHEET, body.id);
+        return json_({ ok: true });
       case 'changePassword':
         changePassword_(me, body);
         return json_({ ok: true });
@@ -261,7 +306,7 @@ function ss_() {
 
 function ensureSheets_() {
   var ss = ss_();
-  [STAFF_SHEET, REPORT_SHEET, CFG_SHEET].forEach(function (name) {
+  [STAFF_SHEET, REPORT_SHEET, CFG_SHEET, PRODUCT_SHEET, SALE_SHEET, PUNCH_SHEET, SCHEDULE_SHEET].forEach(function (name) {
     var sh = ss.getSheetByName(name);
     if (!sh) sh = ss.insertSheet(name);
     if (HEADERS[name] && sh.getLastRow() === 0) {
@@ -347,4 +392,98 @@ function now_() {
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+
+// ---------- POS / 打卡 / 排班（星拓 POS 擴充，舊 API 相容） ----------
+function saveProduct_(d) {
+  var name = String(d.name || '').trim();
+  var price = Number(d.price) || 0;
+  if (!name) throw new Error('請填商品名稱');
+  if (price < 0) throw new Error('單價不可為負');
+  var row = {
+    id: d.id || Utilities.getUuid(), name: name.slice(0, 60), price: price,
+    category: String(d.category || '一般').slice(0, 30),
+    sort: Number(d.sort) || 0, active: d.active === false ? 0 : 1,
+    createdAt: now_()
+  };
+  if (d.id) updateRow_(PRODUCT_SHEET, d.id, row); else addRow_(PRODUCT_SHEET, row);
+  return row;
+}
+
+function posCheckout_(me, d) {
+  var items = d.items || [];
+  if (!items.length) throw new Error('尚未選餐點');
+  var subtotal = items.reduce(function (s, i) {
+    return s + (Number(i.price) || 0) * (Number(i.qty) || 0); }, 0);
+  var discount = Math.min(Number(d.discount) || 0, subtotal);
+  var total = subtotal - discount;
+  var date = /^\d{4}-\d{2}-\d{2}$/.test(d.date || '') ? d.date
+    : Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
+  var cash = Number(d.cashReceived) || 0;
+  // 結帳收入直接進會計系統：已入帳收入申報
+  var report = {
+    id: Utilities.getUuid(), staffId: me.id, staffName: me.name, date: date,
+    type: 'income',
+    item: 'POS銷售 ' + items.map(function (i) { return i.name + 'x' + i.qty; }).join('、'),
+    category: 'POS銷售', amount: total,
+    note: (d.mode === 'dine' ? '內用' : '外帶') + (d.tableNo ? ' ' + d.tableNo : '')
+      + '｜' + (d.payMethod || '現金') + (d.note ? '｜' + d.note : ''),
+    status: 'booked', returnReason: '', reviewer: me.name,
+    createdAt: now_(), updatedAt: now_()
+  };
+  addRow_(REPORT_SHEET, report);
+  var sale = {
+    id: Utilities.getUuid(), date: date, mode: d.mode || 'takeout',
+    tableNo: String(d.tableNo || ''), items: JSON.stringify(items),
+    subtotal: subtotal, discount: discount, total: total,
+    payMethod: d.payMethod || '現金', cashReceived: cash,
+    change: Math.max(0, cash - total), note: String(d.note || ''),
+    status: 'booked', reportId: report.id, staffId: me.id,
+    staffName: me.name, createdAt: now_()
+  };
+  addRow_(SALE_SHEET, sale);
+  return sale;
+}
+
+function voidOrder_(me, id, reason) {
+  var sale = readRows_(SALE_SHEET).filter(function (x) { return x.id === id; })[0];
+  if (!sale) throw new Error('找不到訂單');
+  if (sale.status === 'voided') throw new Error('訂單已作廢');
+  sale.status = 'voided';
+  sale.note = (sale.note || '') + '｜作廢：' + String(reason || '');
+  updateRow_(SALE_SHEET, id, sale);
+  // 同步刪除會計收入
+  try { deleteRow_(REPORT_SHEET, sale.reportId); } catch (e) {}
+  return sale;
+}
+
+function punch_(me, body) {
+  var staff = readRows_(STAFF_SHEET);
+  var target = body.staffId
+    ? staff.filter(function (x) { return x.id === body.staffId; })[0] : me;
+  if (!target) throw new Error('找不到員工');
+  var now = new Date();
+  var row = {
+    id: Utilities.getUuid(), staffId: target.id, staffName: target.name,
+    date: Utilities.formatDate(now, 'Asia/Taipei', 'yyyy-MM-dd'),
+    type: body.type === 'out' ? 'out' : 'in',
+    time: Utilities.formatDate(now, 'Asia/Taipei', 'HH:mm:ss'),
+    createdAt: now_()
+  };
+  addRow_(PUNCH_SHEET, row);
+  return row;
+}
+
+function saveSchedule_(d) {
+  if (!d.staffId || !/^\d{4}-\d{2}-\d{2}$/.test(d.date || ''))
+    throw new Error('請選員工與日期');
+  var row = {
+    id: d.id || Utilities.getUuid(), staffId: d.staffId,
+    staffName: String(d.staffName || ''), date: d.date,
+    start: String(d.start || '09:00'), end: String(d.end || '17:00'),
+    rest: String(d.rest || ''), note: String(d.note || ''), createdAt: now_()
+  };
+  if (d.id) updateRow_(SCHEDULE_SHEET, d.id, row); else addRow_(SCHEDULE_SHEET, row);
+  return row;
 }
