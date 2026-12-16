@@ -26,16 +26,21 @@ var HEADERS = {
   '申報': ['id', 'staffId', 'staffName', 'date', 'type', 'item', 'category', 'amount',
            'note', 'status', 'returnReason', 'reviewer', 'createdAt', 'updatedAt'],
   'POS商品': ['id', 'name', 'price', 'category', 'sort', 'active', 'createdAt',
-              'isCombo', 'comboContents', 'swapOptions'],
+              'isCombo', 'comboContents', 'swapOptions',
+              'cost', 'stock', 'unit', 'barcode', 'description', 'imageUrl',
+              'delivery', 'addons'],
   'POS銷售': ['id', 'date', 'mode', 'tableNo', 'items', 'subtotal', 'discount',
               'total', 'payMethod', 'cashReceived', 'change', 'note', 'status',
               'reportId', 'staffId', 'staffName', 'createdAt',
-              'memberId', 'memberName', 'pointsUsed', 'pointsEarned'],
+              'memberId', 'memberName', 'pointsUsed', 'pointsEarned',
+              'orderNo', 'discountReason'],
   '打卡': ['id', 'staffId', 'staffName', 'date', 'type', 'time', 'createdAt'],
   '排班': ['id', 'staffId', 'staffName', 'date', 'start', 'end', 'rest', 'note', 'createdAt'],
-  '會員': ['id', 'name', 'phone', 'points', 'createdAt'],
+  '會員': ['id', 'name', 'phone', 'points', 'createdAt',
+           'birthday', 'note', 'totalSpent', 'visits'],
   '掛單': ['id', 'date', 'mode', 'tableNo', 'items', 'discount', 'note',
-           'staffId', 'staffName', 'createdAt'],
+           'staffId', 'staffName', 'createdAt',
+           'parkName', 'memberId', 'discountReason'],
   '薪資設定': ['id', 'staffId', 'staffName', 'type', 'amount', 'fromMonth', 'createdAt'],
   '特休設定': ['id', 'staffId', 'staffName', 'days', 'hireDate', 'note', 'updatedAt'],
   '請假紀錄': ['id', 'staffId', 'staffName', 'date', 'days', 'type', 'note', 'createdAt'],
@@ -109,7 +114,7 @@ function doPost(e) {
                        openingCash: Number(getCfg_('openingCash')) || 0 });
       case 'posProducts':
         return json_({ ok: true, products: readRows_(PRODUCT_SHEET)
-          .filter(function (x) { return String(x.active) !== '0'; })
+          .filter(function (x) { return body.all || String(x.active) !== '0'; })
           .sort(function (a, b) { return (Number(a.sort) || 0) - (Number(b.sort) || 0); }) });
       case 'saveProduct':
         requireAdmin_(me);
@@ -122,7 +127,11 @@ function doPost(e) {
         return json_({ ok: true, sale: posCheckout_(me, body.data || {}) });
       case 'posOrders':
         return json_({ ok: true, orders: readRows_(SALE_SHEET)
-          .filter(function (x) { return !body.date || x.date === body.date; }).reverse().slice(0, 300) });
+          .filter(function (x) {
+            if (body.from || body.to)
+              return (!body.from || x.date >= body.from) && (!body.to || x.date <= body.to);
+            return !body.date || x.date === body.date;
+          }).reverse().slice(0, 500) });
       case 'voidOrder':
         requireAdmin_(me);
         return json_({ ok: true, sale: voidOrder_(me, body.id, body.reason) });
@@ -374,6 +383,12 @@ function ensureSheets_() {
     if (HEADERS[name] && sh.getLastRow() === 0) {
       sh.appendRow(HEADERS[name]);
       sh.setFrozenRows(1);
+    } else if (HEADERS[name]) {
+      // 欄位往後追加時補表頭（舊資料列不動）
+      var head = sh.getRange(1, 1, 1, HEADERS[name].length).getValues()[0];
+      var missing = HEADERS[name].some(function (k, i) { return head[i] !== k; });
+      if (missing) sh.getRange(1, 1, 1, HEADERS[name].length)
+        .setValues([HEADERS[name]]);
     }
   });
   // 日期/時間欄設文字格式，避免試算表自動轉日期造成時區偏移
@@ -472,6 +487,15 @@ function saveProduct_(d) {
     comboContents: String(d.comboContents || '').slice(0, 500),
     swapOptions: JSON.stringify((d.swapOptions || []).filter(function (o) {
       return o && o.name; }).map(function (o) {
+      return { name: String(o.name).slice(0, 40), price: Number(o.price) || 0 }; })),
+    cost: Number(d.cost) || 0, stock: Number(d.stock) || 0,
+    unit: String(d.unit || '').slice(0, 20),
+    barcode: String(d.barcode || '').slice(0, 60),
+    description: String(d.description || '').slice(0, 300),
+    imageUrl: String(d.imageUrl || '').slice(0, 500),
+    delivery: d.delivery ? 1 : 0,
+    addons: JSON.stringify((d.addons || []).filter(function (o) {
+      return o && o.name; }).map(function (o) {
       return { name: String(o.name).slice(0, 40), price: Number(o.price) || 0 }; }))
   };
   if (d.id) updateRow_(PRODUCT_SHEET, d.id, row); else addRow_(PRODUCT_SHEET, row);
@@ -496,10 +520,12 @@ function posCheckout_(me, d) {
   }
   discount += pointsCredit;
   var total = subtotal - discount;
-  var pointsEarned = member ? Math.floor(total / 10) : 0;
+  var pointsEarned = member && !d.noPoints ? Math.floor(total / 10) : 0;
   var date = /^\d{4}-\d{2}-\d{2}$/.test(d.date || '') ? d.date
     : Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
   var cash = Number(d.cashReceived) || 0;
+  if ((d.payMethod || '現金') === '現金' && cash < total)
+    throw new Error('實收現金不足，請確認收到的金額。');
   // 結帳收入直接進會計系統：已入帳收入申報
   var report = {
     id: Utilities.getUuid(), staffId: me.id, staffName: me.name, date: date,
@@ -521,11 +547,15 @@ function posCheckout_(me, d) {
     status: 'booked', reportId: report.id, staffId: me.id,
     staffName: me.name, createdAt: now_(),
     memberId: member ? member.id : '', memberName: member ? member.name : '',
-    pointsUsed: pointsUsed, pointsEarned: pointsEarned
+    pointsUsed: pointsUsed, pointsEarned: pointsEarned,
+    orderNo: Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHHmmss'),
+    discountReason: String(d.discountReason || '').slice(0, 100)
   };
   addRow_(SALE_SHEET, sale);
   if (member) {
     member.points = (Number(member.points) || 0) - pointsUsed + pointsEarned;
+    member.totalSpent = (Number(member.totalSpent) || 0) + total;
+    member.visits = (Number(member.visits) || 0) + 1;
     updateRow_(MEMBER_SHEET, member.id, member);
     sale.memberPoints = member.points;
   }
@@ -547,6 +577,9 @@ function voidOrder_(me, id, reason) {
     if (member) {
       member.points = Math.max(0, (Number(member.points) || 0)
         + (Number(sale.pointsUsed) || 0) - (Number(sale.pointsEarned) || 0));
+      member.totalSpent = Math.max(0, (Number(member.totalSpent) || 0)
+        - (Number(sale.total) || 0));
+      member.visits = Math.max(0, (Number(member.visits) || 0) - 1);
       updateRow_(MEMBER_SHEET, member.id, member);
     }
   }
@@ -593,6 +626,8 @@ function saveMember_(d) {
     var old = readRows_(MEMBER_SHEET).filter(function (x) { return x.id === d.id; })[0];
     if (!old) throw new Error('找不到會員');
     old.name = name || old.name; old.phone = phone || old.phone;
+    if (d.birthday !== undefined) old.birthday = String(d.birthday || '');
+    if (d.note !== undefined) old.note = String(d.note || '').slice(0, 200);
     if (d.points !== undefined) old.points = Math.max(0, Number(d.points) || 0);
     updateRow_(MEMBER_SHEET, d.id, old);
     return old;
@@ -601,7 +636,10 @@ function saveMember_(d) {
     return phone && String(x.phone) === phone; })[0];
   if (dup) throw new Error('這個電話已有會員：' + dup.name);
   var row = { id: Utilities.getUuid(), name: name.slice(0, 40), phone: phone.slice(0, 20),
-              points: Math.max(0, Number(d.points) || 0), createdAt: now_() };
+              points: Math.max(0, Number(d.points) || 0), createdAt: now_(),
+              birthday: String(d.birthday || ''),
+              note: String(d.note || '').slice(0, 200),
+              totalSpent: 0, visits: 0 };
   addRow_(MEMBER_SHEET, row);
   return row;
 }
@@ -615,7 +653,9 @@ function parkOrder_(me, d) {
     mode: d.mode || 'takeout', tableNo: String(d.tableNo || ''),
     items: JSON.stringify(items), discount: Number(d.discount) || 0,
     note: String(d.note || ''), staffId: me.id, staffName: me.name,
-    createdAt: now_() };
+    createdAt: now_(), parkName: String(d.parkName || '').slice(0, 40),
+    memberId: String(d.memberId || ''),
+    discountReason: String(d.discountReason || '').slice(0, 100) };
   addRow_(PARK_SHEET, row);
   return row;
 }
