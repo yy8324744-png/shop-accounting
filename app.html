@@ -344,15 +344,15 @@ body[data-ledger-page] #entry-receipt{padding:.22rem 0 .15rem;border:0;margin-to
  body[data-ledger-page] #ledger-report-section>.bar>h2{flex-basis:100%}
 }
 
-/* App-only additions: print preview overlay, toast, paper buttons, receipt.
+/* App-only additions: print preview overlay, toast, receipt.
    Everything above is the original site stylesheet verbatim. */
 #msg{position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:60;padding:.7rem 1rem;border:1px solid #b7c1a7;border-radius:.8rem;background:#f7faef;color:#24331d;font-size:.9rem;box-shadow:0 4px 18px #24331d22;display:none}
 #previewWrap{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:none;flex-direction:column;align-items:center;padding:16px}
 #previewScroll{overflow-y:auto;max-height:70vh;border-radius:8px}
 #previewScroll img{background:#fff;width:min(92vw,384px);height:auto;display:block}
-.paper-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0}
-.paper-actions button{min-height:52px;padding:.6rem 1.1rem;border-radius:.6rem;font-size:1.05rem;background:#fff;color:#182639;border:1px solid #cbd5e1}
-.paper-actions button[aria-pressed="true"]{background:#17345c;color:#fff;border-color:#17345c}
+.daily-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem .75rem;margin:.2rem 0 .6rem}
+.daily-head h1{margin:0;min-width:0}
+.daily-back{flex:none;min-height:44px;padding:.45rem .9rem;border-radius:.6rem;font-size:.95rem;background:#fff;color:#182639;border:1px solid #cbd5e1}
 .receipt{background:#fff;width:min(92vw,360px);margin:1rem auto;padding:20px 18px;box-shadow:0 2px 10px rgba(0,0,0,.12);color:#111}
 .receipt h2{text-align:center;margin:4px 0}
 .receipt .c{text-align:center}
@@ -448,7 +448,6 @@ body[data-ledger-page] .entry-memo{grid-column:auto}
  .filter-fields>label:only-child{max-width:100%}
  /* 員工列按鈕等寬好按 */
  .staff-line button{flex:1 1 8rem}
- .paper-actions button{flex:1 1 9rem}
  .review-controls button{flex:1 1 9rem}
  #msg,#web-update-notice{left:.75rem;right:.75rem}
  /* 所有申報表格改卡片式：日期/類型、品項/金額、備註、狀態與審核動作 */
@@ -599,14 +598,10 @@ body[data-ledger-page] .entry-memo{grid-column:auto}
     </section>
 
     <section id="daily-section" class="daily-print-page">
-      <h1>日報表・熱感紙預覽</h1>
-      <div class="paper-actions daily-print-controls">
-        <button type="button" onclick="showTab('report')">返回日報表</button>
-        <button type="button" id="paper57" aria-pressed="true" onclick="setPaper('57')">57 mm 連續紙</button>
-        <button type="button" id="paper5725" aria-pressed="false" onclick="setPaper('5725')">57 × 25 mm</button>
-        <button type="button" id="printPdfBtn" onclick="printDaily()">列印或儲存 PDF</button>
+      <div class="daily-head">
+        <h1>日報表・熱感紙預覽</h1>
+        <button type="button" class="daily-back" onclick="showTab('report')">返回日報表</button>
       </div>
-      <p>整卷熱感紙選「57 mm 連續紙」。只有每張高 25 mm 的貼紙才選「57 × 25 mm」。列印時請選相同紙寬、100% 比例。</p>
       <div class="filter-fields">
         <label>日期<input id="dDate" type="date" onchange="loadDaily()"></label>
       </div>
@@ -684,7 +679,7 @@ var JOBS=['員工','正職','工讀生','業務','合夥人','店長','會計','
 var savedUser=null;
 try{savedUser=JSON.parse(localStorage.getItem('user')||'null')}catch(e){savedUser=null}
 var state={api:localStorage.getItem('apiUrl')||DEFAULT_API,token:localStorage.getItem('token')||'',
-  user:savedUser,daily:null,registering:false,canvas:null,paper:'57',
+  user:savedUser,daily:null,registering:false,canvas:null,
   roster:[],allReports:[],pending:[],reportMember:null,reportMonth:'',reportAll:false,ledgerName:'合夥組',monthly:null,page:'report',
   busy:{},seq:{},ledgerDirty:false};
 function busyOnce(key){
@@ -1163,11 +1158,6 @@ function submitReturn(e,id){
     .finally(function(){busyDone('review:'+id)});
   return false;
 }
-function setPaper(p){
-  state.paper=p;
-  $('paper57').setAttribute('aria-pressed',p==='57'?'true':'false');
-  $('paper5725').setAttribute('aria-pressed',p==='5725'?'true':'false');
-}
 async function loadDaily(){
   if(!validDateStr($('dDate').value))$('dDate').value=today();
   var date=$('dDate').value;
@@ -1394,7 +1384,7 @@ function refreshCurrent(){
 })();
 
 // ---- 線上更新：介面優先線上版，更新只需上傳 GitHub Pages app.html ----
-var UI_VERSION='4.6';
+var UI_VERSION='4.7';
 var ONLINE_UI_URL='https://yy8324744-png.github.io/shop-accounting/app.html';
 function setVersionLabel(){var el=$('uiVersion');if(el)el.textContent=UI_VERSION}
 function checkUpdate(manual){
