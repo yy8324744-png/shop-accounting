@@ -24,7 +24,7 @@ var LEAVE_RECORD_SHEET = '請假紀錄';
 var NOTICE_SHEET = '公告';
 
 var HEADERS = {
-  '員工': ['id', 'account', 'name', 'title', 'role', 'status', 'pwHash', 'salt', 'createdAt'],
+  '員工': ['id', 'account', 'name', 'title', 'role', 'status', 'pwHash', 'salt', 'createdAt', 'empNo'],
   '申報': ['id', 'staffId', 'staffName', 'date', 'type', 'item', 'category', 'amount',
            'note', 'status', 'returnReason', 'reviewer', 'createdAt', 'updatedAt', 'payMethod'],
   'POS商品': ['id', 'name', 'price', 'category', 'sort', 'active', 'createdAt',
@@ -48,7 +48,7 @@ var HEADERS = {
                'extraDays', 'weeklyHours', 'deferredDays', 'deferredWageBase',
                'deferredExpiry'],
   '請假紀錄': ['id', 'staffId', 'staffName', 'date', 'days', 'type', 'note', 'createdAt'],
-  '公告': ['id', 'title', 'content', 'staffId', 'staffName', 'createdAt']
+  '公告': ['id', 'title', 'content', 'staffId', 'staffName', 'createdAt', 'readBy']
 };
 var REPORT_TYPES = ['income', 'expense', 'lend', 'returned', 'borrow', 'repay'];
 var MAX_AMOUNT = 100000000; // 單筆金額上限（新台幣 1 億），擋小數/超大/誤填
@@ -178,6 +178,11 @@ function doPost(e) {
         return json_({ ok: true, sale: voidOrder_(me, body.id, body.reason) });
       case 'punch':
         return json_({ ok: true, punch: punch_(me, body) });
+      case 'punchByCode':
+        return json_({ ok: true, punch: punchByCode_(me, body) });
+      case 'setEmpNo':
+        requireAdmin_(me);
+        return json_({ ok: true, staff: setEmpNo_(body) });
       case 'attendanceList':
         return json_({ ok: true, records: readRows_(PUNCH_SHEET)
           .filter(function (x) { return (me.role === 'admin' || String(x.staffId) === String(me.id))
@@ -242,7 +247,9 @@ function doPost(e) {
         deleteRow_(LEAVE_RECORD_SHEET, body.id);
         return json_({ ok: true });
       case 'notices':
-        return json_({ ok: true, notices: readRows_(NOTICE_SHEET).reverse() });
+        return json_({ ok: true, notices: notices_(me) });
+      case 'markNoticeRead':
+        return json_({ ok: true, notice: markNoticeRead_(me, body.id) });
       case 'saveNotice':
         requireAdmin_(me);
         return json_({ ok: true, notice: saveNotice_(me, body.data || {}) });
@@ -253,6 +260,15 @@ function doPost(e) {
       case 'changePassword':
         changePassword_(me, body);
         return json_({ ok: true });
+      case 'backupStatus':
+        requireAdmin_(me);
+        return json_({ ok: true, backup: backupStatus_() });
+      case 'backupNow':
+        requireAdmin_(me);
+        return json_({ ok: true, backup: backupNow_() });
+      case 'enableBackupSchedule':
+        requireAdmin_(me);
+        return json_({ ok: true, backup: setupBackupTrigger_() });
       default:
         return json_({ ok: false, error: '未知操作：' + action });
     }
@@ -323,7 +339,8 @@ function changePassword_(me, body) {
 
 function publicStaff_(s) {
   return { id: s.id, account: s.account, name: s.name, title: s.title,
-           role: s.role, status: s.status, createdAt: s.createdAt };
+           role: s.role, status: s.status, createdAt: s.createdAt,
+           empNo: s.empNo === undefined || s.empNo === null ? '' : String(s.empNo) };
 }
 
 function requireAdmin_(me) {
@@ -491,7 +508,7 @@ function ensureSheets_() {
   var rep = ss.getSheetByName(REPORT_SHEET);
   rep.getRange('D:D').setNumberFormat('@');
   rep.getRange('M:N').setNumberFormat('@');
-  ss.getSheetByName(STAFF_SHEET).getRange('I:I').setNumberFormat('@');
+  ss.getSheetByName(STAFF_SHEET).getRange('I:J').setNumberFormat('@'); // empNo 保留前導 0
 }
 
 function sheet_(name) { return ss_().getSheetByName(name); }
@@ -856,9 +873,38 @@ function punch_(me, body) {
     ? staff.filter(function (x) { return x.id === body.staffId; })[0] : me;
   if (!target) throw new Error('找不到員工');
   if (target.id !== me.id && me.role !== 'admin') throw new Error('只能替自己打卡');
+  return doPunch_(target, body.type);
+}
+
+// 員工編號打卡（櫃檯共用鍵盤）：以 empNo 找人；未設定 empNo 且帳號為純數字時可用帳號當編號。
+// 防代打卡沿用既有規則：非管理員只能打自己的（編號須為本人）；櫃檯以管理員/店家帳號登入時可代全員打卡。
+function setEmpNo_(body) {
+  var target = staffById_(body.id);
+  if (!target) throw new Error('找不到員工');
+  var code = String(body.empNo === undefined || body.empNo === null ? '' : body.empNo).trim();
+  if (code && !/^\d{1,10}$/.test(code)) throw new Error('員工編號須為 1-10 位數字');
+  if (code && readRows_(STAFF_SHEET).some(function (x) {
+      return String(x.id) !== String(target.id)
+        && String(x.empNo || '') === code; }))
+    throw new Error('這個員工編號已被使用');
+  return setStaff_(target.id, { empNo: code });
+}
+function punchByCode_(me, body) {
+  var code = String(body.code === undefined || body.code === null ? '' : body.code).trim();
+  if (!/^\d{1,10}$/.test(code)) throw new Error('請輸入員工編號（數字）');
+  var target = readRows_(STAFF_SHEET).filter(function (x) {
+    return String(x.empNo || '') === code
+      || (!x.empNo && /^\d+$/.test(String(x.account || ''))
+          && String(x.account) === code);
+  })[0];
+  if (!target) throw new Error('找不到這個員工編號，請確認編號或請管理員設定');
+  if (target.id !== me.id && me.role !== 'admin')
+    throw new Error('只能替自己打卡，請輸入自己的員工編號');
+  return doPunch_(target, body.type);
+}
+function doPunch_(target, type) {
   if (target.status !== 'approved') throw new Error('員工入口未開通');
-  if (body.type !== 'in' && body.type !== 'out') throw new Error('打卡類型錯誤');
-  var type = body.type;
+  if (type !== 'in' && type !== 'out') throw new Error('打卡類型錯誤');
   var last = readRows_(PUNCH_SHEET).filter(function (x) {
     return String(x.staffId) === String(target.id); }).pop();
   if (last && last.type === type)
@@ -1297,7 +1343,84 @@ function saveNotice_(me, d) {
   if (!title || !content) throw new Error('請填公告主旨與內容');
   var row = { id: Utilities.getUuid(), title: title.slice(0, 100),
     content: content.slice(0, 2000), staffId: me.id, staffName: me.name,
-    createdAt: now_() };
+    createdAt: now_(), readBy: '[]' };
   addRow_(NOTICE_SHEET, row);
   return row;
+}
+
+// ---------- 公告已讀 ----------
+function parseReadBy_(v) {
+  try { var a = JSON.parse(v || '[]'); return Array.isArray(a) ? a : []; }
+  catch (e) { return []; }
+}
+function noticeView_(me, n, approved) {
+  var readers = parseReadBy_(n.readBy);
+  var readIds = {};
+  readers.forEach(function (r) { readIds[String(r.id)] = true; });
+  var unread = approved.filter(function (x) {
+    return String(x.id) !== String(n.staffId) && !readIds[String(x.id)]; });
+  var mine = readers.filter(function (r) {
+    return String(r.id) === String(me.id); })[0];
+  return { id: n.id, title: n.title, content: n.content,
+    staffId: n.staffId, staffName: n.staffName, createdAt: n.createdAt,
+    readBy: readers, readCount: readers.length,
+    readNames: readers.map(function (r) { return r.name; }),
+    unreadCount: unread.length,
+    unreadNames: unread.map(function (x) { return x.name; }),
+    myRead: !!mine, myReadAt: mine ? mine.at : '' };
+}
+function notices_(me) {
+  var approved = readRows_(STAFF_SHEET).filter(function (x) {
+    return x.status === 'approved'; });
+  return readRows_(NOTICE_SHEET).reverse().map(function (n) {
+    return noticeView_(me, n, approved); });
+}
+function markNoticeRead_(me, id) {
+  var n = readRows_(NOTICE_SHEET).filter(function (x) {
+    return String(x.id) === String(id); })[0];
+  if (!n) throw new Error('找不到這則公告');
+  var readers = parseReadBy_(n.readBy);
+  if (!readers.some(function (r) { return String(r.id) === String(me.id); })) {
+    readers.push({ id: me.id, name: me.name, at: now_() });
+    n.readBy = JSON.stringify(readers);
+    updateRow_(NOTICE_SHEET, n.id, n);
+  }
+  var approved = readRows_(STAFF_SHEET).filter(function (x) {
+    return x.status === 'approved'; });
+  return noticeView_(me, n, approved);
+}
+
+// ---------- 資料自動備份 ----------
+// 備份＝整份試算表複製成新檔（命名含日期時間），存在同一雲端硬碟；
+// 上次備份資訊寫在「設定」分頁。排程觸發器由管理員在前端按「啟用每日自動備份」
+// 或部署後由 Muse 呼叫 enableBackupSchedule 啟用（每日凌晨 3 點）。
+function backupStatus_() {
+  return { lastBackupAt: getCfg_('lastBackupAt') || '',
+           lastBackupName: getCfg_('lastBackupName') || '',
+           lastBackupId: getCfg_('lastBackupId') || '' };
+}
+function backupNow_() {
+  var ss = ss_();
+  var stamp = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMdd-HHmm');
+  var name = '星拓會計-備份-' + stamp;
+  var copy = DriveApp.getFileById(ss.getId()).makeCopy(name);
+  var at = now_();
+  setCfg_('lastBackupAt', at);
+  setCfg_('lastBackupName', name);
+  setCfg_('lastBackupId', copy.getId());
+  return { lastBackupAt: at, lastBackupName: name, lastBackupId: copy.getId() };
+}
+function dailyBackup_() { // 排程觸發器入口（勿改名，觸發器以函式名綁定）
+  try { backupNow_(); } catch (e) {}
+}
+function setupBackupTrigger_() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'dailyBackup_') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('dailyBackup_').timeBased()
+    .atHour(3).nearMinute(0).everyDays(1)
+    .inTimezone('Asia/Taipei').create();
+  var st = backupStatus_();
+  st.scheduleEnabled = true;
+  return st;
 }

@@ -443,6 +443,35 @@ dialog{max-width:calc(100vw - 24px)}
  #previewWrap{padding:14px 12px}
  #msg{bottom:16px;width:calc(100vw - 28px);max-width:calc(100vw - 28px)}
 }
+<style>
+/* 優化：排班檢視切換/半小時格/甘特圖、打卡鍵盤、離線佇列、公告已讀、備份 */
+.view-switch{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.view-switch button{min-height:44px;padding:10px 16px}
+.view-switch button.on{background:#0873de;color:#fff;border-color:#0873de}
+.view-switch input[type=date]{min-height:44px}
+.sched-grid-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sched-grid{border-collapse:collapse;min-width:760px;width:100%}
+.sched-grid th,.sched-grid td{border:1px solid var(--line,#d9e6f5);padding:4px 2px;font-size:11px;text-align:center;min-width:22px}
+.sched-grid th:first-child,.sched-grid td:first-child{position:sticky;left:0;background:#fff;text-align:left;padding:6px 8px;min-width:96px;font-size:13px;z-index:1}
+.sched-grid td.slot-on{background:#0873de}
+.sched-grid td.slot-rest{background:#f59e0b}
+.gantt-row{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line,#d9e6f5)}
+.gantt-track{position:relative;height:26px;background:#eef4fc;border-radius:8px;overflow:hidden}
+.gantt-bar{position:absolute;top:3px;height:20px;background:linear-gradient(120deg,#078aee,#075bc9);border-radius:6px;color:#fff;font-size:11px;line-height:20px;padding:0 8px;white-space:nowrap;overflow:hidden}
+.gantt-hours{display:grid;grid-template-columns:150px 1fr;gap:10px;font-size:11px;color:#5e82b2}
+.gantt-hours .ticks{position:relative;height:16px}
+.gantt-hours .ticks span{position:absolute;transform:translateX(-50%)}
+.punch-display{font-size:34px;letter-spacing:8px;text-align:center;padding:14px;border:2px solid #c8daf1;border-radius:14px;background:#f4f9ff;min-height:72px;font-weight:700;color:#123c76}
+.punch-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:420px;margin:14px auto}
+.punch-keypad button{min-height:64px;font-size:26px;font-weight:700}
+.punch-keypad .key-act{font-size:16px}
+.punch-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.punch-actions button{min-height:56px;flex:1;max-width:260px}
+#offlineQueueLine{background:#fff7e6;border:1px solid #f5c66b;color:#8a5a00;border-radius:10px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#offlineQueueLine button{min-height:44px}
+.notice-read{font-size:12px;color:#5e82b2;margin-top:6px;line-height:1.7}
+.notice-read .unread{color:#b45309;font-weight:700}
+@media(max-width:640px){.gantt-row,.gantt-hours{grid-template-columns:104px 1fr}.punch-keypad button{min-height:60px}.sched-grid{min-width:680px}}
 </style></head><body>
 <header>
   <div class="brand"><span class="logo-orbit" aria-hidden="true"><span class="logo-star"></span></span><div>星拓<small>STARO · POS</small></div></div>
@@ -523,6 +552,7 @@ dialog{max-width:calc(100vw - 24px)}
       <button id="stepBtn3" onclick="showStep(3)">3 結帳</button>
     </div>
     <p class="info-band" id="infoBand">🧾 開單收銀</p>
+    <p id="offlineQueueLine" class="hidden"><span id="offlineQueueText"></span><button onclick="syncOfflineQueue(true)">立即同步</button></p>
 
     <div id="step1" class="card">
       <p class="eyebrow">STEP 01</p><h2>這位客人要怎麼用餐？</h2>
@@ -728,6 +758,19 @@ dialog{max-width:calc(100vw - 24px)}
       <button class="big" onclick="punch('in')">上班打卡</button>
       <button class="big" onclick="punch('out')">下班打卡</button>
     </div></div>
+    <div class="card"><h3>櫃檯共用打卡（輸入自己的員工編號）</h3>
+    <p>不用登入個人帳號：輸入員工編號後按上班／下班。編號由管理員在「員工入口」設定。</p>
+    <div class="punch-display" id="punchCodeDisplay">—</div>
+    <div class="punch-keypad" id="punchKeypad">
+      <button onclick="punchKey('1')">1</button><button onclick="punchKey('2')">2</button><button onclick="punchKey('3')">3</button>
+      <button onclick="punchKey('4')">4</button><button onclick="punchKey('5')">5</button><button onclick="punchKey('6')">6</button>
+      <button onclick="punchKey('7')">7</button><button onclick="punchKey('8')">8</button><button onclick="punchKey('9')">9</button>
+      <button class="key-act" onclick="punchKey('clear')">清除</button><button onclick="punchKey('0')">0</button><button class="key-act" onclick="punchKey('back')">⌫ 刪除</button>
+    </div>
+    <div class="punch-actions">
+      <button class="big" onclick="punchByCode('in')">上班打卡（編號）</button>
+      <button class="big" onclick="punchByCode('out')">下班打卡（編號）</button>
+    </div></div>
     <div class="card"><h3>店家出勤紀錄</h3>
     <label>選擇月份</label><input id="attMonth" type="month" onchange="loadAttendance()">
     <button onclick="loadAttendance()">重新整理</button>
@@ -745,7 +788,14 @@ dialog{max-width:calc(100vw - 24px)}
     <label>休息時間（不計工時）</label><input id="schRest">
     <label>備註（選填）</label><input id="schNote">
     <button class="big" style="margin-top:12px" onclick="saveSchedule()">儲存班次</button></div>
-    <div class="card"><h3>班表</h3><div id="scheduleList"></div></div>
+    <div class="card"><h3>班表</h3>
+    <div class="view-switch" role="group" aria-label="排班檢視">
+      <button id="schedViewList" class="on" onclick="setScheduleView('list')">清單</button>
+      <button id="schedViewGrid" onclick="setScheduleView('grid')">半小時格</button>
+      <button id="schedViewGantt" onclick="setScheduleView('gantt')">甘特圖</button>
+      <label>檢視日期 <input id="schedViewDate" type="date" onchange="renderSchedule()"></label>
+    </div>
+    <div id="scheduleList"></div></div>
   </section>
 
   <!-- 員工入口 -->
@@ -753,6 +803,13 @@ dialog{max-width:calc(100vw - 24px)}
     <p class="eyebrow">EMPLOYEE ACCESS</p><h1>員工入口管理</h1>
     <p>員工使用會計系統帳號登入，只能查看自己的班表與薪資預估。停用入口只會關閉個人查詢，不會刪除員工、排班或打卡資料。</p>
     <div class="card"><div id="accessList"></div></div>
+    <div class="card hidden" id="backupCard"><h3>資料備份</h3>
+    <p id="backupStatusLine">上次備份：讀取中…</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="big" onclick="backupNow()">立即備份</button>
+      <button onclick="enableBackupSchedule()">啟用每日自動備份（凌晨 3 點）</button>
+    </div>
+    <p>備份會把整份資料庫複製成新試算表（名稱含日期），存在雲端硬碟。</p></div>
   </section>
   </div>
 </main>
@@ -809,7 +866,7 @@ dialog{max-width:calc(100vw - 24px)}
 var API_URL='https://script.google.com/macros/s/AKfycbx0tu_1gxi7ZYfD2GBQEohiP3FZIwsVMHJZtyJLB_N-cblSZCuuZS8uSqGH8AB3izZo/exec';
 var savedUser=null;try{savedUser=JSON.parse(localStorage.getItem('user')||'null')}catch(e){localStorage.removeItem('user');localStorage.removeItem('token')}
 var state={token:localStorage.getItem('token')||'',user:savedUser,saving:false,resumedParkedId:'',idemKey:'',
-  mode:'',products:[],cart:[],staff:[],orders:[],canvas:null,lastSale:null,members:[],member:null,parked:[],comboProduct:null,category:'全部',adminCategory:'全部',orderFilter:'全部',noteOpenKey:'',payMethod:'現金',idemFingerprint:'',parking:false,productSaving:false,punching:false};
+  mode:'',products:[],cart:[],staff:[],orders:[],canvas:null,lastSale:null,members:[],member:null,parked:[],comboProduct:null,category:'全部',adminCategory:'全部',orderFilter:'全部',noteOpenKey:'',payMethod:'現金',idemFingerprint:'',parking:false,productSaving:false,punching:false,schedules:[],scheduleView:'list',punchCode:'',syncingQueue:false,notices:[]};
 var NOTE_TAGS=['不要蔥','少飯','加辣','去冰','半糖'];
 var ORDER_FILTERS=['全部','已完成','已作廢','內用','外帶','外送','現金','電子支付'];
 function $(id){return document.getElementById(id)}
@@ -822,11 +879,16 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 async function api(action,data){
   var body=Object.assign({action:action,token:state.token},data||{});
-  var res=await fetch(API_URL,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
-  var json=await res.json();
+  var res;
+  try{
+    res=await fetch(API_URL,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+  }catch(e){var ne=new Error('網路連線失敗');ne.network=true;throw ne}
+  var json;
+  try{json=await res.json()}catch(e){var pe=new Error('伺服器回應異常');pe.network=true;throw pe}
   if(!json.ok)throw new Error(json.error||'操作失敗');
   return json;
 }
+function isNetworkError(e){return !!(e&&e.network)||/failed to fetch|networkerror|load failed/i.test(String(e&&e.message||e))}
 async function doLogin(){
   if(!$('loginAccount').value.trim()||!$('loginPassword').value){msg('請輸入帳號與密碼');return}
   var btn=$('loginSubmit');if(btn)btn.disabled=true;
@@ -852,7 +914,11 @@ function enterApp(){
   $('addProductBtn').classList.toggle('hidden',!isAdmin);
   $('productAdminBtn').classList.toggle('hidden',!isAdmin);
   if(!isAdmin)$('productAdmin').classList.add('hidden');
+  if($('schedViewDate'))$('schedViewDate').value=today();
   renderOrderNoteTags();renderInfoBand();renderMemberBand();
+  renderOfflineQueue();syncOfflineQueue();
+  $('backupCard').classList.toggle('hidden',!isAdmin);
+  if(isAdmin)loadBackupStatus();
   loadProducts();loadStaff();loadMembers();loadParked();
 }
 function showPage(name){
@@ -861,7 +927,7 @@ function showPage(name){
     $('page-'+p).classList.toggle('hidden',p!==name)});
   if(name==='attendance')loadAttendance();
   if(name==='schedule')loadSchedule();
-  if(name==='access'){renderAccess();loadStaff().then(renderAccess)}
+  if(name==='access'){renderAccess();loadStaff().then(renderAccess);if(state.user&&state.user.role==='admin')loadBackupStatus()}
   if(name==='payroll')loadPayroll();
   if(name==='leave')loadLeave();
   if(name==='notices')loadNotices();
@@ -1255,7 +1321,19 @@ async function checkout(){
     var r=await api('posCheckout',{data:data});
     state.lastSale=r.sale;msg('結帳成功，收入已進會計系統');
   }catch(e){
-    if(!isUnknownAction(e)){msg(e.message);unlock();return}
+    if(isNetworkError(e)){
+      // 離線結帳：先存本機佇列（冪等鍵不變），恢復連線自動送出防重複
+      enqueueOffline(data,c,state.resumedParkedId);
+      var earnedOff=(state.member&&!c.noPoints)?Math.floor(c.total/10):0;
+      state.lastSale={date:data.date,mode:data.mode,tableNo:data.tableNo,note:data.note,
+        discountReason:data.discountReason,
+        memberName:state.member?state.member.name:'',pointsUsed:c.pointsUsed,pointsEarned:earnedOff,
+        items:JSON.stringify(data.items),subtotal:c.subtotal,discount:c.discount,
+        total:c.total,payMethod:data.payMethod,cashReceived:data.cashReceived,
+        change:state.payMethod==='現金'?Math.max(0,c.cash-c.total):0,status:'offline'};
+      msg('目前離線：訂單已存本機待同步，恢復連線會自動送出');
+    }else if(!isUnknownAction(e)){msg(e.message);unlock();return}
+    else{
     if(c.total<=0){msg('應收為 0，無法以申報方式結帳，請確認後端版本');unlock();return}
     try{
       await api('submitReport',{data:{type:'income',date:data.date,
@@ -1272,6 +1350,7 @@ async function checkout(){
       total:c.total,payMethod:data.payMethod,cashReceived:data.cashReceived,
       change:state.payMethod==='現金'?Math.max(0,c.cash-c.total):0,status:'booked'};
     msg('結帳成功，收入已送會計系統待審核');
+    }
   }
   unlock();state.idemKey='';state.idemFingerprint='';
   if(state.resumedParkedId){var rid=state.resumedParkedId;state.resumedParkedId='';deleteParked(rid,true)}
@@ -1461,12 +1540,64 @@ async function saveSchedule(){
 async function loadSchedule(){
   try{
     var r=await api('scheduleList',{});
-    $('scheduleList').innerHTML=r.schedules.length?'<div class="table-scroll"><table><tr><th>日期</th><th>員工</th><th>上班</th><th>下班</th><th>休息</th><th>備註</th><th></th></tr>'
-      +r.schedules.map(function(x){return '<tr><td>'+esc(x.date)+'</td><td>'+esc(x.staffName)
+    state.schedules=r.schedules||[];
+  }catch(e){state.schedules=null}
+  renderSchedule();
+}
+function setScheduleView(v){
+  state.scheduleView=v;
+  ['List','Grid','Gantt'].forEach(function(k){
+    var el=$('schedView'+k);
+    if(el)el.classList.toggle('on',k.toLowerCase()===v)});
+  renderSchedule();
+}
+function schedMinutes(t){var m=/^(\d{1,2}):(\d{2})/.exec(String(t||''));
+  return m?Number(m[1])*60+Number(m[2]):0}
+function schedRange(x){var a=schedMinutes(x.start),b=schedMinutes(x.end);
+  if(b<=a)b+=1440;return{start:a,end:b,overnight:b>1440}}
+function renderSchedule(){
+  var box=$('scheduleList');if(!box)return;
+  if(state.schedules===null){box.innerHTML='<p>後端尚未部署排班</p>';return}
+  var list=state.schedules.slice().sort(function(a,b){
+    return (a.date+a.start+a.staffName)<(b.date+b.start+b.staffName)?-1:1});
+  if(state.scheduleView==='list'){
+    box.innerHTML=list.length?'<div class="table-scroll"><table><tr><th>日期</th><th>員工</th><th>上班</th><th>下班</th><th>休息</th><th>備註</th><th></th></tr>'
+      +list.map(function(x){return '<tr><td>'+esc(x.date)+'</td><td>'+esc(x.staffName)
         +'</td><td>'+esc(x.start)+'</td><td>'+esc(x.end)+'</td><td>'+esc(x.rest||'')
         +'</td><td>'+esc(x.note||'')+'</td><td><button onclick="deleteSchedule(\''+x.id+'\')">刪除</button></td></tr>'}).join('')+'</table></div>'
       :'<p>尚無班表</p>';
-  }catch(e){$('scheduleList').innerHTML='<p>後端尚未部署排班</p>'}
+    return;
+  }
+  var date=($('schedViewDate')&&$('schedViewDate').value)||today();
+  var day=list.filter(function(x){return x.date===date});
+  if(!day.length){box.innerHTML='<p>'+esc(date)+' 尚無班表</p>';return}
+  if(state.scheduleView==='grid'){
+    var names=[];day.forEach(function(x){if(names.indexOf(x.staffName)<0)names.push(x.staffName)});
+    var head='<tr><th>員工</th>'+Array.from({length:24},function(_,h){
+      return '<th colspan="2">'+h+'</th>'}).join('')+'</tr>';
+    var rows=names.map(function(name){
+      var shifts=day.filter(function(x){return x.staffName===name});
+      var cells=Array.from({length:48},function(_,i){
+        var slot=i*30,on=shifts.some(function(x){var r=schedRange(x);
+          return slot>=r.start&&slot<Math.min(r.end,1440)});
+        return '<td class="'+(on?'slot-on':'')+'" title="'+esc(name)+' '+Math.floor(i/2)+':'+(i%2?'30':'00')+'"></td>'}).join('');
+      var label=shifts.map(function(x){return esc(x.start)+'–'+esc(x.end)}).join('、');
+      return '<tr><td><b>'+esc(name)+'</b><br><small>'+label+'</small></td>'+cells+'</tr>'}).join('');
+    box.innerHTML='<p>'+esc(date)+' 半小時格（藍色＝上班時段，數字為小時）</p>'
+      +'<div class="sched-grid-wrap"><table class="sched-grid">'+head+rows+'</table></div>';
+    return;
+  }
+  // 甘特圖
+  var ticks=[0,4,8,12,16,20,24].map(function(h){
+    return '<span style="left:'+(h/24*100)+'%">'+h+':00</span>'}).join('');
+  box.innerHTML='<p>'+esc(date)+' 甘特圖</p><div class="gantt-hours"><span></span><div class="ticks">'+ticks+'</div></div>'
+    +day.map(function(x){var r=schedRange(x);
+      var left=r.start/1440*100,width=Math.max(1.5,(Math.min(r.end,1440)-r.start)/1440*100);
+      return '<div class="gantt-row"><span><b>'+esc(x.staffName)+'</b><br><small>'
+        +esc(x.start)+'–'+esc(x.end)+(r.overnight?'（跨夜）':'')
+        +(x.rest?'｜休息 '+esc(x.rest):'')+'</small></span>'
+        +'<div class="gantt-track"><div class="gantt-bar" style="left:'+left+'%;width:'+width+'%">'
+        +esc(x.start)+'–'+esc(x.end)+'</div></div></div>'}).join('');
 }
 async function deleteSchedule(id){
   if(!confirm('確定刪除這筆班次？'))return;
@@ -1475,11 +1606,14 @@ async function deleteSchedule(id){
 function renderAccess(){
   $('accessList').innerHTML=state.staff.length?state.staff.map(function(u){
     return '<div class="cartline"><span><b>'+esc(u.name)+'</b> '+esc(u.account)
-      +'｜'+esc(u.title||'')+'｜'+(u.role==='admin'?'管理員':'員工')+'</span>'
+      +'｜'+esc(u.title||'')+'｜'+(u.role==='admin'?'管理員':'員工')
+      +'｜編號 '+(u.empNo?esc(u.empNo):'未設定')+'</span>'
       +'<span>'+(u.status==='approved'?'已開通':u.status==='pending'?'待核准':u.status==='revoked'?'已停用':esc(u.status||'未設定'))
       +(state.user&&state.user.role==='admin'&&u.id!==state.user.id
         ?(u.status==='approved'?' <button onclick="revokeAccess(\''+u.id+'\')">停用入口</button>'
           :' <button onclick="approveAccess(\''+u.id+'\')">開通入口</button>'):'')
+      +(state.user&&state.user.role==='admin'
+        ?' <button onclick="setEmpNoPrompt(\''+u.id+'\')">設定編號</button>':'')
       +'</span></div>'}).join('')
     :'<p>尚無員工資料（需管理員登入）</p>';
 }
@@ -1848,11 +1982,128 @@ async function loadNotices(){
   var notices;
   try{var r=await api('notices');notices=r.notices}
   catch(e){notices=lsGet('posNotices')}
+  state.notices=notices;
+  renderNotices();
+  // 看到公告即記錄已讀（自己發的不算）；記錄後更新顯示，不重複送
+  var meId=state.user?String(state.user.id):'';
+  var unread=notices.filter(function(n){
+    return n.id&&String(n.id).indexOf('local-')!==0&&!n.myRead
+      &&String(n.staffId)!==meId});
+  for(var i=0;i<unread.length;i++){
+    try{var rr=await api('markNoticeRead',{id:unread[i].id});
+      var idx=state.notices.indexOf(unread[i]);
+      if(idx>=0)state.notices[idx]=rr.notice;
+    }catch(e){break}
+  }
+  if(unread.length)renderNotices();
+}
+function renderNotices(){
+  var notices=state.notices||[];
+  var isAdmin=state.user&&state.user.role==='admin';
   $('noticeList').innerHTML=notices.length?notices.map(function(n){
+    var readLine='';
+    if(n.readCount!==undefined){
+      readLine='<div class="notice-read">已讀 '+n.readCount+' 人'
+        +(n.readNames&&n.readNames.length?'（'+esc(n.readNames.join('、'))+'）':'')
+        +(isAdmin?'｜<span class="unread">未讀 '+(n.unreadCount||0)+' 人'
+          +(n.unreadNames&&n.unreadNames.length?'（'+esc(n.unreadNames.join('、'))+'）':'')
+          +'</span>':'')
+        +(n.myRead?'｜你已讀':'')+'</div>';
+    }
     return '<div class="cartline"><span><b>'+esc(n.title)+'</b><br><span class="notice-body">'+esc(n.content)+'</span>'
-      +'<br><small>'+esc(n.createdAt||'')+' '+esc(n.staffName||'')+'</small></span>'
+      +'<br><small>'+esc(n.createdAt||'')+' '+esc(n.staffName||'')+'</small>'+readLine+'</span>'
       +'<button onclick="deleteNotice(\''+n.id+'\')">刪除</button></div>'}).join('')
     :'<p>目前沒有公告</p>';
+}
+// ---------- 離線結帳佇列 ----------
+function offlineQueue(){return lsGet('posOfflineQueue')}
+function saveOfflineQueue(q){lsSet('posOfflineQueue',q);renderOfflineQueue()}
+function enqueueOffline(data,c,parkedId){
+  var q=offlineQueue();
+  if(q.some(function(x){return x.data&&x.data.idemKey===data.idemKey}))return;
+  q.push({data:data,total:c?c.total:0,queuedAt:new Date().toISOString(),
+    attempts:0,lastError:'',parkedId:parkedId||''});
+  saveOfflineQueue(q);
+}
+function renderOfflineQueue(){
+  var line=$('offlineQueueLine');if(!line)return;
+  var q=offlineQueue();
+  line.classList.toggle('hidden',!q.length);
+  if(q.length)$('offlineQueueText').textContent=
+    '⏳ 待同步訂單 '+q.length+' 筆（離線結帳，恢復連線自動送出）'
+    +(q[0].lastError?'｜上次失敗：'+q[0].lastError:'');
+}
+async function syncOfflineQueue(manual){
+  if(state.syncingQueue||!state.token)return;
+  var q=offlineQueue();
+  if(!q.length){if(manual)msg('沒有待同步訂單');return}
+  state.syncingQueue=true;
+  var done=0;
+  try{
+    while(q.length){
+      try{
+        await api('posCheckout',{data:q[0].data});
+        var doneEntry=q.shift();done++;saveOfflineQueue(q);
+        if(doneEntry.parkedId)deleteParked(doneEntry.parkedId,true);
+      }catch(e){
+        q[0].attempts=(q[0].attempts||0)+1;
+        q[0].lastError=e.message||'同步失敗';
+        saveOfflineQueue(q);
+        if(isNetworkError(e))break; // 還沒連上，保留佇列等下次
+        break; // 後端拒絕（如價格變動）也保留並提示，不默默丟單
+      }
+    }
+  }finally{state.syncingQueue=false;renderOfflineQueue()}
+  if(done){msg('待同步訂單已送出 '+done+' 筆');loadProducts();loadMembers()}
+  else if(manual&&q.length)msg('同步失敗，訂單保留待同步：'+(q[0].lastError||''));
+}
+if(window.addEventListener)window.addEventListener('online',function(){syncOfflineQueue()});
+
+// ---------- 員工編號鍵盤打卡 ----------
+function punchKey(k){
+  if(k==='clear')state.punchCode='';
+  else if(k==='back')state.punchCode=state.punchCode.slice(0,-1);
+  else if(state.punchCode.length<10)state.punchCode+=k;
+  var el=$('punchCodeDisplay');
+  if(el)el.textContent=state.punchCode||'—';
+}
+async function punchByCode(type){
+  if(state.punching)return;
+  if(!state.punchCode){msg('請先輸入員工編號');return}
+  state.punching=true;
+  try{
+    var r=await api('punchByCode',{code:state.punchCode,type:type});
+    msg(r.punch.staffName+' '+(type==='in'?'上班':'下班')+'打卡 '+r.punch.time);
+    state.punchCode='';punchKey('clear');
+    loadAttendance();
+  }catch(e){msg(e.message)}finally{state.punching=false}
+}
+async function setEmpNoPrompt(id){
+  var u=state.staff.filter(function(x){return String(x.id)===String(id)})[0];
+  var v=prompt('設定 '+(u?u.name:'員工')+' 的員工編號（1-10 位數字，空白清除）',
+    u&&u.empNo?u.empNo:'');
+  if(v===null)return;
+  try{await api('setEmpNo',{id:id,empNo:String(v).trim()});
+    msg('員工編號已設定');loadStaff().then(renderAccess)}
+  catch(e){msg(e.message)}
+}
+
+// ---------- 資料備份 ----------
+async function loadBackupStatus(){
+  try{var r=await api('backupStatus');
+    $('backupStatusLine').textContent='上次備份：'
+      +(r.backup.lastBackupAt?r.backup.lastBackupAt+'（'+r.backup.lastBackupName+'）':'尚未備份');
+  }catch(e){$('backupStatusLine').textContent='上次備份：後端尚未部署備份功能'}
+}
+async function backupNow(){
+  try{var r=await api('backupNow');
+    msg('備份完成：'+r.backup.lastBackupName);loadBackupStatus()}
+  catch(e){msg(e.message)}
+}
+async function enableBackupSchedule(){
+  try{await api('enableBackupSchedule');
+    msg('每日自動備份已啟用（凌晨 3 點）');loadBackupStatus()}
+  catch(e){msg(e.message)}
 }
 if(state.token&&state.user){
   api('me').then(function(r){state.user=r.user;enterApp()})
