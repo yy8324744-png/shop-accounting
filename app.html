@@ -854,7 +854,7 @@ async function submitReport(){
   else if(!TYPE[$('rType').value])err='申報類型錯誤';
   else if(!item)err='請填品項';
   else if(category==='POS銷售')err='費用分類不能填「POS銷售」（POS 銷售由收銀自動入帳）';
-  else if(!amountText||!Number.isSafeInteger(amount)||amount<=0)err='金額需為大於 0 的整數';
+  else if(!amountText||!Number.isSafeInteger(amount)||amount<=0||amount>100000000)err='金額需為大於 0 且不超過 100,000,000 的整數';
   if(err){staffStatus(err);msg(err);return}
   if(!busyOnce('submit'))return;
   var btn=$('save');btn.disabled=true;
@@ -972,7 +972,7 @@ function saveTitle(e,id){
   if(!busyOnce('title:'+id))return false;
   var m=state.roster.filter(function(x){return x.id===id})[0]||{};
   var payload={id:id,title:input.value.trim()};
-  // 後端 setTitle 沒帶 role 會把帳號降回員工；管理員改職稱要帶回 admin
+  // 後端 setTitle 沒帶 role 會保留原權限；管理員改職稱仍帶回 admin 雙保險
   if(m.role==='admin')payload.role='admin';
   api('setTitle',payload)
     .then(function(){staffStatus('已儲存職稱。管理員權限未變更。');msg('已儲存職稱');loadReview()})
@@ -1007,7 +1007,7 @@ async function showStaffReport(id,keepView){
     state.reportMonth=today().slice(0,7);state.reportAll=false;
   }
   try{
-    var r=await api('allReports');
+    var r=await api('allReports',{staffId:id}); // 依員工查全部，不受最新300筆截斷
     state.allReports=r.reports;
     renderStaffReport();
     goSection('staff-admin');
@@ -1083,7 +1083,7 @@ async function loadMonthly(){
   var seq=nextSeq('monthly');
   try{
     var admin=state.user&&state.user.role==='admin';
-    var r=await api(admin?'allReports':'myReports');
+    var r=await api(admin?'allReports':'myReports',{month:month}); // 依月份查，彙總完整
     var daily=await api('dailyReport',{date:monthEnd(month)});
     if(!isSeq('monthly',seq))return;
     applyLedger(daily.daily.ledgerName);
@@ -1394,7 +1394,7 @@ function refreshCurrent(){
 })();
 
 // ---- 線上更新：介面優先線上版，更新只需上傳 GitHub Pages app.html ----
-var UI_VERSION='4.5';
+var UI_VERSION='4.6';
 var ONLINE_UI_URL='https://yy8324744-png.github.io/shop-accounting/app.html';
 function setVersionLabel(){var el=$('uiVersion');if(el)el.textContent=UI_VERSION}
 function checkUpdate(manual){

@@ -1,4 +1,6 @@
 // 星拓會計（新版・獨立資料庫）API — Google Apps Script
+// 正本：~/workspace/staro-pos/Code.gs（clasp 自動部署此檔）；
+// ~/workspace/xingtuo-new/Code.gs 為同步副本，勿單獨修改。
 // 資料庫：新建的 Google 試算表（與舊星拓網站、店家記帳完全獨立）
 // 部署方式：在新試算表「擴充功能 → Apps Script」貼上本檔，
 //   部署 → 新增部署作業 → 網頁應用程式
@@ -49,6 +51,8 @@ var HEADERS = {
   '公告': ['id', 'title', 'content', 'staffId', 'staffName', 'createdAt']
 };
 var REPORT_TYPES = ['income', 'expense', 'lend', 'returned', 'borrow', 'repay'];
+var MAX_AMOUNT = 100000000; // 單筆金額上限（新台幣 1 億），擋小數/超大/誤填
+var MAX_PAYROLL_AMOUNT = 10000000; // 薪資設定上限（月薪/時薪）
 
 function doGet() {
   ensureSheets_();
@@ -74,9 +78,11 @@ function doPost(e) {
         return json_({ ok: true, user: publicStaff_(me), ledgerName: getCfg_('ledgerName') || '星拓會計系統' });
       case 'submitReport':
         return json_({ ok: true, report: submitReport_(me, body.data) });
-      case 'myReports':
-        return json_({ ok: true, reports: readRows_(REPORT_SHEET)
-          .filter(function (r) { return r.staffId === me.id; }).reverse() });
+      case 'myReports': {
+        var mine = filterReports_(readRows_(REPORT_SHEET)
+          .filter(function (r) { return r.staffId === me.id; }), body);
+        return json_({ ok: true, reports: mine.reverse(), total: mine.length });
+      }
       case 'deleteReport':
         deleteOwnReport_(me, body.id);
         return json_({ ok: true });
@@ -84,9 +90,23 @@ function doPost(e) {
         requireAdmin_(me);
         return json_({ ok: true, reports: readRows_(REPORT_SHEET)
           .filter(function (r) { return r.status === 'pending'; }) });
-      case 'allReports':
+      case 'allReports': {
         requireAdmin_(me);
-        return json_({ ok: true, reports: readRows_(REPORT_SHEET).reverse().slice(0, 300) });
+        // 帶 month/from/to/staffId 查詢：回傳該範圍全部（月報彙總不被 300 筆截斷）；
+        // 無篩選維持舊行為（最新 300 筆），另支援 limit/offset 分頁與 total。
+        var filtered = filterReports_(readRows_(REPORT_SHEET), body).reverse();
+        var hasFilter = !!(body.month || body.from || body.to || body.staffId);
+        var offset = 0, limit = hasFilter ? filtered.length : 300;
+        if (body.offset !== undefined || body.limit !== undefined) {
+          offset = Number(body.offset) || 0;
+          limit = body.limit === undefined ? 300 : Number(body.limit);
+          if (!Number.isInteger(offset) || offset < 0
+              || !Number.isInteger(limit) || limit < 1 || limit > 5000)
+            throw new Error('分頁參數錯誤');
+        }
+        return json_({ ok: true, reports: filtered.slice(offset, offset + limit),
+                       total: filtered.length, offset: offset, limit: limit });
+      }
       case 'reviewReport':
         requireAdmin_(me);
         return json_({ ok: true, report: reviewReport_(me, body) });
@@ -101,19 +121,31 @@ function doPost(e) {
         if (body.id === me.id) throw new Error('不能停用自己');
         guardLastAdmin_(body.id);
         return json_({ ok: true, staff: setStaff_(body.id, { status: 'revoked' }) });
-      case 'setTitle':
+      case 'setTitle': {
         requireAdmin_(me);
-        if (body.role !== 'admin') guardLastAdmin_(body.id);
+        var targetStaff = staffById_(body.id);
+        if (!targetStaff) throw new Error('找不到這位員工');
+        // 沒帶 role＝只改職稱，保留原 role（不可默默降級管理員）
+        var newRole = (body.role === undefined || body.role === null || body.role === '')
+          ? targetStaff.role : body.role;
+        if (newRole !== 'admin' && newRole !== 'staff') throw new Error('權限類型錯誤');
+        if (newRole !== 'admin') guardLastAdmin_(body.id);
         return json_({ ok: true, staff: setStaff_(body.id,
-          { title: String(body.title || '').slice(0, 20),
-            role: body.role === 'admin' ? 'admin' : 'staff' }) });
+          { title: body.title === undefined ? targetStaff.title
+                   : String(body.title || '').slice(0, 20),
+            role: newRole }) });
+      }
       case 'dailyReport':
         return json_({ ok: true, daily: dailyReport_(body.date) });
       case 'setLedger':
         requireAdmin_(me);
         if (body.ledgerName) setCfg_('ledgerName', String(body.ledgerName).slice(0, 30));
-        if (body.openingCash !== undefined && body.openingCash !== '')
-          setCfg_('openingCash', String(Number(body.openingCash) || 0));
+        if (body.openingCash !== undefined && body.openingCash !== '') {
+          var openingCash = Number(body.openingCash);
+          if (!Number.isInteger(openingCash) || Math.abs(openingCash) > MAX_AMOUNT)
+            throw new Error('期初現金須為整數且不超過 ' + MAX_AMOUNT);
+          setCfg_('openingCash', String(openingCash));
+        }
         return json_({ ok: true, ledgerName: getCfg_('ledgerName') || '星拓會計系統',
                        openingCash: Number(getCfg_('openingCash')) || 0 });
       case 'posProducts':
@@ -238,7 +270,7 @@ function register_(body) {
   var password = String(body.password || '');
   if (!/^[a-z0-9_.-]{3,30}$/.test(account)) throw new Error('帳號需 3-30 字（英文、數字、_ . -）');
   if (!name) throw new Error('請填姓名');
-  if (password.length < 4) throw new Error('密碼至少 4 碼');
+  validPassword_(password);
   var staff = readRows_(STAFF_SHEET);
   if (staff.some(function (s) { return s.account === account; })) throw new Error('這個帳號已被註冊');
   var first = staff.length === 0;
@@ -284,7 +316,7 @@ function tokenFor_(s) {
 function changePassword_(me, body) {
   if (me.pwHash !== hash_(me.salt + ':' + String(body.oldPassword || ''))) throw new Error('舊密碼錯誤');
   var np = String(body.newPassword || '');
-  if (np.length < 4) throw new Error('新密碼至少 4 碼');
+  validPassword_(np);
   var salt = Utilities.getUuid();
   setStaff_(me.id, { salt: salt, pwHash: hash_(salt + ':' + np) });
 }
@@ -303,6 +335,25 @@ function validDate_(d) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return false;
   var p = d.split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]);
   return dt.getFullYear() === +p[0] && dt.getMonth() === +p[1] - 1 && dt.getDate() === +p[2];
+}
+// 註冊/改密碼與 UI 一致：12-128 碼。登入不驗長度，既有短密碼帳號不受影響。
+function validPassword_(pw) {
+  if (pw.length < 12 || pw.length > 128) throw new Error('密碼需 12-128 碼');
+}
+function validMonth_(m) { return /^\d{4}-(0[1-9]|1[0-2])$/.test(m || ''); }
+// 申報期間/員工篩選（allReports、myReports 共用）；參數錯誤直接擋下不靜默忽略
+function filterReports_(rows, body) {
+  body = body || {};
+  if (body.month && !validMonth_(body.month)) throw new Error('月份格式錯誤');
+  if ((body.from && !validDate_(body.from)) || (body.to && !validDate_(body.to)))
+    throw new Error('日期格式錯誤');
+  if (body.from && body.to && body.from > body.to) throw new Error('開始日期不可晚於結束日期');
+  return rows.filter(function (r) {
+    return (!body.month || String(r.date).indexOf(body.month) === 0)
+      && (!body.from || r.date >= body.from)
+      && (!body.to || r.date <= body.to)
+      && (!body.staffId || String(r.staffId) === String(body.staffId));
+  });
 }
 function staffById_(id) {
   return readRows_(STAFF_SHEET).filter(function (x) { return String(x.id) === String(id); })[0];
@@ -327,14 +378,18 @@ function setStaff_(id, patch) {
 function submitReport_(me, d) {
   d = d || {};
   if (REPORT_TYPES.indexOf(d.type) < 0) throw new Error('申報類型錯誤');
-  var amount = Number(d.amount) || 0;
-  if (amount <= 0) throw new Error('金額必須大於 0');
+  var amount = Number(d.amount);
+  if (typeof d.amount === 'boolean' || !Number.isInteger(amount)
+      || amount <= 0 || amount > MAX_AMOUNT)
+    throw new Error('金額須為大於 0 且不超過 ' + MAX_AMOUNT + ' 的整數');
+  if (String(d.category || '').trim() === 'POS銷售')
+    throw new Error('費用分類不能填「POS銷售」（POS 銷售由收銀自動入帳）');
   if (!validDate_(d.date)) throw new Error('日期格式錯誤');
   var row = {
     id: Utilities.getUuid(), staffId: me.id, staffName: me.name,
     date: d.date, type: d.type,
     item: String(d.item || '').trim().slice(0, 60),
-    category: String(d.category || '其他').slice(0, 30),
+    category: String(d.category || '其他').trim().slice(0, 30) || '其他',
     amount: amount, note: String(d.note || '').slice(0, 200),
     status: 'pending', returnReason: '', reviewer: '',
     createdAt: now_(), updatedAt: now_(), payMethod: String(d.payMethod || '')
@@ -441,6 +496,17 @@ function ensureSheets_() {
 
 function sheet_(name) { return ss_().getSheetByName(name); }
 
+// 試算表公式注入防護：字串以 = + - @（或空白/單引號後接這些）開頭時，
+/* 寫入前加單引號強制當文字；讀回時還原，顯示與原值一致。
+   涵蓋所有分頁寫入（申報品項/備註、商品、會員、公告、設定等）。 */
+function escapeCell_(v) {
+  if (typeof v !== 'string') return v;
+  return /^'?\s*[=+\-@\t\r]/.test(v) ? "'" + v : v;
+}
+function unescapeCell_(v) {
+  if (typeof v !== 'string') return v;
+  return /^'\s*[=+\-@\t\r]/.test(v) ? v.slice(1) : v;
+}
 function readRows_(name) {
   var values = sheet_(name).getDataRange().getValues();
   var keys = HEADERS[name];
@@ -453,7 +519,7 @@ function readRows_(name) {
       if (v && typeof v.getTime === 'function')
         v = Utilities.formatDate(v, 'Asia/Taipei',
           keys[c] === 'date' ? 'yyyy-MM-dd' : 'yyyy-MM-dd HH:mm:ss');
-      obj[keys[c]] = v;
+      obj[keys[c]] = unescapeCell_(v);
     }
     if ('amount' in obj) obj.amount = Number(obj.amount) || 0;
     out.push(obj);
@@ -462,7 +528,8 @@ function readRows_(name) {
 }
 
 function addRow_(name, obj) {
-  sheet_(name).appendRow(HEADERS[name].map(function (k) { return obj[k] === undefined ? '' : obj[k]; }));
+  sheet_(name).appendRow(HEADERS[name].map(function (k) {
+    return escapeCell_(obj[k] === undefined ? '' : obj[k]); }));
   return obj;
 }
 
@@ -477,7 +544,8 @@ function findRow_(name, id) {
 function updateRow_(name, id, obj) {
   var keys = HEADERS[name];
   sheet_(name).getRange(findRow_(name, id), 1, 1, keys.length)
-    .setValues([keys.map(function (k) { return obj[k] === undefined ? '' : obj[k]; })]);
+    .setValues([keys.map(function (k) {
+      return escapeCell_(obj[k] === undefined ? '' : obj[k]); })]);
 }
 
 function deleteRow_(name, id) { sheet_(name).deleteRow(findRow_(name, id)); }
@@ -485,7 +553,7 @@ function deleteRow_(name, id) { sheet_(name).deleteRow(findRow_(name, id)); }
 function getCfg_(key) {
   var values = sheet_(CFG_SHEET).getDataRange().getValues();
   for (var r = 0; r < values.length; r++)
-    if (String(values[r][0]) === key) return String(values[r][1] || '');
+    if (String(values[r][0]) === key) return unescapeCell_(String(values[r][1] || ''));
   return '';
 }
 
@@ -493,9 +561,9 @@ function setCfg_(key, value) {
   var sh = sheet_(CFG_SHEET);
   var values = sh.getDataRange().getValues();
   for (var r = 0; r < values.length; r++) {
-    if (String(values[r][0]) === key) { sh.getRange(r + 1, 2).setValue(value); return; }
+    if (String(values[r][0]) === key) { sh.getRange(r + 1, 2).setValue(escapeCell_(value)); return; }
   }
-  sh.appendRow([key, value]);
+  sh.appendRow([escapeCell_(key), escapeCell_(value)]);
 }
 
 function hash_(text) {
@@ -518,11 +586,14 @@ function saveProduct_(d) {
   var name = String(d.name || '').trim();
   var price = Number(d.price);
   if (!name) throw new Error('請填商品名稱');
-  if (!isFinite(price) || price <= 0 || Math.floor(price) !== price)
-    throw new Error('售價須為大於 0 的整數');
-  if (!isFinite(Number(d.cost) || 0) || (Number(d.cost) || 0) < 0
-      || !Number.isInteger(Number(d.stock) || 0) || (Number(d.stock) || 0) < 0)
-    throw new Error('成本不可為負數，庫存須為大於等於 0 的整數');
+  if (!isFinite(price) || price <= 0 || Math.floor(price) !== price
+      || price > MAX_AMOUNT)
+    throw new Error('售價須為大於 0 且不超過 ' + MAX_AMOUNT + ' 的整數');
+  if (!Number.isInteger(Number(d.cost) || 0) || (Number(d.cost) || 0) < 0
+      || (Number(d.cost) || 0) > MAX_AMOUNT
+      || !Number.isInteger(Number(d.stock) || 0) || (Number(d.stock) || 0) < 0
+      || (Number(d.stock) || 0) > 1000000)
+    throw new Error('成本須為大於等於 0 的整數，庫存須為大於等於 0 的整數');
   ['swapOptions', 'addons'].forEach(function (k) {
     if (d[k] !== undefined && !Array.isArray(d[k])) throw new Error('選項格式錯誤');
     if ((d[k] || []).length > 20) throw new Error('選項最多 20 項');
@@ -837,7 +908,8 @@ function saveMember_(me, d) {
   if (!name && !phone) throw new Error('請填會員姓名或電話');
   if (d.birthday && !validDate_(d.birthday)) throw new Error('生日格式錯誤');
   if (d.points !== undefined && d.points !== ''
-      && (!Number.isInteger(Number(d.points)) || Number(d.points) < 0))
+      && (!Number.isInteger(Number(d.points)) || Number(d.points) < 0
+          || Number(d.points) > MAX_AMOUNT))
     throw new Error('點數須為大於等於 0 的整數');
   var dup = phone ? readRows_(MEMBER_SHEET).filter(function (x) {
     return String(x.id) !== String(d.id || '')
@@ -909,8 +981,9 @@ function deleteParked_(me, id) {
 }
 function savePayrollSetting_(d) {
   if (!d.staffId) throw new Error('請選員工');
-  var amount = Number(d.amount) || 0;
-  if (!isFinite(amount) || amount <= 0) throw new Error('請填薪資金額');
+  var amount = Number(d.amount);
+  if (!Number.isInteger(amount) || amount <= 0 || amount > MAX_PAYROLL_AMOUNT)
+    throw new Error('薪資金額須為大於 0 且不超過 ' + MAX_PAYROLL_AMOUNT + ' 的整數');
   if (d.type && d.type !== 'hourly' && d.type !== 'monthly')
     throw new Error('計薪方式錯誤');
   var type = d.type === 'hourly' ? 'hourly' : 'monthly';
@@ -1160,7 +1233,7 @@ function saveLeaveSetting_(d) {
     return x.staffId === d.staffId; })[0];
   var extra = (d.extraDays !== undefined && d.extraDays !== '')
     ? Number(d.extraDays) : Number(d.days);
-  if (!isFinite(extra) || extra < 0) throw new Error('額外給假天數錯誤');
+  if (!isFinite(extra) || extra < 0 || extra > 366) throw new Error('額外給假天數錯誤');
   var hireDate = String(d.hireDate || (old ? old.hireDate : '') || '');
   if (hireDate && !validDate_(hireDate)) throw new Error('到職日錯誤');
   if (hireDate && hireDate > todayStr_()) throw new Error('到職日不可為未來日期');
@@ -1174,8 +1247,9 @@ function saveLeaveSetting_(d) {
     ? Number(d.deferredWageBase) : (old ? Number(old.deferredWageBase) || 0 : 0);
   var defExpiry = String(d.deferredExpiry !== undefined
     ? d.deferredExpiry : (old ? old.deferredExpiry || '' : ''));
-  if (!isFinite(deferred) || deferred < 0) throw new Error('遞延日數錯誤');
-  if (!isFinite(defWage) || defWage < 0) throw new Error('遞延工資基準錯誤');
+  if (!isFinite(deferred) || deferred < 0 || deferred > 366) throw new Error('遞延日數錯誤');
+  if (!isFinite(defWage) || defWage < 0 || defWage > MAX_PAYROLL_AMOUNT)
+    throw new Error('遞延工資基準錯誤');
   if (defExpiry && !validDate_(defExpiry)) throw new Error('遞延到期日錯誤');
   var lStaff = staffById_(d.staffId); if (!lStaff) throw new Error('找不到員工');
   var row = { id: old ? old.id : Utilities.getUuid(), staffId: d.staffId,
