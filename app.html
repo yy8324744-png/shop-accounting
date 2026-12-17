@@ -362,6 +362,112 @@ body[data-ledger-page] #entry-receipt{padding:.22rem 0 .15rem;border:0;margin-to
 .account-group button{min-height:36px;margin-left:.5rem}
 
 #pullRefresh{position:fixed;top:.6rem;left:50%;transform:translateX(-50%);z-index:90;padding:.55rem 1rem;border:1px solid #b7cebf;border-radius:999px;background:#fff;color:#194c40;font-size:.92rem;font-weight:700;box-shadow:0 4px 18px #24331d22;display:none;white-space:nowrap}
+
+/* 4.4 三尺寸排版整理：手機 <=640 / 平板 641-1024 / 電腦 >=1025。
+   只加覆蓋層，不改原版 CSS 與功能邏輯。 */
+/* 通用：觸控 >=44px、輸入字體 16px 防 iOS 縮放、長字不溢出 */
+button,.import,td button,.staff-line button,.account-group button,
+.row-actions button,.decision-actions button{min-height:44px}
+input,select,textarea{font-size:1rem;min-width:0}
+label{min-width:0}
+img,svg{max-width:100%}
+.decision-actions summary,.job-title-edit summary,.review-history summary{
+ display:inline-flex;align-items:center;min-height:44px;cursor:pointer}
+#admin-tools-disclosure>summary,.ledger-charts>summary{
+ display:flex;align-items:center;min-height:44px}
+.login-links a{display:inline-flex;align-items:center;min-height:44px;padding-inline:.25rem}
+.review-controls label:has(input[type=checkbox]){
+ display:inline-flex;align-items:center;gap:.45rem;min-height:44px}
+.review-controls input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none}
+.staff-line>*{min-width:0;overflow-wrap:anywhere}
+.staff-line button{overflow-wrap:normal}
+.decision-actions{align-items:center}
+.decision-actions details[open]{flex-basis:100%}
+.decision-actions form{min-width:min(14rem,100%)}
+.decision-actions input{min-width:0;width:100%}
+/* 登入/註冊：三尺寸都單欄， 按鈕整列 */
+#employee-login,#employee-signup{grid-template-columns:minmax(0,1fr)}
+#employee-login button,#employee-signup button{width:100%;min-height:48px}
+.android-links{max-width:34rem;margin:1.5rem auto 0;padding:1rem 1.35rem}
+#androidLink{display:inline-flex;align-items:center;min-height:44px}
+/* 頁首帳號列：帳本/使用者/登出分開排，不擠標題 */
+body[data-ledger-page] header.xingtu-hero{grid-template-columns:minmax(0,1fr) auto}
+body[data-ledger-page] header.xingtu-hero .account-group{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;
+ gap:.35rem .75rem;max-width:34rem}
+.account-group span{overflow-wrap:anywhere}
+.account-group button{margin-left:0;flex:none}
+/* 報帳備註回到格內，桌面/平板 3x2 不留空格 */
+body[data-ledger-page] .entry-memo{grid-column:auto}
+/* 設定：兩欄，後端網址整列 */
+#settings-section .fields{grid-template-columns:repeat(2,minmax(0,1fr));max-width:56rem}
+#settings-section .fields>label{grid-column:auto}
+#settings-section .fields>label:only-child{grid-column:1/-1}
+/* 篩選列只有一個欄位時不要只佔一半 */
+.filter-fields>label:only-child{grid-column:1/-1;max-width:20rem}
+/* 表格：日期/類型/表頭不換行，長欄位給最小寬，容器橫向捲動 */
+.scroll th{white-space:nowrap}
+.record-date,.scroll td:nth-child(2){white-space:nowrap}
+.scroll td:nth-child(3){min-width:10rem}
+.scroll td:nth-child(5),.scroll td:nth-child(6){min-width:9rem}
+@media screen and (min-width:641px){.scroll table{min-width:44rem}}
+/* 日報表熱感紙：不超出區塊，金額不被長品項擠壓 */
+.receipt{width:min(100%,360px)}
+.receipt .line{gap:.75rem}
+.receipt .line>span:first-child{min-width:0;overflow-wrap:anywhere}
+.receipt .line>:last-child:not(:only-child){flex:none;white-space:nowrap}
+/* 列印預覽：寬度跟著視窗，短螢幕可捲 */
+#previewScroll{width:min(100%,384px);min-height:0}
+#previewScroll img{width:100%}
+#previewWrap>.actions{width:min(100%,384px)!important}
+#previewWrap>.actions button{min-height:48px;padding-inline:1.4rem}
+/* 平板 641-1024：摘要卡四欄、導覽一列、表單維持多欄 */
+@media screen and (min-width:641px) and (max-width:1024px){
+ main{width:min(calc(100% - 2.5rem),69rem)}
+ .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .cards strong{font-size:clamp(1rem,2.4vw,1.4rem)}
+ .xingtu-quick-nav a,.xingtu-quick-nav #tools-open{white-space:nowrap}
+}
+/* 手機 <=640 */
+@media screen and (max-width:640px){
+ /* 頁首改上下排，標題不再被擠成直排 */
+ body[data-ledger-page] header.xingtu-hero{grid-template-columns:minmax(0,1fr)}
+ body[data-ledger-page] header.xingtu-hero .account-group{
+  grid-column:1;grid-row:auto;justify-content:flex-start;text-align:left;max-width:100%}
+ /* 導覽：工具鈕 + 每列 3 個分頁，不換行擠壓 */
+ .workspace-bar.xingtu-quick-nav nav{
+  grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr}
+ .xingtu-quick-nav a{white-space:nowrap}
+ /* 報帳表單兩欄：日期+類型、品項整列、分類+金額、備註整列 */
+ #entry-form .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body[data-ledger-page] #entry-form .fields>label{grid-column:auto}
+ body[data-ledger-page] #entry-form .fields>label:nth-child(3),
+ body[data-ledger-page] #entry-form .fields>label.entry-memo{grid-column:1/-1}
+ /* 篩選列兩欄不擠壓；單欄位整列 */
+ .filter-fields{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+ .filter-fields>label:only-child{max-width:100%}
+ /* 員工列按鈕等寬好按 */
+ .staff-line button{flex:1 1 8rem}
+ .paper-actions button{flex:1 1 9rem}
+ .review-controls button{flex:1 1 9rem}
+ #msg,#web-update-notice{left:.75rem;right:.75rem}
+ /* 所有申報表格改卡片式：日期/類型、品項/金額、備註、狀態與審核動作 */
+ .scroll table,.scroll tbody{display:block;min-width:0;width:100%}
+ .scroll thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .scroll tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;
+  gap:.3rem .65rem;padding:.7rem .65rem;border-bottom:1px solid var(--line)}
+ .scroll tbody tr:last-child{border-bottom:0}
+ .scroll td{min-width:0;padding:0;border:0;overflow-wrap:anywhere;white-space:normal;font-size:.95rem}
+ .scroll td:nth-child(1){grid-area:1/1;font-size:.875rem;color:#415951}
+ .scroll td:nth-child(2){grid-area:1/2;text-align:right;font-size:.875rem;color:#415951;white-space:nowrap}
+ .scroll td:nth-child(3){grid-area:2/1}
+ .scroll td.amount{grid-area:2/2;white-space:nowrap;align-self:start}
+ .scroll td:nth-child(5){grid-area:3/1;font-size:.92rem;color:#415951}
+ .scroll td:nth-child(6){grid-area:4/1/4/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .6rem}
+ .scroll td:nth-child(6) small{flex-basis:100%}
+ .scroll .row-actions{min-width:0;margin-left:auto}
+ .scroll .decision-actions{margin:0 0 0 auto}
+}
 </style></head><body data-role="anonymous"><main>
   <header id="hero" class="portal-hero xingtu-hero">
     <p class="brand"><span class="brand-mark xingtu-mark" aria-hidden="true">✦</span>星拓會計系統</p>
@@ -1141,7 +1247,7 @@ function refreshCurrent(){
 })();
 
 // ---- 線上更新：介面優先線上版，更新只需上傳 GitHub Pages app.html ----
-var UI_VERSION='4.3';
+var UI_VERSION='4.4';
 var ONLINE_UI_URL='https://yy8324744-png.github.io/shop-accounting/app.html';
 function setVersionLabel(){var el=$('uiVersion');if(el)el.textContent=UI_VERSION}
 function checkUpdate(manual){
