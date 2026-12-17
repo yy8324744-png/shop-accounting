@@ -468,6 +468,29 @@ body[data-ledger-page] .entry-memo{grid-column:auto}
  .scroll .row-actions{min-width:0;margin-left:auto}
  .scroll .decision-actions{margin:0 0 0 auto}
 }
+
+/* 4.5 排版修正：長內容不溢出、平板表格不橫捲、月報期間可見。
+   只加覆蓋層，不改原版 CSS。 */
+.scroll td{overflow-wrap:anywhere}
+.scroll td.amount,.record-date,.scroll td:nth-child(2){white-space:nowrap}
+.muted,section h2,section h3,#staff-report li,.receipt{overflow-wrap:anywhere}
+#monthlyPeriod{display:block;color:#3e5951;font-size:.9rem;margin:.65rem 0}
+#previewWrap{overflow-y:auto}
+#previewScroll{flex:0 1 auto;min-height:0}
+#msg{overflow-wrap:anywhere}
+#pullRefresh{max-width:94vw;white-space:normal;text-align:center}
+.decision-actions summary,.job-title-edit summary{max-width:100%;overflow-wrap:anywhere}
+@media screen and (min-width:641px) and (max-width:1024px){
+ .scroll table{min-width:36rem}
+ .scroll td:nth-child(3){min-width:6.5rem}
+ .scroll td:nth-child(5),.scroll td:nth-child(6){min-width:6.5rem}
+ .scroll th,.scroll td{padding:.5rem .4rem}
+ .cards>div{padding:.75rem .8rem}
+ .cards strong{font-size:clamp(.95rem,2vw,1.3rem)}
+}
+@media screen and (max-width:640px){
+ #monthly-summary strong{font-size:clamp(.98rem,4.35vw,1.2rem)}
+}
 </style></head><body data-role="anonymous"><main>
   <header id="hero" class="portal-hero xingtu-hero">
     <p class="brand"><span class="brand-mark xingtu-mark" aria-hidden="true">✦</span>星拓會計系統</p>
@@ -487,8 +510,8 @@ body[data-ledger-page] .entry-memo{grid-column:auto}
       </form>
       <p id="employee-login-status" role="status"></p>
       <nav class="login-links" aria-label="帳號選項">
-        <a id="forgotLink">忘記密碼</a>
-        <a id="authToggle">註冊帳號</a>
+        <a href="#" id="forgotLink">忘記密碼</a>
+        <a href="#" id="authToggle">註冊帳號</a>
       </nav>
     </section>
     <section id="signupSection" hidden>
@@ -502,11 +525,11 @@ body[data-ledger-page] .entry-memo{grid-column:auto}
       </form>
       <p id="employee-signup-status" role="status"></p>
       <nav class="login-links" aria-label="帳號選項">
-        <a id="authToggleBack">已有帳號？登入</a>
+        <a href="#" id="authToggleBack">已有帳號？登入</a>
       </nav>
     </section>
   </div>
-  <footer class="no-print android-links" id="androidFooter"><a id="androidLink">Android 安裝檔・星拓</a></footer>
+  <footer class="no-print android-links" id="androidFooter"><a href="#" id="androidLink">Android 安裝檔・星拓</a></footer>
 
   <div id="appWrap" hidden>
     <div class="workspace-bar xingtu-quick-nav">
@@ -532,10 +555,10 @@ body[data-ledger-page] .entry-memo{grid-column:auto}
               <option value="lend">借出</option><option value="returned">收回借款</option>
               <option value="borrow">借入</option><option value="repay">償還借款</option>
             </select></label>
-          <label>品項<input id="rItem" required placeholder="例：文具、餐費、貨款"></label>
-          <label>費用分類<input id="rCategory" placeholder="例：營運、進貨、其他"></label>
-          <label>金額<input id="rAmount" type="number" inputmode="numeric" min="1" required></label>
-          <label class="entry-memo">備註<input id="rNote"></label>
+          <label>品項<input id="rItem" required maxlength="60" placeholder="例：文具、餐費、貨款"></label>
+          <label>費用分類<input id="rCategory" maxlength="30" placeholder="例：營運、進貨、其他"></label>
+          <label>金額<input id="rAmount" type="number" inputmode="numeric" min="1" step="1" required></label>
+          <label class="entry-memo">備註<input id="rNote" maxlength="200"></label>
         </div>
         <div class="actions"><button type="submit" id="save">送出申報</button></div>
       </form>
@@ -616,14 +639,14 @@ body[data-ledger-page] .entry-memo{grid-column:auto}
       <p class="muted" id="settingsLedger">共用帳本：合夥組</p>
       <div id="adminSettings" hidden>
         <div class="fields">
-          <label>共用帳本名稱<input id="sLedger"></label>
-          <label>期初現金（NT$）<input id="sOpening" type="number" inputmode="numeric"></label>
+          <label>共用帳本名稱<input id="sLedger" maxlength="30"></label>
+          <label>期初現金（NT$）<input id="sOpening" type="number" inputmode="numeric" step="1"></label>
         </div>
         <div class="actions"><button type="button" onclick="saveLedger()">儲存帳本設定</button></div>
       </div>
       <div class="fields">
-        <label>舊密碼<input id="sOldPw" type="password"></label>
-        <label>新密碼<input id="sNewPw" type="password"></label>
+        <label>舊密碼<input id="sOldPw" type="password" maxlength="128" autocomplete="current-password"></label>
+        <label>新密碼<input id="sNewPw" type="password" minlength="12" maxlength="128" autocomplete="new-password"></label>
       </div>
       <div class="actions"><button type="button" class="secondary" onclick="changePw()">更改密碼</button></div>
       <div class="fields">
@@ -649,7 +672,7 @@ body[data-ledger-page] .entry-memo{grid-column:auto}
   </div>
 </div>
 <div id="pullRefresh" role="status"></div>
-<div id="msg"></div>
+<div id="msg" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
@@ -658,14 +681,33 @@ var TYPE={income:'收入',expense:'支出',lend:'借出',returned:'收回借款'
 var STATUS={pending:'待審',booked:'已入帳',returned:'退回'};
 var STAFF_LABELS={pending:'待核准',approved:'已開通',revoked:'已停用'};
 var JOBS=['員工','正職','工讀生','業務','合夥人','店長','會計','行政'];
+var savedUser=null;
+try{savedUser=JSON.parse(localStorage.getItem('user')||'null')}catch(e){savedUser=null}
 var state={api:localStorage.getItem('apiUrl')||DEFAULT_API,token:localStorage.getItem('token')||'',
-  user:JSON.parse(localStorage.getItem('user')||'null'),daily:null,registering:false,canvas:null,paper:'57',
-  roster:[],allReports:[],reportMember:null,reportMonth:'',reportAll:false,ledgerName:'合夥組',monthly:null,page:'report'};
+  user:savedUser,daily:null,registering:false,canvas:null,paper:'57',
+  roster:[],allReports:[],pending:[],reportMember:null,reportMonth:'',reportAll:false,ledgerName:'合夥組',monthly:null,page:'report',
+  busy:{},seq:{},ledgerDirty:false};
+function busyOnce(key){
+  if(state.busy[key])return false;
+  state.busy[key]=true;return true;
+}
+function busyDone(key){delete state.busy[key]}
+function nextSeq(key){state.seq[key]=(state.seq[key]||0)+1;return state.seq[key]}
+function isSeq(key,n){return state.seq[key]===n}
+function validDateStr(v){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return false;
+  var p=v.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);
+  return d.getFullYear()===+p[0]&&d.getMonth()===+p[1]-1&&d.getDate()===+p[2];
+}
 function $(id){return document.getElementById(id)}
-function msg(t){var m=$('msg');m.textContent=t;m.style.display='block';setTimeout(function(){m.style.display='none'},3600)}
+var msgTimer=null;
+function msg(t){var m=$('msg');m.textContent=t;m.style.display='block';
+  if(msgTimer)clearTimeout(msgTimer);
+  msgTimer=setTimeout(function(){m.style.display='none'},3600)}
 function staffStatus(t){var el=$('staff-status');if(el)el.textContent=t}
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function money(n){return 'NT$'+Number(n||0).toLocaleString('zh-TW')}
+function money(n){var v=Number(n||0);
+  return (v<0?'-NT$':'NT$')+Math.abs(v).toLocaleString('zh-TW')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function normalizeLedger(name){
   name=String(name||'').trim();
@@ -676,14 +718,25 @@ function applyLedger(name){
   var label='共用帳本：'+state.ledgerName;
   ['ledgerLine','monthlyLedger','settingsLedger'].forEach(function(id){
     var el=$(id);if(el)el.textContent=label;});
-  var input=$('sLedger');if(input)input.value=state.ledgerName;
+  var input=$('sLedger');if(input&&!state.ledgerDirty)input.value=state.ledgerName;
   return state.ledgerName;
 }
 async function api(action,data){
   var body=Object.assign({action:action,token:state.token},data||{});
-  var res=await fetch(state.api,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
-  var json=await res.json();
-  if(!json.ok) throw new Error(json.error||'請稍後再試。');
+  var json;
+  try{
+    var res=await fetch(state.api,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+    json=await res.json();
+  }catch(e){throw new Error('網路連線失敗，請確認網路後再試。')}
+  if(!json.ok){
+    var err=json.error||'請稍後再試。';
+    if(/登入已失效/.test(err)&&state.token&&action!=='login'&&action!=='register'){
+      state.token='';state.user=null;
+      localStorage.removeItem('token');localStorage.removeItem('user');
+      setTimeout(function(){init()},0);
+    }
+    throw new Error(err);
+  }
   return json;
 }
 function saveApiFromSettings(){
@@ -699,17 +752,26 @@ function toggleAuth(){
   $('employee-login-status').textContent='';
   $('employee-signup-status').textContent='';
 }
-$('authToggle').addEventListener('click',toggleAuth);
-$('authToggleBack').addEventListener('click',toggleAuth);
-$('forgotLink').addEventListener('click',function(){msg('請聯絡管理員重設密碼')});
-$('androidLink').addEventListener('click',function(){msg('這就是星拓 Android 版')});
+$('authToggle').addEventListener('click',function(e){e.preventDefault();toggleAuth()});
+$('authToggleBack').addEventListener('click',function(e){e.preventDefault();toggleAuth()});
+$('forgotLink').addEventListener('click',function(e){e.preventDefault();msg('請聯絡管理員重設密碼')});
+$('androidLink').addEventListener('click',function(e){e.preventDefault();msg('這就是星拓 Android 版')});
+$('sLedger').addEventListener('input',function(){state.ledgerDirty=true});
 $('employee-logout').addEventListener('click',function(){logout()});
 $('employee-login').addEventListener('submit',function(e){e.preventDefault();doAuth(false)});
 $('employee-signup').addEventListener('submit',function(e){e.preventDefault();doAuth(true)});
 $('entry-form').addEventListener('submit',function(e){e.preventDefault();submitReport()});
 async function doAuth(registering){
-  var btn=registering?$('signupBtn'):$('authBtn');btn.disabled=true;
   var statusEl=registering?$('employee-signup-status'):$('employee-login-status');
+  if(registering){
+    var acct=$('signupAccount').value.trim().toLowerCase();
+    if(!$('authName').value.trim()){statusEl.textContent='請填姓名';return}
+    if(!/^[a-z0-9_.-]{3,30}$/.test(acct)){statusEl.textContent='帳號需 3-30 字（英文、數字、_ . -）';return}
+    var pw=$('signupPassword').value;
+    if(pw.length<12||pw.length>128){statusEl.textContent='密碼需 12-128 碼';return}
+  }
+  if(!busyOnce('auth'))return;
+  var btn=registering?$('signupBtn'):$('authBtn');btn.disabled=true;
   try{
     var payload=registering
       ?{account:$('signupAccount').value.trim(),password:$('signupPassword').value,name:$('authName').value.trim()}
@@ -724,7 +786,7 @@ async function doAuth(registering){
       $('employee-login-status').textContent=m;
     }
   }catch(e){statusEl.textContent=e.message}
-  finally{btn.disabled=false}
+  finally{btn.disabled=false;busyDone('auth')}
 }
 function logout(){state.token='';state.user=null;localStorage.removeItem('token');localStorage.removeItem('user');if(state.registering)toggleAuth();$('authPassword').value='';$('employee-login-status').textContent='';init()}
 function enterApp(){
@@ -737,7 +799,7 @@ function enterApp(){
   $('heroSub').hidden=true;
   $('heroTitle').textContent='星拓會計系統';
   $('accountGroup').hidden=false;
-  $('userLine').textContent=state.user.name+'（'+(state.user.title||'')+'）';
+  $('userLine').textContent=state.user.name+(state.user.title?'（'+state.user.title+'）':'');
   $('reviewTabBtn').style.display=admin?'':'none';
   $('pending-section').hidden=!admin;
   $('staff-admin').hidden=!admin;
@@ -783,22 +845,33 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
 });
 $('tools-open').addEventListener('click',function(){goSection('settings-section')});
 async function submitReport(){
+  var item=$('rItem').value.trim();
+  var category=$('rCategory').value.trim()||'其他';
+  var amountText=$('rAmount').value.trim();
+  var amount=Number(amountText);
+  var err='';
+  if(!validDateStr($('rDate').value))err='請選正確日期';
+  else if(!TYPE[$('rType').value])err='申報類型錯誤';
+  else if(!item)err='請填品項';
+  else if(category==='POS銷售')err='費用分類不能填「POS銷售」（POS 銷售由收銀自動入帳）';
+  else if(!amountText||!Number.isSafeInteger(amount)||amount<=0)err='金額需為大於 0 的整數';
+  if(err){staffStatus(err);msg(err);return}
+  if(!busyOnce('submit'))return;
   var btn=$('save');btn.disabled=true;
   try{
     await api('submitReport',{data:{type:$('rType').value,date:$('rDate').value,
-      item:$('rItem').value.trim(),category:$('rCategory').value.trim()||'其他',
-      amount:Number($('rAmount').value),note:$('rNote').value.trim()}});
+      item:item,category:category,amount:amount,note:$('rNote').value.trim()}});
     staffStatus('申報已送出，等待審核。');msg('申報已送出，等待審核');
     $('rItem').value='';$('rAmount').value='';$('rNote').value='';
     loadMine();if(state.user.role==='admin')loadReview();
     goSection('records');
   }catch(e){staffStatus(e.message);msg(e.message)}
-  finally{btn.disabled=false}
+  finally{btn.disabled=false;busyDone('submit')}
 }
 function decisionActions(r){
   if(r.status!=='pending')return '';
   return '<div class="actions decision-actions">'
-    +'<button type="button" onclick="review(\''+r.id+'\',\'booked\',\''+esc(r.category||r.item)+'\')">確認入帳</button>'
+    +'<button type="button" onclick="review(\''+r.id+'\',\'booked\')">確認入帳</button>'
     +'<details><summary>退回</summary><form onsubmit="return submitReturn(event,\''+r.id+'\')">'
     +'<label>退回原因<input required maxlength="200"></label>'
     +'<button type="submit">送出退回</button></form></details></div>';
@@ -816,33 +889,43 @@ function reportTable(reports,actionsFn){
       +'<td>'+esc(r.item)+'<small>'+esc(r.category)+'｜'+esc(r.staffName)+'</small></td>'
       +'<td class="amount">'+money(r.amount)+'</td>'
       +'<td>'+esc(r.note||'—')+'</td>'
-      +'<td><span class="pill '+r.status+'">'+(STATUS[r.status]||r.status)+'</span>'
+      +'<td><span class="pill '+esc(r.status)+'">'+esc(STATUS[r.status]||r.status)+'</span>'
       +(r.returnReason?'<small>'+esc(r.returnReason)+'</small>':'')
       +(actionsFn?actionsFn(r):'')+'</td></tr>';
   });
   return html+'</tbody></table></div>';
 }
 async function loadMine(){
+  var seq=nextSeq('mine');
   try{var r=await api('myReports');
+    if(!isSeq('mine',seq))return;
     $('myList').innerHTML=reportTable(r.reports,function(x){
       return x.status!=='booked'?'<div class="row-actions"><button type="button" class="secondary" onclick="delReport(\''+x.id+'\')">刪除</button></div>':''});
-  }catch(e){msg(e.message)}
+  }catch(e){if(isSeq('mine',seq))msg(e.message)}
 }
 async function delReport(id){
   if(!confirm('刪除這筆申報？'))return;
-  try{await api('deleteReport',{id:id});msg('已刪除');loadMine()}catch(e){msg(e.message)}
+  if(!busyOnce('del:'+id))return;
+  try{await api('deleteReport',{id:id});msg('已刪除');loadMine()}
+  catch(e){msg(e.message)}
+  finally{busyDone('del:'+id)}
 }
 async function loadReview(){
+  if(!state.user||state.user.role!=='admin')return;
+  var seq=nextSeq('review');
   try{
     var r=await api('pendingReports');
+    if(!isSeq('review',seq))return;
+    state.pending=r.reports;
     $('pendingList').innerHTML=r.reports.length
       ?reportTable(r.reports,function(x){return decisionActions(x)})
       :'<div class="empty-state">沒有待審核申報</div>';
     var s=await api('staffList');
+    if(!isSeq('review',seq))return;
     state.roster=s.staff;
     renderRoster();
     if(state.reportMember)renderStaffReport();
-  }catch(e){msg(e.message)}
+  }catch(e){if(isSeq('review',seq))msg(e.message)}
 }
 function renderRoster(){
   var q=($('staff-search').value||'').trim().toLocaleLowerCase();
@@ -867,14 +950,14 @@ function renderRoster(){
       +'<span>身分：未填身分資料</span>'
       +'<details class="job-title-edit"><summary>職稱：'+(assigned?esc(m.title):'未指派')+'</summary>'
       +'<form onsubmit="return saveTitle(event,\''+m.id+'\')">'
-      +'<label>職稱<input required maxlength="40" list="jobs-'+i+'" value="'+(assigned?esc(m.title):'')+'">'
+      +'<label>職稱<input required maxlength="20" list="jobs-'+i+'" value="'+(assigned?esc(m.title):'')+'">'
       +'<datalist id="jobs-'+i+'">'+JOBS.map(function(j){return '<option value="'+j+'">'}).join('')+'</datalist></label>'
       +'<button type="submit">儲存職稱</button></form></details>';
     if(next==='approved'&&!assigned)html+='<span>請先指派職稱</span>';
     if(m.id!==state.user.id)
-      html+='<button type="button"'+disabled+' onclick="staffAct(\''+m.id+'\',\''+next+'\',\''+esc(m.name)+'\')">'+actionLabel+'</button>';
+      html+='<button type="button"'+disabled+' onclick="staffAct(\''+m.id+'\',\''+next+'\')">'+actionLabel+'</button>';
     if(m.status==='pending'&&m.id!==state.user.id)
-      html+='<button type="button" class="secondary" onclick="promoteAdmin(\''+m.id+'\',\''+esc(m.name)+'\')">核准為管理員</button>';
+      html+='<button type="button" class="secondary" onclick="promoteAdmin(\''+m.id+'\')">核准為管理員</button>';
     if(m.status!=='pending')
       html+='<button type="button" class="secondary" onclick="showStaffReport(\''+m.id+'\')">查看申報</button>';
     return html+'</div>';
@@ -886,30 +969,43 @@ function saveTitle(e,id){
   e.preventDefault();
   var input=e.target.querySelector('input');
   if(!input.value.trim())return false;
-  api('setTitle',{id:id,title:input.value.trim()})
-    .then(function(){staffStatus('已儲存職稱。管理員權限未變更。');loadReview()})
-    .catch(function(err){staffStatus(err.message)});
+  if(!busyOnce('title:'+id))return false;
+  var m=state.roster.filter(function(x){return x.id===id})[0]||{};
+  var payload={id:id,title:input.value.trim()};
+  // 後端 setTitle 沒帶 role 會把帳號降回員工；管理員改職稱要帶回 admin
+  if(m.role==='admin')payload.role='admin';
+  api('setTitle',payload)
+    .then(function(){staffStatus('已儲存職稱。管理員權限未變更。');msg('已儲存職稱');loadReview()})
+    .catch(function(err){staffStatus(err.message);msg(err.message)})
+    .finally(function(){busyDone('title:'+id)});
   return false;
 }
-async function staffAct(id,next,name){
-  if(!confirm((next==='approved'?'核准':'停用')+'「'+name+'」的員工權限？'))return;
+async function staffAct(id,next){
+  var m=state.roster.filter(function(x){return x.id===id})[0]||{};
+  if(!confirm((next==='approved'?'核准':'停用')+'「'+(m.name||'')+'」的員工權限？'))return;
+  if(!busyOnce('staff:'+id))return;
   try{
     await api(next==='approved'?'approveStaff':'revokeStaff',{id:id});
-    staffStatus('已變更權限。');loadReview();
-  }catch(e){staffStatus(e.message)}
+    staffStatus('已變更權限。');msg('已變更權限');loadReview();
+  }catch(e){staffStatus(e.message);msg(e.message)}
+  finally{busyDone('staff:'+id)}
 }
-async function promoteAdmin(id,name){
-  if(!confirm('將「'+name+'」核准為管理員？此帳號日後可查看帳務、審核申報及管理員工。'))return;
+async function promoteAdmin(id){
+  var m=state.roster.filter(function(x){return x.id===id})[0]||{};
+  if(!confirm('將「'+(m.name||'')+'」核准為管理員？此帳號日後可查看帳務、審核申報及管理員工。'))return;
+  if(!busyOnce('promote:'+id))return;
   try{
-    var m=state.roster.filter(function(x){return x.id===id})[0]||{};
     await api('setTitle',{id:id,title:m.title&&m.title!=='未指派'?m.title:'管理員',role:'admin'});
     await api('approveStaff',{id:id});
-    staffStatus('已核准為管理員。');loadReview();
-  }catch(e){staffStatus(e.message)}
+    staffStatus('已核准為管理員。');msg('已核准為管理員');loadReview();
+  }catch(e){staffStatus(e.message);msg(e.message)}
+  finally{busyDone('promote:'+id)}
 }
-async function showStaffReport(id){
+async function showStaffReport(id,keepView){
   state.reportMember=state.roster.filter(function(m){return m.id===id})[0]||null;
-  state.reportMonth=today().slice(0,7);state.reportAll=false;
+  if(!keepView||!/^\d{4}-\d{2}$/.test(state.reportMonth)){
+    state.reportMonth=today().slice(0,7);state.reportAll=false;
+  }
   try{
     var r=await api('allReports');
     state.allReports=r.reports;
@@ -920,6 +1016,7 @@ async function showStaffReport(id){
 function renderStaffReport(){
   var m=state.reportMember,box=$('staff-report');
   if(!m){box.hidden=true;box.innerHTML='';return}
+  if(!/^\d{4}-\d{2}$/.test(state.reportMonth))state.reportMonth=today().slice(0,7);
   var rows=state.allReports.filter(function(r){
     return r.staffId===m.id&&(state.reportAll||r.date.startsWith(state.reportMonth))})
     .sort(function(a,b){return b.date.localeCompare(a.date)});
@@ -935,7 +1032,7 @@ function renderStaffReport(){
     return r.staffId===m.id&&r.status!=='pending'});
   var history=reviewed.length
     ?'<ul>'+reviewed.map(function(r){
-        return '<li>'+esc(r.updatedAt||r.date)+'｜'+esc(r.category||r.item)+'｜'+STATUS[r.status]
+        return '<li>'+esc(r.updatedAt||r.date)+'｜'+esc(r.category||r.item)+'｜'+esc(STATUS[r.status]||r.status)
           +(r.returnReason?'：'+esc(r.returnReason):'')+'</li>'}).join('')+'</ul>'
     :'<p>目前沒有審核紀錄。</p>';
   box.innerHTML='<h3 class="staff-report-meta">'+esc(m.name)+'的申報明細</h3>'
@@ -965,7 +1062,7 @@ function downloadCsvRows(booked,filename){
   var cell=function(x){var s=String(x==null?'':x);
     return '"'+(/^[\s\uFEFF]*[=+\-@]/.test(s)&&typeof x!=='number'?"'":"")+s.replaceAll('"','""')+'"'};
   var rows=[['日期','類型','品項','費用分類','金額','備註']].concat(
-    booked.map(function(r){return [r.date,TYPE[r.type],r.item,r.category,r.amount,r.note]}));
+    booked.map(function(r){return [r.date,TYPE[r.type]||r.type||'',r.item,r.category,r.amount,r.note]}));
   var u=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(function(r){return r.map(cell).join(',')}).join('\r\n')],
     {type:'text/csv;charset=utf-8'}));
   var a=document.createElement('a');a.href=u;
@@ -981,12 +1078,14 @@ function monthEnd(month){
   return month+'-'+String(d.getDate()).padStart(2,'0');
 }
 async function loadMonthly(){
-  if(!$('mMonth').value)$('mMonth').value=today().slice(0,7);
+  if(!/^\d{4}-\d{2}$/.test($('mMonth').value))$('mMonth').value=today().slice(0,7);
   var month=$('mMonth').value;
+  var seq=nextSeq('monthly');
   try{
     var admin=state.user&&state.user.role==='admin';
     var r=await api(admin?'allReports':'myReports');
     var daily=await api('dailyReport',{date:monthEnd(month)});
+    if(!isSeq('monthly',seq))return;
     applyLedger(daily.daily.ledgerName);
     var booked=r.reports.filter(function(x){
       return x.status==='booked'&&String(x.date).startsWith(month)})
@@ -1004,7 +1103,7 @@ async function loadMonthly(){
     $('monthlyPeriod').textContent='期間：'+month+'｜僅列已入帳｜共 '+booked.length+' 筆';
     $('monthlyList').innerHTML=booked.length?reportTable(booked,null)
       :'<div class="empty-state">這個月份沒有已入帳申報</div>';
-  }catch(e){msg(e.message)}
+  }catch(e){if(isSeq('monthly',seq))msg(e.message)}
 }
 function downloadMonthlyCsv(){
   if(!state.monthly){loadMonthly();return}
@@ -1027,6 +1126,7 @@ function printMonthlyReport(){
   showCanvasPreview(lines);
 }
 function printMonthly(){
+  if(state.reportAll){msg('看全部月份時不能列印月報，請先選月份');return}
   var rows=approvedRows();
   var lines=[state.reportMonth+' 已入帳月報','星拓會計系統','帳本：'+state.ledgerName,'----------------'];
   rows.forEach(function(r){
@@ -1035,25 +1135,32 @@ function printMonthly(){
   if(!rows.length)lines.push('這個範圍沒有已入帳申報');
   showCanvasPreview(lines);
 }
-async function review(id,decision,category){
-  if(decision==='booked'&&!confirm('確認將「'+(category||'')+'」正式入帳？確認後會鎖定。'))return;
+async function review(id,decision){
+  var found=state.pending.concat(state.allReports)
+    .filter(function(x){return x.id===id})[0]||{};
+  if(decision==='booked'&&!confirm('確認將「'+(found.category||found.item||'')+'」正式入帳？確認後會鎖定。'))return;
+  if(!busyOnce('review:'+id))return;
   try{
     await api('reviewReport',{id:id,decision:decision,reason:''});
     staffStatus(decision==='booked'?'已確認入帳。':'已退回。');
-    loadReview();loadMine();loadDaily();
-    if(state.reportMember)showStaffReport(state.reportMember.id);
-  }catch(e){staffStatus(e.message)}
+    msg(decision==='booked'?'已確認入帳':'已退回');
+    loadReview();loadMine();loadDaily();loadMonthly();
+    if(state.reportMember)showStaffReport(state.reportMember.id,true);
+  }catch(e){staffStatus(e.message);msg(e.message)}
+  finally{busyDone('review:'+id)}
 }
 function submitReturn(e,id){
   e.preventDefault();
   var input=e.target.querySelector('input');
   var reason=input.value.trim();
   if(!reason)return false;
+  if(!busyOnce('review:'+id))return false;
   var btn=e.target.querySelector('button');btn.disabled=true;
   api('reviewReport',{id:id,decision:'returned',reason:reason})
-    .then(function(){staffStatus('已退回。');loadReview();loadMine();
-      if(state.reportMember)showStaffReport(state.reportMember.id)})
-    .catch(function(err){staffStatus(err.message);btn.disabled=false});
+    .then(function(){staffStatus('已退回。');msg('已退回');loadReview();loadMine();loadDaily();loadMonthly();
+      if(state.reportMember)showStaffReport(state.reportMember.id,true)})
+    .catch(function(err){staffStatus(err.message);msg(err.message);btn.disabled=false})
+    .finally(function(){busyDone('review:'+id)});
   return false;
 }
 function setPaper(p){
@@ -1062,15 +1169,25 @@ function setPaper(p){
   $('paper5725').setAttribute('aria-pressed',p==='5725'?'true':'false');
 }
 async function loadDaily(){
-  if(!$('dDate').value)$('dDate').value=today();
+  if(!validDateStr($('dDate').value))$('dDate').value=today();
+  var date=$('dDate').value;
+  var seq=nextSeq('daily');
   try{
-    var r=await api('dailyReport',{date:$('dDate').value});
+    var r=await api('dailyReport',{date:date});
+    if(!isSeq('daily',seq))return;
     state.daily=r.daily;applyLedger(r.daily.ledgerName);renderReceipt();
-    if($('sumIncome')){$('sumIncome').textContent=money(r.daily.income);
-      $('sumExpense').textContent=money(r.daily.expense);
-      $('sumBorrow').textContent=money(r.daily.borrowNet);
-      $('sumCash').textContent=money(r.daily.remainingCash);}
-  }catch(e){msg(e.message)}
+    // 報帳頁摘要卡標「當日」，永遠顯示今天，不跟日報表選的日期走
+    var sum=r.daily;
+    if(date!==today()){
+      var t=await api('dailyReport',{date:today()});
+      if(!isSeq('daily',seq))return;
+      sum=t.daily;
+    }
+    if($('sumIncome')){$('sumIncome').textContent=money(sum.income);
+      $('sumExpense').textContent=money(sum.expense);
+      $('sumBorrow').textContent=money(sum.borrowNet);
+      $('sumCash').textContent=money(sum.remainingCash);}
+  }catch(e){if(isSeq('daily',seq))msg(e.message)}
 }
 function receiptLines(){
   var d=state.daily;if(!d)return[];
@@ -1107,20 +1224,33 @@ function renderReceipt(){
 function showCanvasPreview(lines){
   var W=384,lineH=30,pad=10;
   var canvas=document.createElement('canvas');
-  canvas.width=W;canvas.height=pad*2+lines.length*lineH+30;
   var ctx=canvas.getContext('2d');
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,canvas.height);
-  ctx.fillStyle='#000';ctx.textBaseline='top';
-  lines.forEach(function(line,i){
+  // 長行換行不截斷，避免品項太長把金額切掉
+  var wrapped=[];
+  lines.forEach(function(line){
     var bold=line.indexOf('星拓會計系統')>=0||line.indexOf('日報表')>=0;
     ctx.font=(bold?'bold 28px':'24px')+' sans-serif';
-    var t=line;
-    while(ctx.measureText(t).width>W-pad*2&&t.length>1)t=t.slice(0,-1);
-    ctx.fillText(t,bold?(W-ctx.measureText(t).width)/2:pad,pad+i*lineH);
+    var rest=String(line);
+    if(!rest){wrapped.push({text:'',bold:bold});return}
+    while(rest.length>1&&ctx.measureText(rest).width>W-pad*2){
+      var cut=rest.length-1;
+      while(cut>1&&ctx.measureText(rest.slice(0,cut)).width>W-pad*2)cut--;
+      wrapped.push({text:rest.slice(0,cut),bold:bold});
+      rest='  '+rest.slice(cut);
+    }
+    wrapped.push({text:rest,bold:bold});
+  });
+  canvas.width=W;canvas.height=pad*2+wrapped.length*lineH+30;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,canvas.height);
+  ctx.fillStyle='#000';ctx.textBaseline='top';
+  wrapped.forEach(function(line,i){
+    ctx.font=(line.bold?'bold 28px':'24px')+' sans-serif';
+    ctx.fillText(line.text,line.bold?(W-ctx.measureText(line.text).width)/2:pad,pad+i*lineH);
   });
   state.canvas=canvas;
   $('previewImg').src=canvas.toDataURL('image/png');
   $('previewWrap').style.display='flex';
+  return canvas;
 }
 function printDaily(){
   if(!state.daily){showTab('daily');msg('先載入日報表');return}
@@ -1159,13 +1289,30 @@ window.__bleEvent=function(type,text){
   else if(type==='error')msg('印表機：'+text);
 };
 async function saveLedger(){
-  try{var r=await api('setLedger',{ledgerName:$('sLedger').value.trim(),openingCash:$('sOpening').value});
+  var name=$('sLedger').value.trim();
+  var openingText=$('sOpening').value.trim();
+  var opening=Number(openingText);
+  if(!name){msg('請填共用帳本名稱');return}
+  // 期初現金留空＝不變更（後端沒有回傳目前期初現金，無法預填）
+  if(openingText&&!Number.isSafeInteger(opening)){msg('期初現金需為整數（可為負數）');return}
+  if(!busyOnce('ledger'))return;
+  try{var r=await api('setLedger',{ledgerName:name,openingCash:openingText?opening:''});
+    state.ledgerDirty=false;
     applyLedger(r.ledgerName);msg('已儲存共用帳本：'+state.ledgerName);
-    loadDaily();loadMonthly();}catch(e){msg(e.message)}
+    loadDaily();loadMonthly();}
+  catch(e){msg(e.message)}
+  finally{busyDone('ledger')}
 }
 async function changePw(){
-  try{await api('changePassword',{oldPassword:$('sOldPw').value,newPassword:$('sNewPw').value});
-    msg('密碼已更改，請重新登入');logout()}catch(e){msg(e.message)}
+  var np=$('sNewPw').value;
+  if(!$('sOldPw').value){msg('請填舊密碼');return}
+  // 登入/註冊表單要求 12-128 碼，新密碼太短會改完登不回來
+  if(np.length<12||np.length>128){msg('新密碼需 12-128 碼');return}
+  if(!busyOnce('changepw'))return;
+  try{await api('changePassword',{oldPassword:$('sOldPw').value,newPassword:np});
+    msg('密碼已更改，請重新登入');logout()}
+  catch(e){msg(e.message)}
+  finally{busyDone('changepw')}
 }
 function init(){
   $('rDate').value=today();$('dDate').value=today();
@@ -1247,7 +1394,7 @@ function refreshCurrent(){
 })();
 
 // ---- 線上更新：介面優先線上版，更新只需上傳 GitHub Pages app.html ----
-var UI_VERSION='4.4';
+var UI_VERSION='4.5';
 var ONLINE_UI_URL='https://yy8324744-png.github.io/shop-accounting/app.html';
 function setVersionLabel(){var el=$('uiVersion');if(el)el.textContent=UI_VERSION}
 function checkUpdate(manual){
@@ -1257,7 +1404,14 @@ function checkUpdate(manual){
     .then(function(text){
       var m=text.match(/UI_VERSION='([^']+)'/);
       var online=m?m[1]:'';
-      if(online&&online!==UI_VERSION){
+      var newer=function(a,b){
+        var pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);
+        for(var i=0;i<Math.max(pa.length,pb.length);i++){
+          if((pa[i]||0)!==(pb[i]||0))return (pa[i]||0)>(pb[i]||0);
+        }
+        return false;
+      };
+      if(online&&newer(online,UI_VERSION)){
         if(st)st.textContent='發現新版介面 '+online+'，載入中…';
         location.href=ONLINE_UI_URL+'?v='+Date.now();
         return true;
